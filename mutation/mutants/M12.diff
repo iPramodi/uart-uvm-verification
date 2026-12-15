@@ -1,0 +1,12 @@
+# M12 [Parity] TX: parity mask one bit too wide (includes the first unsent bit)
+--- a/rtl/uart_tx.sv
++++ b/rtl/uart_tx.sv
+@@ -73,7 +73,7 @@
+   logic       parity_calc;
+   always_comb begin
+     // keep only the lowest data_bits bits (e.g. data_bits=5 -> mask 0001_1111)
+-    data_masked = tx_data & ~(8'hFF << data_bits);
++    data_masked = tx_data & ~(8'hFE << data_bits);
+     parity_calc = (^data_masked) ^ parity_odd;   // ^ = XOR of all bits
+   end
+ 

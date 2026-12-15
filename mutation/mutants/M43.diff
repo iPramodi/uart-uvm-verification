@@ -1,0 +1,12 @@
+# M43 [RX sync / start detect] RX: on a glitch, carries on receiving instead of going back to IDLE
+--- a/rtl/uart_rx.sv
++++ b/rtl/uart_rx.sv
+@@ -143,7 +143,7 @@
+               bit_idx     <= '0;
+               state       <= DATA;
+             end else begin
+-              state <= IDLE;          // glitch, not a real start bit
++              state <= DATA;
+             end
+           end else begin
+             baud_cnt <= baud_cnt + 16'd1;

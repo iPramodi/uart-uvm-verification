@@ -1,0 +1,12 @@
+# M64 [Parity] RX: parity checked on the unaligned shift register
+--- a/rtl/uart_rx.sv
++++ b/rtl/uart_rx.sv
+@@ -185,7 +185,7 @@
+             rx_frame_err  <= (rx_sync == 1'b0);
+             // Parity error if (data bits XOR parity bit XOR odd) is not 0
+             rx_parity_err <= par_en_q &
+-                             ((^align_data(shreg, nbits_q)) ^ parity_rx ^ par_odd_q);
++                             ((^shreg) ^ parity_rx ^ par_odd_q);
+             state         <= IDLE;
+           end else begin
+             baud_cnt <= baud_cnt + 16'd1;

@@ -1,0 +1,19 @@
+id,category,file,description,expected_equivalent,killed,killed_by,first_error,uart_smoke_test,uart_random_test,uart_error_test,uart_full_test
+M03,Baud / bit timing,uart_tx.sv,TX: == replaced by >= in bit_done (counter never passes the limit),True,False,,,PASS,PASS,PASS,PASS
+M05,Baud / bit timing,uart_tx.sv,TX: first data bit is one clock short (counter restarts at 1 after the start bit),False,False,,,PASS,PASS,PASS,PASS
+M10,Handshake (valid/ready),uart_tx.sv,TX: redundant check of tx_ready in IDLE (it is always 1 there),True,False,,,PASS,PASS,PASS,PASS
+M28,FSM / control flow,uart_tx.sv,TX: unreachable default branch goes to START,True,False,,,PASS,PASS,PASS,PASS
+M35,Reset values,uart_tx.sv,TX: reset value of the captured divider is 0 (overwritten before use),True,False,,,PASS,PASS,PASS,PASS
+M39,RX sync / start detect,uart_rx.sv,"RX: one-flop synchronizer (metastability risk, not visible in RTL sim)",True,False,,,PASS,PASS,PASS,PASS
+M44,RX sync / start detect,uart_rx.sv,RX: synchronizer resets to 0 (fake start edge right after reset),False,False,,,PASS,PASS,PASS,PASS
+M46,Baud / bit timing,uart_rx.sv,RX: == replaced by >= in sample_now,True,False,,,PASS,PASS,PASS,PASS
+M47,Baud / bit timing,uart_rx.sv,RX: first sample one clock after mid-bit,False,False,,,PASS,PASS,PASS,PASS
+M49,Baud / bit timing,uart_rx.sv,RX: samples at the END of each bit instead of the middle,False,False,,,PASS,PASS,PASS,PASS
+M54,Data path / bit order,uart_rx.sv,RX: data sampled from the first synchronizer flop (1 clock early),False,False,,,PASS,PASS,PASS,PASS
+M57,Data path / bit order,uart_rx.sv,RX: shift register not cleared at the start edge,True,False,,,PASS,PASS,PASS,PASS
+M62,FSM / control flow,uart_rx.sv,RX: unreachable default branch goes to START,True,False,,,PASS,PASS,PASS,PASS
+M64,Parity,uart_rx.sv,RX: parity checked on the unaligned shift register,True,False,,,PASS,PASS,PASS,PASS
+M66,Parity,uart_rx.sv,"RX: checker uses the live parity_odd pin, not the captured copy",True,False,,,PASS,PASS,PASS,PASS
+M69,RX outputs / error flags,uart_rx.sv,RX: stop bit checked one clock later (on the first sync flop),False,False,,,PASS,PASS,PASS,PASS
+M72,RX outputs / error flags,uart_rx.sv,RX: rx_valid resets to 1 (one bogus pulse as reset ends),False,False,,,PASS,PASS,PASS,PASS
+M78,Config capture / wiring,uart_top.sv,TOP: TX stop_bits_2 tied to 1,False,False,,,PASS,PASS,PASS,PASS

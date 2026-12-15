@@ -1,0 +1,875 @@
+{
+ "seed": 2,
+ "tests": [
+  "uart_smoke_test",
+  "uart_random_test",
+  "uart_error_test",
+  "uart_full_test"
+ ],
+ "golden": [
+  {
+   "mut": 0,
+   "test": "uart_smoke_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.32
+  },
+  {
+   "mut": 0,
+   "test": "uart_random_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 18.57
+  },
+  {
+   "mut": 0,
+   "test": "uart_error_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 8.49
+  },
+  {
+   "mut": 0,
+   "test": "uart_full_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 32.17
+  }
+ ],
+ "mutants": [
+  {
+   "id": "M03",
+   "category": "Baud / bit timing",
+   "file": "uart_tx.sv",
+   "description": "TX: == replaced by >= in bit_done (counter never passes the limit)",
+   "expected_equivalent": true,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M05",
+   "category": "Baud / bit timing",
+   "file": "uart_tx.sv",
+   "description": "TX: first data bit is one clock short (counter restarts at 1 after the start bit)",
+   "expected_equivalent": false,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M10",
+   "category": "Handshake (valid/ready)",
+   "file": "uart_tx.sv",
+   "description": "TX: redundant check of tx_ready in IDLE (it is always 1 there)",
+   "expected_equivalent": true,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M28",
+   "category": "FSM / control flow",
+   "file": "uart_tx.sv",
+   "description": "TX: unreachable default branch goes to START",
+   "expected_equivalent": true,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M35",
+   "category": "Reset values",
+   "file": "uart_tx.sv",
+   "description": "TX: reset value of the captured divider is 0 (overwritten before use)",
+   "expected_equivalent": true,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M39",
+   "category": "RX sync / start detect",
+   "file": "uart_rx.sv",
+   "description": "RX: one-flop synchronizer (metastability risk, not visible in RTL sim)",
+   "expected_equivalent": true,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M44",
+   "category": "RX sync / start detect",
+   "file": "uart_rx.sv",
+   "description": "RX: synchronizer resets to 0 (fake start edge right after reset)",
+   "expected_equivalent": false,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M46",
+   "category": "Baud / bit timing",
+   "file": "uart_rx.sv",
+   "description": "RX: == replaced by >= in sample_now",
+   "expected_equivalent": true,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M47",
+   "category": "Baud / bit timing",
+   "file": "uart_rx.sv",
+   "description": "RX: first sample one clock after mid-bit",
+   "expected_equivalent": false,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M49",
+   "category": "Baud / bit timing",
+   "file": "uart_rx.sv",
+   "description": "RX: samples at the END of each bit instead of the middle",
+   "expected_equivalent": false,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M54",
+   "category": "Data path / bit order",
+   "file": "uart_rx.sv",
+   "description": "RX: data sampled from the first synchronizer flop (1 clock early)",
+   "expected_equivalent": false,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M57",
+   "category": "Data path / bit order",
+   "file": "uart_rx.sv",
+   "description": "RX: shift register not cleared at the start edge",
+   "expected_equivalent": true,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M62",
+   "category": "FSM / control flow",
+   "file": "uart_rx.sv",
+   "description": "RX: unreachable default branch goes to START",
+   "expected_equivalent": true,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M64",
+   "category": "Parity",
+   "file": "uart_rx.sv",
+   "description": "RX: parity checked on the unaligned shift register",
+   "expected_equivalent": true,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M66",
+   "category": "Parity",
+   "file": "uart_rx.sv",
+   "description": "RX: checker uses the live parity_odd pin, not the captured copy",
+   "expected_equivalent": true,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M69",
+   "category": "RX outputs / error flags",
+   "file": "uart_rx.sv",
+   "description": "RX: stop bit checked one clock later (on the first sync flop)",
+   "expected_equivalent": false,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M72",
+   "category": "RX outputs / error flags",
+   "file": "uart_rx.sv",
+   "description": "RX: rx_valid resets to 1 (one bogus pulse as reset ends)",
+   "expected_equivalent": false,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M78",
+   "category": "Config capture / wiring",
+   "file": "uart_top.sv",
+   "description": "TOP: TX stop_bits_2 tied to 1",
+   "expected_equivalent": false,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  }
+ ],
+ "runs": [
+  {
+   "mut": 3,
+   "test": "uart_smoke_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.22
+  },
+  {
+   "mut": 5,
+   "test": "uart_smoke_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.32
+  },
+  {
+   "mut": 3,
+   "test": "uart_error_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 8.75
+  },
+  {
+   "mut": 5,
+   "test": "uart_error_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 7.9
+  },
+  {
+   "mut": 5,
+   "test": "uart_random_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 16.54
+  },
+  {
+   "mut": 10,
+   "test": "uart_smoke_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.22
+  },
+  {
+   "mut": 3,
+   "test": "uart_random_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 17.38
+  },
+  {
+   "mut": 10,
+   "test": "uart_error_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 7.39
+  },
+  {
+   "mut": 3,
+   "test": "uart_full_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 25.82
+  },
+  {
+   "mut": 28,
+   "test": "uart_smoke_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.16
+  },
+  {
+   "mut": 10,
+   "test": "uart_random_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 16.72
+  },
+  {
+   "mut": 28,
+   "test": "uart_error_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 8.15
+  },
+  {
+   "mut": 5,
+   "test": "uart_full_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 26.47
+  },
+  {
+   "mut": 28,
+   "test": "uart_random_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 17.27
+  },
+  {
+   "mut": 35,
+   "test": "uart_smoke_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.17
+  },
+  {
+   "mut": 35,
+   "test": "uart_error_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 8.2
+  },
+  {
+   "mut": 10,
+   "test": "uart_full_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 26.86
+  },
+  {
+   "mut": 39,
+   "test": "uart_smoke_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.22
+  },
+  {
+   "mut": 35,
+   "test": "uart_random_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 15.48
+  },
+  {
+   "mut": 39,
+   "test": "uart_error_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 7.34
+  },
+  {
+   "mut": 39,
+   "test": "uart_random_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 14.82
+  },
+  {
+   "mut": 44,
+   "test": "uart_smoke_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 28,
+   "test": "uart_full_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 25.12
+  },
+  {
+   "mut": 44,
+   "test": "uart_error_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 7.95
+  },
+  {
+   "mut": 35,
+   "test": "uart_full_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 25.42
+  },
+  {
+   "mut": 46,
+   "test": "uart_smoke_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 44,
+   "test": "uart_random_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 16.73
+  },
+  {
+   "mut": 46,
+   "test": "uart_error_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 7.85
+  },
+  {
+   "mut": 39,
+   "test": "uart_full_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 26.48
+  },
+  {
+   "mut": 47,
+   "test": "uart_smoke_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 46,
+   "test": "uart_random_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 15.94
+  },
+  {
+   "mut": 47,
+   "test": "uart_error_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 7.7
+  },
+  {
+   "mut": 44,
+   "test": "uart_full_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 26.78
+  },
+  {
+   "mut": 49,
+   "test": "uart_smoke_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 47,
+   "test": "uart_random_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 15.43
+  },
+  {
+   "mut": 49,
+   "test": "uart_error_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 7.85
+  },
+  {
+   "mut": 46,
+   "test": "uart_full_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 25.42
+  },
+  {
+   "mut": 54,
+   "test": "uart_smoke_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 49,
+   "test": "uart_random_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 15.58
+  },
+  {
+   "mut": 54,
+   "test": "uart_error_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 8.35
+  },
+  {
+   "mut": 47,
+   "test": "uart_full_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 26.29
+  },
+  {
+   "mut": 57,
+   "test": "uart_smoke_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 54,
+   "test": "uart_random_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 16.13
+  },
+  {
+   "mut": 57,
+   "test": "uart_error_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 9.2
+  },
+  {
+   "mut": 49,
+   "test": "uart_full_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 28.5
+  },
+  {
+   "mut": 62,
+   "test": "uart_smoke_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 57,
+   "test": "uart_random_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 17.58
+  },
+  {
+   "mut": 54,
+   "test": "uart_full_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 26.78
+  },
+  {
+   "mut": 62,
+   "test": "uart_error_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 8.5
+  },
+  {
+   "mut": 64,
+   "test": "uart_smoke_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 62,
+   "test": "uart_random_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 16.99
+  },
+  {
+   "mut": 64,
+   "test": "uart_random_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 15.33
+  },
+  {
+   "mut": 57,
+   "test": "uart_full_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 27.67
+  },
+  {
+   "mut": 66,
+   "test": "uart_smoke_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.22
+  },
+  {
+   "mut": 64,
+   "test": "uart_error_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 9.26
+  },
+  {
+   "mut": 62,
+   "test": "uart_full_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 26.42
+  },
+  {
+   "mut": 66,
+   "test": "uart_error_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 9.11
+  },
+  {
+   "mut": 69,
+   "test": "uart_smoke_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 66,
+   "test": "uart_random_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 16.33
+  },
+  {
+   "mut": 69,
+   "test": "uart_error_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 7.5
+  },
+  {
+   "mut": 69,
+   "test": "uart_random_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 15.42
+  },
+  {
+   "mut": 72,
+   "test": "uart_smoke_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.22
+  },
+  {
+   "mut": 64,
+   "test": "uart_full_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 28.54
+  },
+  {
+   "mut": 72,
+   "test": "uart_error_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 7.94
+  },
+  {
+   "mut": 66,
+   "test": "uart_full_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 26.77
+  },
+  {
+   "mut": 78,
+   "test": "uart_smoke_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.27
+  },
+  {
+   "mut": 72,
+   "test": "uart_random_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 16.22
+  },
+  {
+   "mut": 78,
+   "test": "uart_error_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 7.6
+  },
+  {
+   "mut": 69,
+   "test": "uart_full_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 26.83
+  },
+  {
+   "mut": 78,
+   "test": "uart_random_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 15.88
+  },
+  {
+   "mut": 72,
+   "test": "uart_full_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 30.28
+  },
+  {
+   "mut": 78,
+   "test": "uart_full_test",
+   "seed": 2,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 36.3
+  }
+ ]
+}

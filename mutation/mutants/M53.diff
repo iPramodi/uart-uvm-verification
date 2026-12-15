@@ -1,0 +1,12 @@
+# M53 [Data path / bit order] RX: received data bits inverted
+--- a/rtl/uart_rx.sv
++++ b/rtl/uart_rx.sv
+@@ -154,7 +154,7 @@
+         DATA: begin
+           if (sample_now) begin
+             baud_cnt <= '0;
+-            shreg    <= {rx_sync, shreg[7:1]};   // shift in from the top
++            shreg    <= {~rx_sync, shreg[7:1]};   // shift in from the top
+             if (bit_idx == nbits_q - 4'd1) begin
+               state <= par_en_q ? PARITY : STOP;
+             end else begin

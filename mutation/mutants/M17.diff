@@ -1,0 +1,12 @@
+# M17 [Parity] TX: parity bit driven inverted on the line
+--- a/rtl/uart_tx.sv
++++ b/rtl/uart_tx.sv
+@@ -131,7 +131,7 @@
+               // last data bit finished
+               bit_idx <= '0;
+               if (par_en_q) begin
+-                tx    <= parity_bit;
++                tx    <= ~parity_bit;
+                 state <= PARITY;
+               end else begin
+                 tx    <= 1'b1;

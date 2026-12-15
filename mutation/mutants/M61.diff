@@ -1,0 +1,12 @@
+# M61 [FSM / control flow] RX: after the parity bit goes to IDLE, frame never reported
+--- a/rtl/uart_rx.sv
++++ b/rtl/uart_rx.sv
+@@ -170,7 +170,7 @@
+           if (sample_now) begin
+             baud_cnt  <= '0;
+             parity_rx <= rx_sync;
+-            state     <= STOP;
++            state     <= IDLE;
+           end else begin
+             baud_cnt <= baud_cnt + 16'd1;
+           end

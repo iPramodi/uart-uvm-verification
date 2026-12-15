@@ -1,0 +1,12 @@
+# M71 [RX outputs / error flags] RX: rx_valid never cleared (stays high after the first frame)
+--- a/rtl/uart_rx.sv
++++ b/rtl/uart_rx.sv
+@@ -112,7 +112,7 @@
+       rx_parity_err <= 1'b0;
+       rx_frame_err  <= 1'b0;
+     end else begin
+-      rx_valid <= 1'b0;              // default: no new byte this cycle
++      
+ 
+       case (state)
+ 

@@ -1,0 +1,12 @@
+# M76 [Config capture / wiring] TOP: TX parity_odd tied to 0
+--- a/rtl/uart_top.sv
++++ b/rtl/uart_top.sv
+@@ -39,7 +39,7 @@
+     .clks_per_bit (clks_per_bit),
+     .data_bits    (data_bits),
+     .parity_en    (parity_en),
+-    .parity_odd   (parity_odd),
++    .parity_odd   (1'b0),
+     .stop_bits_2  (stop_bits_2),
+     .tx_data      (tx_data),
+     .tx_valid     (tx_valid),

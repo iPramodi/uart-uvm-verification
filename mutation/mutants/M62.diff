@@ -1,0 +1,12 @@
+# M62 [FSM / control flow] RX: unreachable default branch goes to START
+--- a/rtl/uart_rx.sv
++++ b/rtl/uart_rx.sv
+@@ -192,7 +192,7 @@
+           end
+         end
+ 
+-        default: state <= IDLE;
++        default: state <= START;
+       endcase
+     end
+   end

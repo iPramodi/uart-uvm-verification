@@ -1,0 +1,12 @@
+# M33 [Reset values] TX: tx resets low instead of idling high
+--- a/rtl/uart_tx.sv
++++ b/rtl/uart_tx.sv
+@@ -83,7 +83,7 @@
+   always_ff @(posedge clk or negedge rst_n) begin
+     if (!rst_n) begin
+       state      <= IDLE;
+-      tx         <= 1'b1;      // line idles high
++      tx         <= 1'b0;
+       baud_cnt   <= '0;
+       bit_idx    <= '0;
+       shreg      <= '0;

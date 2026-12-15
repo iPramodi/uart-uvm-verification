@@ -1,0 +1,12 @@
+# M59 [FSM / control flow] RX: data bit counter starts at 1
+--- a/rtl/uart_rx.sv
++++ b/rtl/uart_rx.sv
+@@ -140,7 +140,7 @@
+             baud_cnt <= '0;
+             if (rx_sync == 1'b0) begin
+               wait_cycles <= cpb_q;   // from now on, one full bit per sample
+-              bit_idx     <= '0;
++              bit_idx     <= 3'd1;
+               state       <= DATA;
+             end else begin
+               state <= IDLE;          // glitch, not a real start bit

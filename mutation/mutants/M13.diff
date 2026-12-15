@@ -1,0 +1,12 @@
+# M13 [Parity] TX: odd parity ignored, always sends even parity
+--- a/rtl/uart_tx.sv
++++ b/rtl/uart_tx.sv
+@@ -74,7 +74,7 @@
+   always_comb begin
+     // keep only the lowest data_bits bits (e.g. data_bits=5 -> mask 0001_1111)
+     data_masked = tx_data & ~(8'hFF << data_bits);
+-    parity_calc = (^data_masked) ^ parity_odd;   // ^ = XOR of all bits
++    parity_calc = (^data_masked);   // ^ = XOR of all bits
+   end
+ 
+   // ---------------------------------------------------------------------------

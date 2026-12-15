@@ -1,0 +1,12 @@
+# M05 [Baud / bit timing] TX: first data bit is one clock short (counter restarts at 1 after the start bit)
+--- a/rtl/uart_tx.sv
++++ b/rtl/uart_tx.sv
+@@ -114,7 +114,7 @@
+         // ----- start bit (0) -----
+         START: begin
+           if (bit_done) begin
+-            baud_cnt <= '0;
++            baud_cnt <= 16'd1;
+             bit_idx  <= '0;
+             tx       <= shreg[0];       // first data bit (LSB)
+             state    <= DATA;

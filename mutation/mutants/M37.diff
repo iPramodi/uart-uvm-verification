@@ -1,0 +1,12 @@
+# M37 [Config capture / wiring] TX: parity_en ignored
+--- a/rtl/uart_tx.sv
++++ b/rtl/uart_tx.sv
+@@ -103,7 +103,7 @@
+             parity_bit <= parity_calc;
+             cpb_q      <= clks_per_bit;
+             nbits_q    <= data_bits;
+-            par_en_q   <= parity_en;
++            par_en_q   <= 1'b0;
+             stop2_q    <= stop_bits_2;
+             baud_cnt   <= '0;
+             tx         <= 1'b0;         // start bit begins right away

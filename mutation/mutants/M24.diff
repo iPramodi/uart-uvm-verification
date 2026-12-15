@@ -1,0 +1,12 @@
+# M24 [FSM / control flow] TX: data bit counter starts at 1 (one bit short)
+--- a/rtl/uart_tx.sv
++++ b/rtl/uart_tx.sv
+@@ -115,7 +115,7 @@
+         START: begin
+           if (bit_done) begin
+             baud_cnt <= '0;
+-            bit_idx  <= '0;
++            bit_idx  <= 3'd1;
+             tx       <= shreg[0];       // first data bit (LSB)
+             state    <= DATA;
+           end else begin

@@ -1,0 +1,12 @@
+# M46 [Baud / bit timing] RX: == replaced by >= in sample_now
+--- a/rtl/uart_rx.sv
++++ b/rtl/uart_rx.sv
+@@ -81,7 +81,7 @@
+   logic        par_odd_q;
+ 
+   logic sample_now;
+-  assign sample_now = (baud_cnt == wait_cycles - 16'd1);
++  assign sample_now = (baud_cnt >= wait_cycles - 16'd1);
+ 
+   // ---------------------------------------------------------------------------
+   // Helper: put the received bits into the right place.

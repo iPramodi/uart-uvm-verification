@@ -1,0 +1,12 @@
+# M10 [Handshake (valid/ready)] TX: redundant check of tx_ready in IDLE (it is always 1 there)
+--- a/rtl/uart_tx.sv
++++ b/rtl/uart_tx.sv
+@@ -98,7 +98,7 @@
+         // ----- wait for a byte -----
+         IDLE: begin
+           tx <= 1'b1;
+-          if (tx_valid) begin           // tx_ready is 1 here, so handshake done
++          if (tx_valid && tx_ready) begin           // tx_ready is 1 here, so handshake done
+             shreg      <= tx_data;
+             parity_bit <= parity_calc;
+             cpb_q      <= clks_per_bit;

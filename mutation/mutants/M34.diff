@@ -1,0 +1,12 @@
+# M34 [Reset values] TX: leaves reset in START (sends a junk frame)
+--- a/rtl/uart_tx.sv
++++ b/rtl/uart_tx.sv
+@@ -82,7 +82,7 @@
+   // ---------------------------------------------------------------------------
+   always_ff @(posedge clk or negedge rst_n) begin
+     if (!rst_n) begin
+-      state      <= IDLE;
++      state      <= START;
+       tx         <= 1'b1;      // line idles high
+       baud_cnt   <= '0;
+       bit_idx    <= '0;

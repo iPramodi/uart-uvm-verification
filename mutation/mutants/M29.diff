@@ -1,0 +1,12 @@
+# M29 [Stop bits / framing] TX: stop bit driven low
+--- a/rtl/uart_tx.sv
++++ b/rtl/uart_tx.sv
+@@ -160,7 +160,7 @@
+ 
+         // ----- one or two stop bits (1) -----
+         STOP: begin
+-          tx <= 1'b1;
++          tx <= 1'b0;
+           if (bit_done) begin
+             baud_cnt <= '0;
+             if (stop2_q && bit_idx == 3'd0) begin

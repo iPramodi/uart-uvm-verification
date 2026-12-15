@@ -1,0 +1,12 @@
+# M48 [Baud / bit timing] RX: samples at a quarter of the bit instead of the middle
+--- a/rtl/uart_rx.sv
++++ b/rtl/uart_rx.sv
+@@ -127,7 +127,7 @@
+             // so wait (half a bit - 1) more to land in its middle.
+             // The 2 synchronizer cycles delay every bit equally, so they do
+             // not move the sample point relative to the frame.
+-            wait_cycles <= (clks_per_bit >> 1) - 16'd1;
++            wait_cycles <= (clks_per_bit >> 2);
+             baud_cnt    <= '0;
+             shreg       <= '0;
+             state       <= START;

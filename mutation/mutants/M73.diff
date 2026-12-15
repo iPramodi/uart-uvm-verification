@@ -1,0 +1,12 @@
+# M73 [Config capture / wiring] RX: data_bits ignored, always receives 8 bits
+--- a/rtl/uart_rx.sv
++++ b/rtl/uart_rx.sv
+@@ -120,7 +120,7 @@
+         IDLE: begin
+           if (start_edge) begin
+             cpb_q       <= clks_per_bit;
+-            nbits_q     <= data_bits;
++            nbits_q     <= 4'd8;
+             par_en_q    <= parity_en;
+             par_odd_q   <= parity_odd;
+             // This IDLE cycle already counts as 1 cycle of the start bit,

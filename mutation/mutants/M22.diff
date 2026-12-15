@@ -1,0 +1,12 @@
+# M22 [Data path / bit order] TX: data bit counter steps by 2 (frame length wrong)
+--- a/rtl/uart_tx.sv
++++ b/rtl/uart_tx.sv
+@@ -138,7 +138,7 @@
+                 state <= STOP;
+               end
+             end else begin
+-              bit_idx <= bit_idx + 3'd1;
++              bit_idx <= bit_idx + 3'd2;
+               shreg   <= shreg >> 1;     // move next bit into position 0
+               tx      <= shreg[1];
+             end

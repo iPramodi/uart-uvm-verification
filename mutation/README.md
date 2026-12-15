@@ -1,0 +1,157 @@
+# Mutation testing of the UART UVM testbench
+
+**Result: 81 bugs planted, 63 caught. Mutation score 88.7% (63 of the 71 bugs that change behaviour).**
+8 real bugs escaped the testbench, and 10 more are *equivalent* (they change the code but not the pins, so no testbench can catch them).
+
+Run on 2026-12-15 with Verilator 5.054 + IEEE 1800.2 UVM (uvm-core), seed 1, all 4 tests per bug. All 18 survivors were re-run on seed 2 and still survived, so the misses are blind spots in the testbench, not bad luck with random numbers.
+
+![overview](charts/1_overview.png)
+
+## What was done
+
+* Bugs are planted only in **copies** of the design (`rtl/uart_tx.sv`, `uart_rx.sv`, `uart_top.sv`). The original RTL and the UVM testbench are not modified.
+* **One bug at a time.** All 81 bugs are compiled into one build behind a switch (`+MUT=<n>`, a "mutant schema"). Each simulation turns on exactly one bug. `+MUT=0` is the original design, and it passes all 4 tests in that same build.
+* Every bug runs through the whole regression: `uart_smoke_test`, `uart_random_test`, `uart_error_test`, `uart_full_test` (324 simulations, ~20 min on 4 cores).
+* A bug is **caught** if any test fails: a scoreboard mismatch, an SVA assertion, a monitor error, or a hang (timeout).
+* Each bug is also saved as an ordinary one-line patch in `mutants/Mxx.diff`, so you can read exactly what changed, or apply it to a clean copy and run it on any simulator.
+
+## Charts
+
+| | |
+|---|---|
+| ![by category](charts/2_by_category.png) | ![by test](charts/3_by_test.png) |
+| ![category x test](charts/4_category_x_test.png) | ![first checker](charts/5_first_checker.png) |
+
+What the charts say:
+* **Parity, FSM, framing, handshake and reset bugs: 100% caught.**
+* **Weakest areas: bit timing (75%) and RX outputs / error flags (60%).** All the real escapes are about *exact timing* or *reset behaviour*, not about data values.
+* **No single test is enough.** Smoke alone catches 48%, random 79%, error 80%, full 89%. `uart_full_test` catches everything the other tests catch. The error test is the only one besides full that catches the glitch and frame-error bugs.
+* **The scoreboard does almost all the work** (59 of 63 first catches). The 4 SVA assertions were first to fire only once, so there is room for more protocol assertions.
+
+## The 8 bugs that escaped, and why
+
+They share three root causes.
+
+**A. The RX stimulus is "too perfect" (4 bugs: M47, M49, M54, M69).**
+The RX driver sends bits at exactly `clks_per_bit` with no clock mismatch. So a receiver that samples one clock late (M47), one clock early (M54, M69), or even at the very end of each bit (M49) still reads the right value. In silicon, two UARTs never have identical clocks, and a receiver that doesn't sample near mid-bit fails at a few percent baud error. M49 in particular is a serious real-world bug.
+*Fix:* add baud-rate error and jitter to the RX driver (for example, each bit lasts `cpb ± 2-4%`, randomised per frame) and a covergroup on the error amount. Off-centre sampling then fails.
+
+**B. The TX monitor checks bit values, not bit edges (2 bugs: M05, M78).**
+The TX monitor re-synchronises on every start bit and samples once in the middle of each bit. A data bit one clock short (M05) still has the right value at mid-bit. Sending 2 stop bits when 1 is configured (M78) just looks like extra idle time between frames.
+*Fix:* in the TX monitor, check that `tx` only changes on exact bit boundaries (multiples of `cpb` from the start edge), and that with back-to-back bytes the next start bit comes exactly 1 or 2 stop bits after the last data or parity bit. A frame-length check (`tx_ready` low for exactly `(1+N+P+S)*cpb` clocks) catches both.
+
+**C. Reset behaviour of the outputs is not checked (2 bugs: M44, M72).**
+M72 makes `rx_valid` reset to 1, so it gives one bogus pulse as reset ends. The scoreboard misses it because the monitor only starts after reset, and the `rx_valid` SVA is disabled during reset. M44 makes the synchroniser reset to 0, which creates a fake start edge just after reset. The glitch filter then rejects it, so it only matters if a real frame starts within half a bit of reset ending.
+*Fix:* add SVAs `!rst_n |-> !rx_valid` and `$rose(rst_n) |-> !rx_valid` (like the existing `tx is high during reset` assertion), and a test that sends a frame immediately after reset, plus a mid-test reset.
+
+## The 10 equivalent bugs (no testbench can catch these)
+
+| Bug | Why it can't be seen at the pins |
+|---|---|
+| M03, M46 | `==` changed to `>=` on a counter that can never pass the limit |
+| M10 | adds `&& tx_ready` in IDLE, where `tx_ready` is always 1 |
+| M28, M62 | changes the `default:` branch of a case statement that every state already covers |
+| M35 | changes a reset value that is always overwritten before it is used |
+| M39 | one-flop synchroniser instead of two. **Real hardware bug (metastability)**, but RTL simulation has no metastability, so only CDC lint tools find it |
+| M57 | not clearing the RX shift register: the stale bits get shifted out by `align_data` anyway |
+| M64 | parity over the unaligned register, which equals the aligned one because the low bits are 0 |
+| M66 | uses the live `parity_odd` pin instead of the captured copy; config is held stable during frames, so they're equal |
+
+## How to run it again
+
+```bash
+export UVM_HOME=/path/to/uvm-core/src        # Verilator >= 5.040 on PATH
+cd uart_uvm/mutation
+python3 run_mutation.py --jobs 4 --seed 1    # plants, builds once, runs 81 x 4 sims
+python3 run_mutation.py --no-build --seed 2 --only M05,M47   # re-run some bugs on another seed
+python3 plot_results.py results/results_seed1.json results/results_seed2.json
+```
+To add a bug, add one `mut(...)` line to `mutants.py`. The script checks that the target text exists and that no two bugs overlap.
+
+Files: `mutants.py` (bug catalogue), `run_mutation.py` (planting + regression), `plot_results.py` (charts), `results/` (CSV + JSON, per bug and per run), `charts/`, `mutants/` (one patch per bug).
+
+## All 81 bugs
+
+| ID | Category | Bug | Result | Caught by test(s) | First error |
+|---|---|---|---|---|---|
+| M01 | Baud / bit timing | TX: every bit is one clock too long (off-by-one in bit_done) | caught | smoke, random, full | SB_TX: MISMATCH (data) |
+| M02 | Baud / bit timing | TX: every bit is one clock too short | caught | smoke, random, full | SB_TX: MISMATCH (frame_err) |
+| M03 | Baud / bit timing | TX: == replaced by >= in bit_done (counter never passes the limit) | equivalent | - |  |
+| M04 | Baud / bit timing | TX: captured baud divider is one too big (wrong baud rate) | caught | smoke, random, full | SB_TX: MISMATCH (data) |
+| M05 | Baud / bit timing | TX: first data bit is one clock short (counter restarts at 1 after the start bit) | **SURVIVED** | - |  |
+| M06 | Baud / bit timing | TX: counter stuck in START, transmitter hangs on the first byte | caught | smoke, random, error, full | no progress: simulation hung (wall-clock timeout) |
+| M07 | Baud / bit timing | TX: stop-bit counter counts by 2 (stop bit far too short or far too long) | caught | smoke, random, error, full | no progress: simulation hung (wall-clock timeout) |
+| M08 | Handshake (valid/ready) | TX: tx_ready stuck at 1, bytes offered mid-frame are silently dropped | caught | smoke, random, error, full | SB_TX: MISMATCH (data) |
+| M09 | Handshake (valid/ready) | TX: tx_ready also high during the stop bit (accepts bytes too early) | caught | smoke, random, error, full | SB_TX: MISMATCH (data) |
+| M10 | Handshake (valid/ready) | TX: redundant check of tx_ready in IDLE (it is always 1 there) | equivalent | - |  |
+| M11 | Parity | TX: parity computed over all 8 bits, even for 5/6/7-bit frames | caught | random, error, full | SB_TX: MISMATCH (parity_err) |
+| M12 | Parity | TX: parity mask one bit too wide (includes the first unsent bit) | caught | random, error, full | SB_TX: MISMATCH (parity_err) |
+| M13 | Parity | TX: odd parity ignored, always sends even parity | caught | random, error, full | SB_TX: MISMATCH (parity_err) |
+| M14 | Parity | TX: parity bit inverted (even<->odd swapped) | caught | random, error, full | SB_TX: MISMATCH (parity_err) |
+| M15 | Parity | TX: parity skips data bit 7 | caught | random, error, full | SB_TX: MISMATCH (parity_err) |
+| M16 | Parity | TX: parity bit stuck at 0 | caught | random, error, full | SB_TX: MISMATCH (parity_err) |
+| M17 | Parity | TX: parity bit driven inverted on the line | caught | random, error, full | SB_TX: MISMATCH (parity_err) |
+| M18 | Data path / bit order | TX: byte loaded shifted by one (bit 0 lost) | caught | smoke, random, error, full | SB_TX: MISMATCH (data) |
+| M19 | Data path / bit order | TX: first data bit taken from the MSB | caught | smoke, random, error, full | SB_TX: MISMATCH (data) |
+| M20 | Data path / bit order | TX: shift register never shifts | caught | smoke, random, error, full | SB_TX: MISMATCH (data) |
+| M21 | Data path / bit order | TX: each data bit repeats the previous one | caught | smoke, random, error, full | SB_TX: MISMATCH (data) |
+| M22 | Data path / bit order | TX: data bit counter steps by 2 (frame length wrong) | caught | smoke, random, error, full | no progress: simulation hung (wall-clock timeout) |
+| M23 | FSM / control flow | TX: sends one data bit too few | caught | smoke, random, error, full | SB_TX: MISMATCH (frame_err) |
+| M24 | FSM / control flow | TX: data bit counter starts at 1 (one bit short) | caught | smoke, random, error, full | SB_TX: MISMATCH (frame_err) |
+| M25 | FSM / control flow | TX (no parity): skips the stop bit, goes straight back to IDLE | caught | smoke, random, error, full | SB_TX: MISMATCH (frame_err) |
+| M26 | FSM / control flow | TX (parity on): skips the stop bit after the parity bit | caught | random, error, full | SB_TX: MISMATCH (frame_err) |
+| M27 | FSM / control flow | TX: parity bit sent when disabled and omitted when enabled | caught | smoke, random, error, full | SB_TX: MISMATCH (frame_err) |
+| M28 | FSM / control flow | TX: unreachable default branch goes to START | equivalent | - |  |
+| M29 | Stop bits / framing | TX: stop bit driven low | caught | smoke, random, error, full | SB_TX: MISMATCH (frame_err) |
+| M30 | Stop bits / framing | TX: 1 and 2 stop bits swapped | caught | random, error, full | SB_TX: MISMATCH (frame_err) |
+| M31 | Stop bits / framing | TX: second stop bit never sent | caught | random, error, full | SB_TX: MISMATCH (frame_err) |
+| M32 | Stop bits / framing | TX: start bit not driven low | caught | smoke, random, error, full | SB_TX: MISMATCH (data frame_err) |
+| M33 | Reset values | TX: tx resets low instead of idling high | caught | smoke, random, error, full | UART_IF: tx is not high during reset |
+| M34 | Reset values | TX: leaves reset in START (sends a junk frame) | caught | smoke, full | SB_TX: MISMATCH (data frame_err) |
+| M35 | Reset values | TX: reset value of the captured divider is 0 (overwritten before use) | equivalent | - |  |
+| M36 | Config capture / wiring | TX: data_bits ignored, always sends 8 data bits | caught | random, error, full | SB_TX: MISMATCH (parity_err) |
+| M37 | Config capture / wiring | TX: parity_en ignored | caught | random, error, full | SB_TX: MISMATCH (frame_err) |
+| M38 | Config capture / wiring | TX: stop_bits_2 ignored | caught | random, error, full | SB_TX: MISMATCH (frame_err) |
+| M39 | RX sync / start detect | RX: one-flop synchronizer (metastability risk, not visible in RTL sim) | equivalent | - |  |
+| M40 | RX sync / start detect | RX: start detect on a low LEVEL instead of a falling EDGE | caught | error, full | SB_RX: DUT reported a frame that was never sent (glitch accepted?): DI |
+| M41 | RX sync / start detect | RX: start detect on the rising edge | caught | smoke, random, error, full | SB_RX: 10 frame(s) sent on rx were never reported, first: DIR_RX data= |
+| M42 | RX sync / start detect | RX: start-bit glitch filter removed (glitches accepted as frames) | caught | error, full | SB_RX: DUT reported a frame that was never sent (glitch accepted?): DI |
+| M43 | RX sync / start detect | RX: on a glitch, carries on receiving instead of going back to IDLE | caught | error, full | SB_RX: DUT reported a frame that was never sent (glitch accepted?): DI |
+| M44 | RX sync / start detect | RX: synchronizer resets to 0 (fake start edge right after reset) | **SURVIVED** | - |  |
+| M45 | Baud / bit timing | RX: every sample one clock later than intended (drifts across the frame) | caught | smoke, random, full | SB_RX: MISMATCH (data) |
+| M46 | Baud / bit timing | RX: == replaced by >= in sample_now | equivalent | - |  |
+| M47 | Baud / bit timing | RX: first sample one clock after mid-bit | **SURVIVED** | - |  |
+| M48 | Baud / bit timing | RX: samples at a quarter of the bit instead of the middle | caught | smoke, random, error, full | SB_RX: DUT reported a frame that was never sent (glitch accepted?): DI |
+| M49 | Baud / bit timing | RX: samples at the END of each bit instead of the middle | **SURVIVED** | - |  |
+| M50 | Baud / bit timing | RX: baud divider one too small (fast receiver) | caught | smoke, random, error, full | SB_RX: DUT reported a frame that was never sent (glitch accepted?): DI |
+| M51 | Baud / bit timing | RX: one clock too many between samples (slow receiver) | caught | full | SB_RX: MISMATCH (data frame_err) |
+| M52 | Data path / bit order | RX: bits shifted in from the wrong end (MSB-first) | caught | smoke, random, error, full | SB_RX: MISMATCH (data) |
+| M53 | Data path / bit order | RX: received data bits inverted | caught | smoke, random, error, full | SB_RX: MISMATCH (data) |
+| M54 | Data path / bit order | RX: data sampled from the first synchronizer flop (1 clock early) | **SURVIVED** | - |  |
+| M55 | Data path / bit order | RX: data aligned off by one bit | caught | smoke, random, error, full | SB_RX: MISMATCH (data) |
+| M56 | Data path / bit order | RX: data not right-aligned for 5/6/7-bit frames | caught | random, error, full | SB_RX: MISMATCH (data) |
+| M57 | Data path / bit order | RX: shift register not cleared at the start edge | equivalent | - |  |
+| M58 | FSM / control flow | RX: receives one data bit too few | caught | smoke, random, error, full | SB_RX: DUT reported a frame that was never sent (glitch accepted?): DI |
+| M59 | FSM / control flow | RX: data bit counter starts at 1 | caught | smoke, random, error, full | SB_RX: DUT reported a frame that was never sent (glitch accepted?): DI |
+| M60 | FSM / control flow | RX: parity bit skipped (treated as the stop bit) | caught | random, error, full | SB_RX: DUT reported a frame that was never sent (glitch accepted?): DI |
+| M61 | FSM / control flow | RX: after the parity bit goes to IDLE, frame never reported | caught | random, error, full | SB_RX: MISMATCH (data) |
+| M62 | FSM / control flow | RX: unreachable default branch goes to START | equivalent | - |  |
+| M63 | Parity | RX: received parity bit ignored (stuck 0) | caught | random, error, full | SB_RX: MISMATCH (parity_err) |
+| M64 | Parity | RX: parity checked on the unaligned shift register | equivalent | - |  |
+| M65 | Parity | RX: odd parity setting ignored by the checker | caught | random, error, full | SB_RX: MISMATCH (parity_err) |
+| M66 | Parity | RX: checker uses the live parity_odd pin, not the captured copy | equivalent | - |  |
+| M67 | Parity | RX: parity error can fire even when parity is disabled | caught | smoke, random, error, full | SB_RX: MISMATCH (parity_err) |
+| M68 | RX outputs / error flags | RX: frame error never reported | caught | error, full | SB_RX: MISMATCH (frame_err) |
+| M69 | RX outputs / error flags | RX: stop bit checked one clock later (on the first sync flop) | **SURVIVED** | - |  |
+| M70 | RX outputs / error flags | RX: frames with a bad stop bit are dropped instead of flagged | caught | error, full | SB_RX: MISMATCH (data frame_err) |
+| M71 | RX outputs / error flags | RX: rx_valid never cleared (stays high after the first frame) | caught | smoke, random, error, full | SB_RX: DUT reported a frame that was never sent (glitch accepted?): DI |
+| M72 | RX outputs / error flags | RX: rx_valid resets to 1 (one bogus pulse as reset ends) | **SURVIVED** | - |  |
+| M73 | Config capture / wiring | RX: data_bits ignored, always receives 8 bits | caught | random, error, full | SB_RX: MISMATCH (data parity_err) |
+| M74 | Config capture / wiring | RX: always expects a parity bit | caught | smoke, random, error, full | SB_RX: MISMATCH (parity_err) |
+| M75 | Config capture / wiring | RX: always checks even parity | caught | random, error, full | SB_RX: MISMATCH (parity_err) |
+| M76 | Config capture / wiring | TOP: TX parity_odd tied to 0 | caught | random, error, full | SB_TX: MISMATCH (parity_err) |
+| M77 | Config capture / wiring | TOP: TX data_bits tied to 8 | caught | random, error, full | SB_TX: MISMATCH (parity_err) |
+| M78 | Config capture / wiring | TOP: TX stop_bits_2 tied to 1 | **SURVIVED** | - |  |
+| M79 | Config capture / wiring | TOP: RX parity_en tied to 0 | caught | random, error, full | SB_RX: DUT reported a frame that was never sent (glitch accepted?): DI |
+| M80 | Config capture / wiring | TOP: RX input wired to the TX output (internal loopback) | caught | smoke, random, error, full | SB_RX: MISMATCH (data) |
+| M81 | Handshake (valid/ready) | TOP: bytes with bit 7 set are never accepted | caught | smoke, random, error, full | SB_TX: MISMATCH (data) |

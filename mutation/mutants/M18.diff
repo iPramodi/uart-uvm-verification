@@ -1,0 +1,12 @@
+# M18 [Data path / bit order] TX: byte loaded shifted by one (bit 0 lost)
+--- a/rtl/uart_tx.sv
++++ b/rtl/uart_tx.sv
+@@ -99,7 +99,7 @@
+         IDLE: begin
+           tx <= 1'b1;
+           if (tx_valid) begin           // tx_ready is 1 here, so handshake done
+-            shreg      <= tx_data;
++            shreg      <= {1'b0, tx_data[7:1]};
+             parity_bit <= parity_calc;
+             cpb_q      <= clks_per_bit;
+             nbits_q    <= data_bits;

@@ -1,0 +1,12 @@
+# M25 [FSM / control flow] TX (no parity): skips the stop bit, goes straight back to IDLE
+--- a/rtl/uart_tx.sv
++++ b/rtl/uart_tx.sv
+@@ -135,7 +135,7 @@
+                 state <= PARITY;
+               end else begin
+                 tx    <= 1'b1;
+-                state <= STOP;
++                state <= IDLE;
+               end
+             end else begin
+               bit_idx <= bit_idx + 3'd1;

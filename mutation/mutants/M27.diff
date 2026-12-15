@@ -1,0 +1,12 @@
+# M27 [FSM / control flow] TX: parity bit sent when disabled and omitted when enabled
+--- a/rtl/uart_tx.sv
++++ b/rtl/uart_tx.sv
+@@ -130,7 +130,7 @@
+             if (bit_idx == nbits_q - 4'd1) begin
+               // last data bit finished
+               bit_idx <= '0;
+-              if (par_en_q) begin
++              if (!par_en_q) begin
+                 tx    <= parity_bit;
+                 state <= PARITY;
+               end else begin

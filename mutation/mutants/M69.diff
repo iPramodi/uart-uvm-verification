@@ -1,0 +1,12 @@
+# M69 [RX outputs / error flags] RX: stop bit checked one clock later (on the first sync flop)
+--- a/rtl/uart_rx.sv
++++ b/rtl/uart_rx.sv
+@@ -182,7 +182,7 @@
+             baud_cnt      <= '0;
+             rx_data       <= align_data(shreg, nbits_q);
+             rx_valid      <= 1'b1;
+-            rx_frame_err  <= (rx_sync == 1'b0);
++            rx_frame_err  <= (rx_meta == 1'b0);
+             // Parity error if (data bits XOR parity bit XOR odd) is not 0
+             rx_parity_err <= par_en_q &
+                              ((^align_data(shreg, nbits_q)) ^ parity_rx ^ par_odd_q);

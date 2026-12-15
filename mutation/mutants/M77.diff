@@ -1,0 +1,12 @@
+# M77 [Config capture / wiring] TOP: TX data_bits tied to 8
+--- a/rtl/uart_top.sv
++++ b/rtl/uart_top.sv
+@@ -37,7 +37,7 @@
+     .clk          (clk),
+     .rst_n        (rst_n),
+     .clks_per_bit (clks_per_bit),
+-    .data_bits    (data_bits),
++    .data_bits    (4'd8),
+     .parity_en    (parity_en),
+     .parity_odd   (parity_odd),
+     .stop_bits_2  (stop_bits_2),

@@ -1,0 +1,12 @@
+# M19 [Data path / bit order] TX: first data bit taken from the MSB
+--- a/rtl/uart_tx.sv
++++ b/rtl/uart_tx.sv
+@@ -116,7 +116,7 @@
+           if (bit_done) begin
+             baud_cnt <= '0;
+             bit_idx  <= '0;
+-            tx       <= shreg[0];       // first data bit (LSB)
++            tx       <= shreg[7];
+             state    <= DATA;
+           end else begin
+             baud_cnt <= baud_cnt + 16'd1;

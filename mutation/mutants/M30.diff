@@ -1,0 +1,12 @@
+# M30 [Stop bits / framing] TX: 1 and 2 stop bits swapped
+--- a/rtl/uart_tx.sv
++++ b/rtl/uart_tx.sv
+@@ -163,7 +163,7 @@
+           tx <= 1'b1;
+           if (bit_done) begin
+             baud_cnt <= '0;
+-            if (stop2_q && bit_idx == 3'd0) begin
++            if (!stop2_q && bit_idx == 3'd0) begin
+               bit_idx <= 3'd1;          // send a second stop bit
+             end else begin
+               bit_idx <= '0;

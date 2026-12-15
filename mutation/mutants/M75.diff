@@ -1,0 +1,12 @@
+# M75 [Config capture / wiring] RX: always checks even parity
+--- a/rtl/uart_rx.sv
++++ b/rtl/uart_rx.sv
+@@ -122,7 +122,7 @@
+             cpb_q       <= clks_per_bit;
+             nbits_q     <= data_bits;
+             par_en_q    <= parity_en;
+-            par_odd_q   <= parity_odd;
++            par_odd_q   <= 1'b0;
+             // This IDLE cycle already counts as 1 cycle of the start bit,
+             // so wait (half a bit - 1) more to land in its middle.
+             // The 2 synchronizer cycles delay every bit equally, so they do
