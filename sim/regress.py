@@ -64,7 +64,7 @@ def build(tops: list[str], rebuild: bool) -> None:
         probe = "apb_uart_smoke_test" if top == "tb_top_apb" else "uart_smoke_test"
         env = dict(os.environ, BUILD_ONLY="1", REBUILD="1" if rebuild else "0")
         print(f"[build] {top}", flush=True)
-        r = subprocess.run(["./run_verilator.sh", probe], cwd=SIM, env=env)
+        r = subprocess.run(["bash", "run_verilator.sh", probe], cwd=SIM, env=env)
         if r.returncode != 0 or not (SIM / binary(top)).exists():
             sys.exit(f"build of {top} failed")
 
