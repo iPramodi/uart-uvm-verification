@@ -1,1 +1,39 @@
-# uart-uvm-verification
+# UART controller + UVM verification environment
+
+![UVM regression](https://img.shields.io/badge/UVM%20regression-30%2F30%20passing-brightgreen)
+![coverage](https://img.shields.io/badge/functional%20coverage-100%25-brightgreen)
+
+A UART controller with an **APB3 register interface and interrupts**, verified with a
+class-based **UVM (IEEE 1800.2)** environment that runs on the open-source **Verilator** simulator.
+
+* **Two benches:** block level (the UART core, pin by pin) and SoC level (the UART behind its
+  APB registers). The block-level agents, scoreboard and coverage are reused unchanged one level up.
+* **Register layer (RAL):** a `uvm_reg` model with adapter and explicit predictor, the UVM
+  built-in reset and bit-bash sequences, and a "firmware" sequence that drives the UART by polling
+  or by interrupt.
+* **Checking:** reference-model scoreboards for both UART paths, a cycle-accurate register
+  scoreboard that checks read data, PSLVERR and the irq pin on every APB transfer, and SVA for
+  the UART and APB3 protocol rules.
+* **Coverage closure:** 6 covergroups at 100 %, mapped to an 11-item verification plan.
+* **Proof the checks work:** planted register bugs and a mutation campaign (`mutation/`).
+* **CI:** GitHub Actions lints the RTL and runs a smoke regression on every push; a nightly
+  regression (10 tests x 3 seeds) publishes the dashboard.
+
+| Folder | What is in it |
+|---|---|
+| `rtl/` | UART transmitter, receiver, core top, APB register block, SoC-level top |
+| `tb/` | UVM testbench. **Start with [`tb/README.md`](tb/README.md)**: every file explained |
+| `plan/testplan.toml` | the verification plan |
+| `sim/` | `run_verilator.sh` (one test), `regress.py` (regression + dashboard) |
+| `docs/dashboard/` | a sample regression dashboard |
+| `mutation/` | mutation testing: planted bugs that grade the testbench |
+| `eda_playground/` | single-file version for EDA Playground |
+
+```bash
+pip install verilator z3-solver
+git clone --branch 2020.3.1 https://github.com/accellera-official/uvm-core.git
+export UVM_HOME=$PWD/uvm-core/src
+cd sim
+./run_verilator.sh apb_uart_full_test 1     # one test, one seed
+python3 regress.py                          # full regression -> regress_out/index.html
+```

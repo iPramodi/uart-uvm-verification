@@ -1,0 +1,744 @@
+{
+ "generated": "2026-12-15 15:32 UTC",
+ "commit": "",
+ "simulator": "Verilator 5.054",
+ "runs": [
+  {
+   "test": "apb_reg_access_test",
+   "seed": 1,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 42.5,
+    "baud divider": 44.44,
+    "data patterns": 59.38,
+    "rx error injection": 25.98,
+    "register access (reg x dir, responses)": 100.0,
+    "status flags + irq sources": 54.17
+   },
+   "uart_frames": 5,
+   "apb_transfers": 235,
+   "walltime_s": 1.181,
+   "sim_time": "25us;",
+   "log": "logs/apb_reg_access_test_1.log"
+  },
+  {
+   "test": "apb_reg_access_test",
+   "seed": 2,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 42.5,
+    "baud divider": 44.44,
+    "data patterns": 59.38,
+    "rx error injection": 25.98,
+    "register access (reg x dir, responses)": 100.0,
+    "status flags + irq sources": 54.17
+   },
+   "uart_frames": 5,
+   "apb_transfers": 233,
+   "walltime_s": 0.884,
+   "sim_time": "25us;",
+   "log": "logs/apb_reg_access_test_2.log"
+  },
+  {
+   "test": "apb_reg_access_test",
+   "seed": 3,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 42.5,
+    "baud divider": 44.44,
+    "data patterns": 59.38,
+    "rx error injection": 25.98,
+    "register access (reg x dir, responses)": 100.0,
+    "status flags + irq sources": 54.17
+   },
+   "uart_frames": 5,
+   "apb_transfers": 237,
+   "walltime_s": 0.948,
+   "sim_time": "25us;",
+   "log": "logs/apb_reg_access_test_3.log"
+  },
+  {
+   "test": "apb_reg_bit_bash_test",
+   "seed": 1,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 0.0,
+    "baud divider": 0.0,
+    "data patterns": 0.0,
+    "rx error injection": 0.0,
+    "register access (reg x dir, responses)": 50.0,
+    "status flags + irq sources": 0.0
+   },
+   "uart_frames": 0,
+   "apb_transfers": 384,
+   "walltime_s": 0.036,
+   "sim_time": "8us;",
+   "log": "logs/apb_reg_bit_bash_test_1.log"
+  },
+  {
+   "test": "apb_reg_bit_bash_test",
+   "seed": 2,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 0.0,
+    "baud divider": 0.0,
+    "data patterns": 0.0,
+    "rx error injection": 0.0,
+    "register access (reg x dir, responses)": 50.0,
+    "status flags + irq sources": 0.0
+   },
+   "uart_frames": 0,
+   "apb_transfers": 384,
+   "walltime_s": 0.037,
+   "sim_time": "8us;",
+   "log": "logs/apb_reg_bit_bash_test_2.log"
+  },
+  {
+   "test": "apb_reg_bit_bash_test",
+   "seed": 3,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 0.0,
+    "baud divider": 0.0,
+    "data patterns": 0.0,
+    "rx error injection": 0.0,
+    "register access (reg x dir, responses)": 50.0,
+    "status flags + irq sources": 0.0
+   },
+   "uart_frames": 0,
+   "apb_transfers": 384,
+   "walltime_s": 0.055,
+   "sim_time": "8us;",
+   "log": "logs/apb_reg_bit_bash_test_3.log"
+  },
+  {
+   "test": "apb_reg_hw_reset_test",
+   "seed": 1,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 0.0,
+    "baud divider": 0.0,
+    "data patterns": 0.0,
+    "rx error injection": 0.0,
+    "register access (reg x dir, responses)": 37.5,
+    "status flags + irq sources": 0.0
+   },
+   "uart_frames": 0,
+   "apb_transfers": 4,
+   "walltime_s": 0.012,
+   "sim_time": "425ns;",
+   "log": "logs/apb_reg_hw_reset_test_1.log"
+  },
+  {
+   "test": "apb_reg_hw_reset_test",
+   "seed": 2,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 0.0,
+    "baud divider": 0.0,
+    "data patterns": 0.0,
+    "rx error injection": 0.0,
+    "register access (reg x dir, responses)": 37.5,
+    "status flags + irq sources": 0.0
+   },
+   "uart_frames": 0,
+   "apb_transfers": 4,
+   "walltime_s": 0.012,
+   "sim_time": "425ns;",
+   "log": "logs/apb_reg_hw_reset_test_2.log"
+  },
+  {
+   "test": "apb_reg_hw_reset_test",
+   "seed": 3,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 0.0,
+    "baud divider": 0.0,
+    "data patterns": 0.0,
+    "rx error injection": 0.0,
+    "register access (reg x dir, responses)": 37.5,
+    "status flags + irq sources": 0.0
+   },
+   "uart_frames": 0,
+   "apb_transfers": 4,
+   "walltime_s": 0.012,
+   "sim_time": "425ns;",
+   "log": "logs/apb_reg_hw_reset_test_3.log"
+  },
+  {
+   "test": "apb_uart_full_test",
+   "seed": 1,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 100.0,
+    "baud divider": 100.0,
+    "data patterns": 100.0,
+    "rx error injection": 100.0,
+    "register access (reg x dir, responses)": 100.0,
+    "status flags + irq sources": 100.0
+   },
+   "uart_frames": 1901,
+   "apb_transfers": 132362,
+   "walltime_s": 49.51,
+   "sim_time": "27ms;",
+   "log": "logs/apb_uart_full_test_1.log"
+  },
+  {
+   "test": "apb_uart_full_test",
+   "seed": 2,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 100.0,
+    "baud divider": 100.0,
+    "data patterns": 100.0,
+    "rx error injection": 100.0,
+    "register access (reg x dir, responses)": 100.0,
+    "status flags + irq sources": 100.0
+   },
+   "uart_frames": 1830,
+   "apb_transfers": 94260,
+   "walltime_s": 43.975,
+   "sim_time": "26ms;",
+   "log": "logs/apb_uart_full_test_2.log"
+  },
+  {
+   "test": "apb_uart_full_test",
+   "seed": 3,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 100.0,
+    "baud divider": 100.0,
+    "data patterns": 100.0,
+    "rx error injection": 100.0,
+    "register access (reg x dir, responses)": 100.0,
+    "status flags + irq sources": 100.0
+   },
+   "uart_frames": 1792,
+   "apb_transfers": 102913,
+   "walltime_s": 41.24,
+   "sim_time": "19ms;",
+   "log": "logs/apb_uart_full_test_3.log"
+  },
+  {
+   "test": "apb_uart_random_test",
+   "seed": 1,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 93.33,
+    "baud divider": 66.67,
+    "data patterns": 100.0,
+    "rx error injection": 100.0,
+    "register access (reg x dir, responses)": 65.62,
+    "status flags + irq sources": 79.17
+   },
+   "uart_frames": 705,
+   "apb_transfers": 90081,
+   "walltime_s": 25.74,
+   "sim_time": "17ms;",
+   "log": "logs/apb_uart_random_test_1.log"
+  },
+  {
+   "test": "apb_uart_random_test",
+   "seed": 2,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 90.0,
+    "baud divider": 66.67,
+    "data patterns": 100.0,
+    "rx error injection": 100.0,
+    "register access (reg x dir, responses)": 65.62,
+    "status flags + irq sources": 79.17
+   },
+   "uart_frames": 720,
+   "apb_transfers": 82951,
+   "walltime_s": 24.021,
+   "sim_time": "15ms;",
+   "log": "logs/apb_uart_random_test_2.log"
+  },
+  {
+   "test": "apb_uart_random_test",
+   "seed": 3,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 91.67,
+    "baud divider": 77.78,
+    "data patterns": 100.0,
+    "rx error injection": 100.0,
+    "register access (reg x dir, responses)": 67.19,
+    "status flags + irq sources": 95.83
+   },
+   "uart_frames": 763,
+   "apb_transfers": 55045,
+   "walltime_s": 20.784,
+   "sim_time": "13ms;",
+   "log": "logs/apb_uart_random_test_3.log"
+  },
+  {
+   "test": "apb_uart_smoke_test",
+   "seed": 1,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 42.5,
+    "baud divider": 44.44,
+    "data patterns": 59.38,
+    "rx error injection": 25.98,
+    "register access (reg x dir, responses)": 54.69,
+    "status flags + irq sources": 33.33
+   },
+   "uart_frames": 20,
+   "apb_transfers": 1012,
+   "walltime_s": 0.158,
+   "sim_time": "21us;",
+   "log": "logs/apb_uart_smoke_test_1.log"
+  },
+  {
+   "test": "apb_uart_smoke_test",
+   "seed": 2,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 42.5,
+    "baud divider": 44.44,
+    "data patterns": 64.06,
+    "rx error injection": 25.98,
+    "register access (reg x dir, responses)": 54.69,
+    "status flags + irq sources": 33.33
+   },
+   "uart_frames": 20,
+   "apb_transfers": 948,
+   "walltime_s": 0.222,
+   "sim_time": "20us;",
+   "log": "logs/apb_uart_smoke_test_2.log"
+  },
+  {
+   "test": "apb_uart_smoke_test",
+   "seed": 3,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 42.5,
+    "baud divider": 44.44,
+    "data patterns": 64.06,
+    "rx error injection": 25.98,
+    "register access (reg x dir, responses)": 54.69,
+    "status flags + irq sources": 33.33
+   },
+   "uart_frames": 20,
+   "apb_transfers": 980,
+   "walltime_s": 0.157,
+   "sim_time": "20us;",
+   "log": "logs/apb_uart_smoke_test_3.log"
+  },
+  {
+   "test": "uart_error_test",
+   "seed": 1,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 90.83,
+    "baud divider": 66.67,
+    "data patterns": 93.75,
+    "rx error injection": 100.0
+   },
+   "uart_frames": 508,
+   "apb_transfers": 0,
+   "walltime_s": 9.19,
+   "sim_time": "10ms;",
+   "log": "logs/uart_error_test_1.log"
+  },
+  {
+   "test": "uart_error_test",
+   "seed": 2,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 91.67,
+    "baud divider": 77.78,
+    "data patterns": 93.23,
+    "rx error injection": 100.0
+   },
+   "uart_frames": 454,
+   "apb_transfers": 0,
+   "walltime_s": 6.829,
+   "sim_time": "7ms;",
+   "log": "logs/uart_error_test_2.log"
+  },
+  {
+   "test": "uart_error_test",
+   "seed": 3,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 90.83,
+    "baud divider": 88.89,
+    "data patterns": 95.31,
+    "rx error injection": 100.0
+   },
+   "uart_frames": 486,
+   "apb_transfers": 0,
+   "walltime_s": 8.61,
+   "sim_time": "8ms;",
+   "log": "logs/uart_error_test_3.log"
+  },
+  {
+   "test": "uart_full_test",
+   "seed": 1,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 100.0,
+    "baud divider": 100.0,
+    "data patterns": 100.0,
+    "rx error injection": 100.0
+   },
+   "uart_frames": 1783,
+   "apb_transfers": 0,
+   "walltime_s": 28.827,
+   "sim_time": "25ms;",
+   "log": "logs/uart_full_test_1.log"
+  },
+  {
+   "test": "uart_full_test",
+   "seed": 2,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 100.0,
+    "baud divider": 100.0,
+    "data patterns": 100.0,
+    "rx error injection": 100.0
+   },
+   "uart_frames": 1855,
+   "apb_transfers": 0,
+   "walltime_s": 25.326,
+   "sim_time": "21ms;",
+   "log": "logs/uart_full_test_2.log"
+  },
+  {
+   "test": "uart_full_test",
+   "seed": 3,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 100.0,
+    "baud divider": 100.0,
+    "data patterns": 100.0,
+    "rx error injection": 100.0
+   },
+   "uart_frames": 1816,
+   "apb_transfers": 0,
+   "walltime_s": 25.903,
+   "sim_time": "22ms;",
+   "log": "logs/uart_full_test_3.log"
+  },
+  {
+   "test": "uart_random_test",
+   "seed": 1,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 89.17,
+    "baud divider": 66.67,
+    "data patterns": 100.0,
+    "rx error injection": 55.45
+   },
+   "uart_frames": 815,
+   "apb_transfers": 0,
+   "walltime_s": 12.762,
+   "sim_time": "15ms;",
+   "log": "logs/uart_random_test_1.log"
+  },
+  {
+   "test": "uart_random_test",
+   "seed": 2,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 92.5,
+    "baud divider": 66.67,
+    "data patterns": 100.0,
+    "rx error injection": 55.45
+   },
+   "uart_frames": 889,
+   "apb_transfers": 0,
+   "walltime_s": 16.882,
+   "sim_time": "18ms;",
+   "log": "logs/uart_random_test_2.log"
+  },
+  {
+   "test": "uart_random_test",
+   "seed": 3,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 91.67,
+    "baud divider": 66.67,
+    "data patterns": 100.0,
+    "rx error injection": 55.45
+   },
+   "uart_frames": 822,
+   "apb_transfers": 0,
+   "walltime_s": 12.554,
+   "sim_time": "12ms;",
+   "log": "logs/uart_random_test_3.log"
+  },
+  {
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 42.5,
+    "baud divider": 44.44,
+    "data patterns": 59.38,
+    "rx error injection": 25.98
+   },
+   "uart_frames": 20,
+   "apb_transfers": 0,
+   "walltime_s": 0.223,
+   "sim_time": "19us;",
+   "log": "logs/uart_smoke_test_1.log"
+  },
+  {
+   "test": "uart_smoke_test",
+   "seed": 2,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 42.5,
+    "baud divider": 44.44,
+    "data patterns": 59.38,
+    "rx error injection": 25.98
+   },
+   "uart_frames": 20,
+   "apb_transfers": 0,
+   "walltime_s": 0.234,
+   "sim_time": "18us;",
+   "log": "logs/uart_smoke_test_2.log"
+  },
+  {
+   "test": "uart_smoke_test",
+   "seed": 3,
+   "passed": true,
+   "first_error": "",
+   "coverage": {
+    "frame format (bits x parity x stop)": 42.5,
+    "baud divider": 44.44,
+    "data patterns": 59.38,
+    "rx error injection": 25.98
+   },
+   "uart_frames": 20,
+   "apb_transfers": 0,
+   "walltime_s": 0.311,
+   "sim_time": "19us;",
+   "log": "logs/uart_smoke_test_3.log"
+  }
+ ],
+ "best_coverage": {
+  "frame format (bits x parity x stop)": {
+   "value": 100.0,
+   "test": "apb_uart_full_test",
+   "seed": 1
+  },
+  "baud divider": {
+   "value": 100.0,
+   "test": "apb_uart_full_test",
+   "seed": 1
+  },
+  "data patterns": {
+   "value": 100.0,
+   "test": "apb_uart_full_test",
+   "seed": 1
+  },
+  "rx error injection": {
+   "value": 100.0,
+   "test": "apb_uart_full_test",
+   "seed": 1
+  },
+  "register access (reg x dir, responses)": {
+   "value": 100.0,
+   "test": "apb_reg_access_test",
+   "seed": 1
+  },
+  "status flags + irq sources": {
+   "value": 100.0,
+   "test": "apb_uart_full_test",
+   "seed": 1
+  }
+ },
+ "testplan": [
+  {
+   "id": "UART-TX-01",
+   "title": "Transmit every frame format",
+   "spec": "5-8 data bits, no/even/odd parity, 1 or 2 stop bits, LSB first, idle high",
+   "tests": [
+    "uart_full_test",
+    "apb_uart_full_test"
+   ],
+   "coverage": [
+    "frame format (bits x parity x stop)"
+   ],
+   "status": "PASS",
+   "runs": 6
+  },
+  {
+   "id": "UART-RX-01",
+   "title": "Receive every frame format",
+   "spec": "Mid-bit sampling, data and parity flags reported with a 1-cycle rx_valid",
+   "tests": [
+    "uart_full_test",
+    "uart_random_test",
+    "apb_uart_full_test"
+   ],
+   "coverage": [
+    "frame format (bits x parity x stop)",
+    "data patterns"
+   ],
+   "status": "PASS",
+   "runs": 9
+  },
+  {
+   "id": "UART-BAUD-01",
+   "title": "Baud divider range",
+   "spec": "clks_per_bit from the minimum of 4 up to 1024, odd and even",
+   "tests": [
+    "uart_full_test",
+    "apb_uart_full_test"
+   ],
+   "coverage": [
+    "baud divider"
+   ],
+   "status": "PASS",
+   "runs": 6
+  },
+  {
+   "id": "UART-ERR-01",
+   "title": "Parity and framing errors, start-bit glitches",
+   "spec": "Bad parity sets rx_parity_err, low stop bit sets rx_frame_err, a glitch shorter than half a bit is ignored",
+   "tests": [
+    "uart_error_test",
+    "uart_full_test",
+    "apb_uart_full_test"
+   ],
+   "coverage": [
+    "rx error injection"
+   ],
+   "status": "PASS",
+   "runs": 9
+  },
+  {
+   "id": "REG-RST-01",
+   "title": "Register reset values",
+   "spec": "CTRL=0x03, BAUD=0x10, STATUS=0x01, IEN=0, ID=0x55410100 after reset",
+   "tests": [
+    "apb_reg_hw_reset_test"
+   ],
+   "coverage": [],
+   "status": "PASS",
+   "runs": 3
+  },
+  {
+   "id": "REG-RW-01",
+   "title": "Read/write bits of CTRL, BAUD and IEN",
+   "spec": "Every RW bit can be set and cleared on its own; reserved bits read 0",
+   "tests": [
+    "apb_reg_bit_bash_test",
+    "apb_reg_access_test"
+   ],
+   "coverage": [
+    "register access (reg x dir, responses)"
+   ],
+   "status": "PASS",
+   "runs": 6
+  },
+  {
+   "id": "REG-ERR-01",
+   "title": "APB error responses",
+   "spec": "PSLVERR for unmapped addresses, BAUD < 4 and TXDATA while full; refused writes change nothing",
+   "tests": [
+    "apb_reg_access_test",
+    "apb_uart_full_test"
+   ],
+   "coverage": [
+    "register access (reg x dir, responses)"
+   ],
+   "status": "PASS",
+   "runs": 6
+  },
+  {
+   "id": "REG-STAT-01",
+   "title": "STATUS flags, RXDATA pop and RX_OVR write-1-to-clear",
+   "spec": "RX_AVAIL/PERR/FERR clear on RXDATA read; a byte arriving while full sets RX_OVR and is lost",
+   "tests": [
+    "apb_reg_access_test",
+    "apb_uart_random_test",
+    "apb_uart_full_test"
+   ],
+   "coverage": [
+    "status flags + irq sources"
+   ],
+   "status": "PASS",
+   "runs": 9
+  },
+  {
+   "id": "REG-IRQ-01",
+   "title": "Interrupts",
+   "spec": "irq = RX_AVAIL&IE0 | TX_EMPTY&IE1 | RX_OVR&IE2, checked on every APB transfer",
+   "tests": [
+    "apb_reg_access_test",
+    "apb_uart_full_test"
+   ],
+   "coverage": [
+    "status flags + irq sources"
+   ],
+   "status": "PASS",
+   "runs": 6
+  },
+  {
+   "id": "SYS-FW-01",
+   "title": "Firmware-driven full-duplex traffic",
+   "spec": "A polling or interrupt-driven driver sends and receives bytes through TXDATA/RXDATA with no byte lost or changed",
+   "tests": [
+    "apb_uart_smoke_test",
+    "apb_uart_random_test",
+    "apb_uart_full_test"
+   ],
+   "coverage": [
+    "frame format (bits x parity x stop)",
+    "status flags + irq sources"
+   ],
+   "status": "PASS",
+   "runs": 9
+  },
+  {
+   "id": "APB-PROT-01",
+   "title": "APB3 protocol rules",
+   "spec": "SETUP then ACCESS, stable address/data, PSLVERR only in ACCESS (SVA in apb_if, active in every APB test)",
+   "tests": [
+    "apb_reg_access_test",
+    "apb_uart_full_test"
+   ],
+   "coverage": [],
+   "status": "PASS",
+   "runs": 6
+  }
+ ],
+ "n_pass": 30,
+ "n_runs": 30
+}

@@ -1,0 +1,935 @@
+UVM_INFO /home/user/uvm-core/src/base/uvm_root.svh(476) @ 0: reporter [UVM/RELNOTES] 
+  ***********       IMPORTANT RELEASE NOTES         ************
+
+  This implementation of the UVM Library deviates from the 1800.2-2020
+  standard.  See the DEVIATIONS.md file contained in the release
+  for more details.
+
+----------------------------------------------------------------
+Accellera:1800.2:UVM:2020.3.1
+
+All copyright owners for this kit are listed in NOTICE.txt
+All Rights Reserved Worldwide
+----------------------------------------------------------------
+
+      (Specify +UVM_NO_RELNOTES to turn off this notice)
+
+UVM_WARNING /home/user/uvm-core/src/base/uvm_root.svh(549) @ 0: reporter [NO_DPI_USED] We are thinking of removing support for UVM_NO_DPI.  Please try this test without it and evaluate the impact
+UVM_INFO /home/user/uvm-core/src/base/uvm_root.svh(552) @ 0: reporter [NO_DPI_TSTNAME] UVM_NO_DPI defined--getting UVM_TESTNAME directly, without DPI
+UVM_INFO @ 0: reporter [RNTST] Running test uart_random_test...
+UVM_INFO /home/user/uvm-core/src/base/uvm_root.svh(699) @ 0: reporter [UVMTOP] UVM testbench topology:
+-----------------------------------------------------------------
+Name                         Type                     Size  Value
+-----------------------------------------------------------------
+<unnamed>                    uvm_root                 -     @66  
+  uvm_test_top               uart_random_test         -     @159 
+    env                      uart_env                 -     @231 
+      cov                    uart_coverage            -     @302 
+        rx_imp               uvm_analysis_imp_cov_rx  -     @319 
+        tx_imp               uvm_analysis_imp_cov_tx  -     @310 
+      rx_agt                 uart_rx_agent            -     @249 
+        drv                  uart_rx_driver           -     @480 
+          rsp_port           uvm_analysis_port        -     @497 
+          seq_item_port      uvm_seq_item_pull_port   -     @488 
+        mon                  uart_rx_monitor          -     @331 
+          ap_in              uvm_analysis_port        -     @339 
+          ap_out             uvm_analysis_port        -     @348 
+        sqr                  uvm_sequencer            -     @357 
+          rsp_export         uvm_analysis_export      -     @365 
+          seq_item_export    uvm_seq_item_pull_imp    -     @471 
+          arbitration_queue  array                    0     -    
+          lock_queue         array                    0     -    
+          num_last_reqs      integral                 32    'd1  
+          num_last_rsps      integral                 32    'd1  
+      sb                     uart_scoreboard          -     @257 
+        rx_in_imp            uvm_analysis_imp_rx_in   -     @284 
+        rx_out_imp           uvm_analysis_imp_rx_out  -     @293 
+        tx_in_imp            uvm_analysis_imp_tx_in   -     @265 
+        tx_out_imp           uvm_analysis_imp_tx_out  -     @275 
+      tx_agt                 uart_tx_agent            -     @241 
+        drv                  uart_tx_driver           -     @668 
+          rsp_port           uvm_analysis_port        -     @685 
+          seq_item_port      uvm_seq_item_pull_port   -     @676 
+        mon                  uart_tx_monitor          -     @519 
+          ap_in              uvm_analysis_port        -     @527 
+          ap_out             uvm_analysis_port        -     @536 
+        sqr                  uvm_sequencer            -     @545 
+          rsp_export         uvm_analysis_export      -     @553 
+          seq_item_export    uvm_seq_item_pull_imp    -     @659 
+          arbitration_queue  array                    0     -    
+          lock_queue         array                    0     -    
+          num_last_reqs      integral                 32    'd1  
+          num_last_rsps      integral                 32    'd1  
+-----------------------------------------------------------------
+UVM_INFO /home/user/uvm-core/src/base/uvm_traversal.svh(345) @ 0: reporter [UVM/COMP/NAMECHECK] This implementation of the component name checks requires DPI to be enabled
+UVM_WARNING /home/user/uvm-core/src/base/uvm_traversal.svh(314) @ 0: reporter [NO_VISIT_CHECK] Because UVM_REGEX_NO_DPI is defined, no uvm component name constraints will be checked
+UVM_INFO ../tb/tests/uart_base_test.svh(63) @ 95000: uvm_test_top [TEST] config 1/20: 7E1 @ 173 clk/bit
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 16780000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x31 (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 20060000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x76 (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 34090000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1c (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 44290000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x22 (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 51400000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x72 (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 63330000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x76 (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 68710000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x04 (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 85830000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x4b (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 86020000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x09 (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 103330000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 108330000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x40 (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 120640000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x7f (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 125640000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x27 (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 137950000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x55 (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 149870000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x16 (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 155260000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x2a (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 170640000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x4b (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 172570000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x01 (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 187950000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1a (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 189880000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 207190000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x7f (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 210450000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x47 (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 224500000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x7e (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 227760000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x5d (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 250260000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7b (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 271030000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7a (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 288340000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x51 (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 310840000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x20 (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 329880000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x09 (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 350650000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x6b (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 367960000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x30 (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 385270000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x32 (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 402580000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x34 (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 419890000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 437200000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7f (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 454510000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x55 (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 471820000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x2a (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 489130000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x01 (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 506440000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 523750000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7f (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 541060000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7e (7E1 @173) perr=0 ferr=0       
+UVM_INFO ../tb/tests/uart_base_test.svh(63) @ 547195000: uvm_test_top [TEST] config 2/20: 5N1 @ 920 clk/bit
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 607070000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x18 (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 643870000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1f (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 671480000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0a (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 708280000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1a (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 735890000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0e (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 772690000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x07 (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 800300000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1c (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 864700000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0d (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 864710000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1d (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 929120000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x15 (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 938310000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x08 (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 993530000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x01 (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1011920000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x08 (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1057940000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x15 (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1085530000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x01 (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1122350000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x18 (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1186740000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0e (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1186760000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x18 (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1251150000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0a (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1251170000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0c (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1315560000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x02 (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1315580000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0b (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1379970000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0d (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1379990000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x09 (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1444380000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x15 (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1444400000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0b (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1508790000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0d (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1508810000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1b (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1573220000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1610000000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x18 (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1637630000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1f (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1692810000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x10 (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1702040000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x15 (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1766450000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0a (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1784820000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x11 (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1830860000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x01 (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1886030000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x06 (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1895270000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1950440000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 1959680000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1f (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2014850000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1f (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2024090000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1e (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2079260000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x15 (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2143670000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0a (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2208080000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x01 (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2272490000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2336900000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1f (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2401310000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1e (5N1 @920) perr=0 ferr=0       
+UVM_INFO ../tb/tests/uart_base_test.svh(63) @ 2433585000: uvm_test_top [TEST] config 3/20: 7N2 @ 248 clk/bit
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2457590000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x4a (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2464660000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x3e (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2482400000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x14 (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2499390000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x30 (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2507210000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x7b (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2532020000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x65 (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2534120000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x50 (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2556830000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x65 (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2558930000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x75 (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2581640000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1b (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2586220000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x52 (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2606450000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x75 (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2611030000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2631260000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x2a (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2635840000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7f (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2656070000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x34 (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2660650000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x55 (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2680880000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x67 (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2685460000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x2a (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2705690000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x59 (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2710270000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x01 (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2730500000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x05 (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2735080000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2755310000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x66 (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2759890000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7f (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2780120000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x5a (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2784700000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7e (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2804930000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x63 (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2829740000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x4e (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2854550000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x73 (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2879360000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x3a (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2904170000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1c (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2928980000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2953790000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x7f (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 2978600000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x55 (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3003410000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x2a (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3028220000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x01 (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3053030000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3077840000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x7f (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3102650000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x7e (7N2 @248) perr=0 ferr=0       
+UVM_INFO ../tb/tests/uart_base_test.svh(63) @ 3111435000: uvm_test_top [TEST] config 4/20: 7N1 @ 240 clk/bit
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3132170000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x74 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3141510000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x17 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3153780000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x38 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3172720000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7c (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3175390000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x52 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3194330000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x18 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3197000000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x3f (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3218610000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x4a (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3223140000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x6c (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3240220000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x2f (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3249550000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x29 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3261830000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x3f (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3278360000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0d (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3283440000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0b (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3302370000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x22 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3305050000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x74 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3326660000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x6a (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3328780000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x15 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3348270000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x3d (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3352790000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x29 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3369880000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x6e (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3374400000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x37 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3391490000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x10 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3403210000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x31 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3413100000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1d (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3432020000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x28 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3434710000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x49 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3453630000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x4d (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3456320000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3477640000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x3b (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3477930000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x7f (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3499250000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x6b (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3499540000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x55 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3521150000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x2a (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3525660000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x09 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3542760000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x01 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3554470000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x60 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3564370000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3580880000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x65 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3585980000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x7f (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3607290000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x01 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3607590000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x7e (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3628900000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x33 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3650510000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3672120000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7f (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3693730000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x55 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3715340000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x2a (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3736950000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x01 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3758560000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3780170000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7f (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3801780000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7e (7N1 @240) perr=0 ferr=0       
+UVM_INFO ../tb/tests/uart_base_test.svh(63) @ 3810255000: uvm_test_top [TEST] config 5/20: 8O2 @ 218 clk/bit
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3835380000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xc6 (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3841940000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xb6 (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3861550000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x61 (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3868110000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xda (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3887720000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xf1 (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3903000000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x52 (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3913890000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x63 (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3933530000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x86 (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3940060000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xf1 (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3959700000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xc5 (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3966230000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3985870000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x85 (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 3992400000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xff (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4012040000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4018570000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x55 (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4038210000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xff (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4044740000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xaa (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4064380000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x55 (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4070910000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x01 (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4090550000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xaa (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4097080000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x80 (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4116720000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x01 (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4123250000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x7f (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4142890000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x80 (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4149420000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xfe (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4169060000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7f (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4195230000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xfe (8O2 @218) perr=0 ferr=0       
+UVM_INFO ../tb/tests/uart_base_test.svh(63) @ 4205115000: uvm_test_top [TEST] config 6/20: 5N1 @ 198 clk/bit
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4218060000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0d (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4218150000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x09 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4231930000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0a (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4232020000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x12 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4245800000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1a (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4245890000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1e (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4259760000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x08 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4263630000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x14 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4273630000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0b (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4283440000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0b (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4287500000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1d (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4301370000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x15 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4305230000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x03 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4315240000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0c (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4321080000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1a (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4329110000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x15 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4334950000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x13 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4342980000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x19 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4356740000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x15 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4356850000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x01 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4370610000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x05 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4370720000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x18 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4384480000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x02 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4384590000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x04 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4398460000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0a (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4406270000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x13 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4412330000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0e (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4426080000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0b (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4426200000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x01 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4440070000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x19 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4445890000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0d (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4453940000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0b (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4465700000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x09 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4467810000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x08 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4479570000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4481680000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1d (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4493440000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1f (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4495550000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4507310000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x15 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4509420000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1f (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4521180000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0a (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4523290000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x15 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4535050000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x01 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4537160000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0a (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4548920000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4551030000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x01 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4562790000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1f (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4564900000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4576660000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1e (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4578770000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1f (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4592640000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1e (5N1 @198) perr=0 ferr=0       
+UVM_INFO ../tb/tests/uart_base_test.svh(63) @ 4599675000: uvm_test_top [TEST] config 7/20: 6E1 @ 641 clk/bit
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4654220000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x2f (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4654230000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0e (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4711920000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1f (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4711930000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0a (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4769620000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x06 (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4795270000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x28 (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4827320000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1b (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4852970000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x28 (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4885020000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x12 (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4923490000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x39 (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4942720000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0c (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 4981190000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 5000420000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x07 (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 5038890000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x3f (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 5058120000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x3e (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 5096590000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x15 (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 5115820000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x36 (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 5154290000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x2a (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 5173520000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 5211990000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x01 (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 5231220000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x12 (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 5269690000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 5288920000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x2d (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 5327390000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x3f (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 5346620000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x31 (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 5385090000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x3e (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 5404320000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 5462020000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1a (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 5519720000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x34 (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 5577420000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x15 (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 5635120000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x24 (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 5692820000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1c (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 5750520000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x07 (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 5808220000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 5865920000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x3f (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 5923620000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x15 (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 5981320000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x2a (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 6039020000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x01 (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 6096720000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 6154420000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x3f (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 6212120000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x3e (6E1 @641) perr=0 ferr=0       
+UVM_INFO ../tb/tests/uart_base_test.svh(63) @ 6234665000: uvm_test_top [TEST] config 8/20: 7E1 @ 976 clk/bit
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 6327630000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x65 (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 6366500000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1f (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 6425240000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x52 (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 6483630000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x31 (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 6522850000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x6e (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 6581240000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x59 (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 6620460000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x49 (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 6717890000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x5a (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 6718070000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x7d (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 6815500000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x51 (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 6815680000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1c (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 6913110000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 6913290000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x3b (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 7010720000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7f (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 7010900000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x4b (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 7108330000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x55 (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 7108510000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x67 (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 7205940000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x2a (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 7206120000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x50 (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 7303550000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x01 (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 7303730000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x2a (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 7401160000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 7401340000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x43 (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 7498770000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7f (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 7498950000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x5a (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 7596380000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7e (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 7596560000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x59 (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 7694170000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0f (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 7791780000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x45 (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 7889390000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x61 (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 7987000000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0c (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 8084610000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x08 (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 8182220000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x4f (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 8279830000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 8377440000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x7f (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 8475050000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x55 (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 8572660000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x2a (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 8670270000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x01 (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 8767880000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 8865490000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x7f (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 8963100000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x7e (7E1 @976) perr=0 ferr=0       
+UVM_INFO ../tb/tests/uart_base_test.svh(63) @ 8997365000: uvm_test_top [TEST] config 9/20: 5N2 @ 109 clk/bit
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9005640000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1c (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9008880000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x07 (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9014370000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x04 (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9018700000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0f (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9023100000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x04 (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9030700000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x05 (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9031830000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0f (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9040520000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0b (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9040560000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x16 (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9049290000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1f (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9050340000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x06 (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9058020000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x07 (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9062340000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1e (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9066750000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1d (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9071070000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9075480000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x01 (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9079800000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1f (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9084210000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x05 (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9088530000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x15 (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9092940000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0d (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9097260000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0a (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9101670000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x18 (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9105990000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x01 (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9110400000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x13 (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9114720000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9119130000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x19 (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9123450000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1f (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9127860000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9132180000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1e (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9136590000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1f (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9145320000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x15 (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9154050000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0a (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9162780000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x01 (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9171510000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9180240000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1f (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9188970000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1e (5N2 @109) perr=0 ferr=0       
+UVM_INFO ../tb/tests/uart_base_test.svh(63) @ 9192895000: uvm_test_top [TEST] config 10/20: 6N1 @ 167 clk/bit
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9205490000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x21 (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9205510000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0b (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9218860000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0a (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9218880000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x18 (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9232250000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x21 (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9235570000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x18 (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9245620000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x27 (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9255620000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0f (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9258990000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x2b (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9270660000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x05 (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9272360000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x27 (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9284030000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1d (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9285730000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1b (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9299100000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1b (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9302410000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1d (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9312470000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x11 (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9319120000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x39 (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9325840000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x37 (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9332490000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9339210000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x25 (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9345860000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x3f (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9352580000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x24 (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9359230000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x15 (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9365950000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x3f (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9372600000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x2a (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9379320000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x08 (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9385970000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x01 (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9392690000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x17 (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9399340000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9406060000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x2f (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9412710000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x3f (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9419430000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x37 (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9426080000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x3e (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9432800000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x2d (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9446170000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x2f (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9459540000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9472910000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x3f (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9486280000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x15 (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9499650000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x2a (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9513020000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x01 (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9526390000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9539760000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x3f (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9553130000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x3e (6N1 @167) perr=0 ferr=0       
+UVM_INFO ../tb/tests/uart_base_test.svh(63) @ 9559085000: uvm_test_top [TEST] config 11/20: 5N1 @ 164 clk/bit
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9569920000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1e (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9576380000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0e (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9581410000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x18 (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9587870000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x10 (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9592900000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1a (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9604280000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x05 (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9604390000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1d (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9615880000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0a (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9617410000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0d (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9627370000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x14 (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9632180000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1b (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9638860000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0b (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9646950000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x05 (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9650350000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1e (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9658440000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x14 (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9661840000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9671570000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x19 (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9673330000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1f (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9684820000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x15 (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9689620000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x17 (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9696310000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0a (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9704390000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0f (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9707800000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x01 (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9715880000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x05 (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9719290000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9729010000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0e (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9730780000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1f (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9740500000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1e (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9742270000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1e (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9751990000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1d (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9763480000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x11 (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9776610000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x17 (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9788100000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x14 (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9799590000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1c (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9812720000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x05 (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9824210000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9835700000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1f (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9847190000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x15 (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9858680000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0a (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9870170000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x01 (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9881660000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9893150000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1f (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9904640000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1e (5N1 @164) perr=0 ferr=0       
+UVM_INFO ../tb/tests/uart_base_test.svh(63) @ 9910455000: uvm_test_top [TEST] config 12/20: 8O1 @ 132 clk/bit
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9924390000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xd2 (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9927030000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x3d (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9938920000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x8c (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9945520000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x3e (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9953450000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x4c (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9965330000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xc4 (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9967980000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x6d (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9979860000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x30 (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9982510000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x94 (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9994390000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x37 (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 9997040000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xfd (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10011570000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x61 (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10012880000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xa5 (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10026100000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x84 (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10031370000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x16 (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10040630000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x58 (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10048540000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x16 (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10055160000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xb0 (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10063070000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10069690000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xf0 (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10077600000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xff (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10084220000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x52 (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10092130000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x55 (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10098750000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x20 (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10106660000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xaa (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10113280000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x6a (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10121190000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x01 (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10127810000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x98 (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10135720000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x80 (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10142340000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x8d (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10150250000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7f (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10156870000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10164780000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xfe (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10171400000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xff (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10185930000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x55 (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10200460000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xaa (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10214990000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x01 (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10229520000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x80 (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10244050000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x7f (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10258580000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xfe (8O1 @132) perr=0 ferr=0       
+UVM_INFO ../tb/tests/uart_base_test.svh(63) @ 10263305000: uvm_test_top [TEST] config 13/20: 7N1 @ 336 clk/bit
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10292130000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x08 (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10305380000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0c (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10322380000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x11 (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10335630000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x70 (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10352630000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x5f (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10375960000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x2d (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10382880000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x45 (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10413130000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x73 (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10416290000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x69 (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10443380000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x5a (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10456620000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x3a (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10473630000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10486870000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x4f (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10503880000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x7f (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10520480000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x62 (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10534130000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x55 (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10550730000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10564380000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x2a (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10580980000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7f (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10594630000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x01 (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10611230000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x55 (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10624880000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10641480000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x2a (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10655130000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x7f (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10671730000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x01 (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10685380000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x7e (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10701980000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10732230000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7f (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10762480000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7e (7N1 @336) perr=0 ferr=0       
+UVM_INFO ../tb/tests/uart_base_test.svh(63) @ 10774315000: uvm_test_top [TEST] config 14/20: 8O1 @ 170 clk/bit
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10792240000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xdd (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10792580000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x3d (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10810950000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xd9 (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10811290000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1f (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10830000000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xb6 (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10831360000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1b (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10848710000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x5b (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10850070000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xcd (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10867420000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x3c (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10870480000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x73 (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10886130000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10895990000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0b (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10904840000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xff (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10914700000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xf4 (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10923550000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x55 (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10940210000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xc2 (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10942260000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xaa (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10960970000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x01 (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10964020000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7c (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10979680000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x80 (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10984430000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xb6 (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 10998390000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x7f (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11003140000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xfd (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11017100000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xfe (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11025250000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x09 (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11049060000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x90 (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11067770000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11086480000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xff (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11105190000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x55 (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11123900000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xaa (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11142610000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x01 (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11161320000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x80 (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11180030000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7f (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11198740000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xfe (8O1 @170) perr=0 ferr=0       
+UVM_INFO ../tb/tests/uart_base_test.svh(63) @ 11204765000: uvm_test_top [TEST] config 15/20: 6E1 @ 48 clk/bit
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11209220000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x38 (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11209400000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x28 (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11213550000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0c (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11213730000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x38 (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11217880000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x37 (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11218540000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x28 (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11222210000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x19 (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11222870000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x15 (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11226540000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x10 (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11227200000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x30 (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11230870000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x19 (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11231530000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x2b (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11235200000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11236340000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x2b (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11239530000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x3f (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11241150000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1f (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11243860000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x15 (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11246440000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x33 (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11248190000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x2a (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11250770000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0c (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11252520000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x01 (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11255100000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1e (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11256850000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11259430000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x3e (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11261180000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x3f (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11263760000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x25 (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11265510000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x3e (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11269530000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0f (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11275300000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x2c (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11279630000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x3b (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11285400000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x17 (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11290210000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x3e (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11295020000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x05 (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11299350000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x14 (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11303680000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11308010000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x3f (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11312340000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x15 (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11316670000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x2a (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11321000000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x01 (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11325330000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11329660000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x3f (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11333990000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x3e (6E1 @48) perr=0 ferr=0       
+UVM_INFO ../tb/tests/uart_base_test.svh(63) @ 11335745000: uvm_test_top [TEST] config 16/20: 8N1 @ 617 clk/bit
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11394760000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xda (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11400600000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x93 (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11456470000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x2a (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11486990000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x52 (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11518180000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xb3 (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11561040000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x26 (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11579890000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xdf (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11641600000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xb3 (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11647430000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x80 (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11703310000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xc9 (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11709140000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xdc (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11765020000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xa7 (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11770850000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x5d (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11826730000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11857240000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1e (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11888440000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xff (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11937460000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xa1 (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 11950150000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x55 (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 12011860000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xaa (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 12023850000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xfe (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 12073570000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x01 (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 12104070000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x50 (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 12135280000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x80 (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 12171950000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x86 (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 12196990000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x7f (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 12233660000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xe6 (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 12258700000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xfe (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 12301540000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xf1 (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 12363250000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xa8 (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 12424960000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x52 (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 12486670000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x99 (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 12566890000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xed (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 12634770000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xc8 (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 12702650000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x8d (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 12764360000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x6f (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 12826070000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 12887780000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xff (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 12949490000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x55 (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13011200000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xaa (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13072910000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x01 (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13134620000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x80 (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13196330000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7f (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13258040000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xfe (8N1 @617) perr=0 ferr=0       
+UVM_INFO ../tb/tests/uart_base_test.svh(63) @ 13279715000: uvm_test_top [TEST] config 17/20: 8N2 @ 126 clk/bit
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13293380000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xf1 (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13295540000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0f (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13307250000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xea (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13310670000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x01 (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13321120000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x76 (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13329580000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x77 (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13334990000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x29 (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13343450000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x55 (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13348860000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x80 (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13361100000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xb1 (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13362730000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x2b (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13374970000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x9b (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13376600000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x97 (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13390100000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x2f (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13390470000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x22 (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13403970000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1a (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13404340000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x8b (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13418210000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13422880000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x9f (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13432080000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xff (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13436750000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x35 (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13445950000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x55 (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13450620000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13459820000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xaa (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13464490000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xff (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13473690000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x01 (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13478360000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x55 (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13487560000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x80 (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13492230000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xaa (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13501430000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x7f (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13506100000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x01 (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13515300000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xfe (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13519970000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x80 (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13533840000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7f (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13547710000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xfe (8N2 @126) perr=0 ferr=0       
+UVM_INFO ../tb/tests/uart_base_test.svh(63) @ 13553455000: uvm_test_top [TEST] config 18/20: 6N1 @ 580 clk/bit
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13597080000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1a (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13620230000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x2e (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13643490000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x3b (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13666640000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x04 (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13689900000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x38 (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13718850000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x3f (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13736310000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1b (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13782720000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x14 (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13788460000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1a (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13829130000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x22 (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13834870000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x26 (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13875540000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x22 (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13881280000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x21 (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13921950000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0d (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13927690000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1f (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13968360000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x2c (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 13979900000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x39 (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14014770000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x34 (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14032110000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x3f (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14061180000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x37 (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14084320000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0b (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14107590000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x19 (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14130730000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x3d (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14154000000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1d (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14200340000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x3e (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14200410000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x16 (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14246820000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14269950000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1f (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14293230000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x3f (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14316360000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14339640000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x15 (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14362770000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x3f (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14386050000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x2a (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14409180000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x15 (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14432460000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x01 (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14455590000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x2a (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14478870000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14502000000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x01 (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14525280000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x3f (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14548410000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14571690000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x3e (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14594820000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x3f (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14641230000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x3e (6N1 @580) perr=0 ferr=0       
+UVM_INFO ../tb/tests/uart_base_test.svh(63) @ 14661605000: uvm_test_top [TEST] config 19/20: 5N2 @ 206 clk/bit
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14677250000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x10 (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14683310000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1c (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14693740000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1f (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14705980000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x16 (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14710230000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x01 (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14722470000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x05 (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14726720000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x06 (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14738960000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x05 (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14743210000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x17 (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14755450000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x04 (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14759700000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x13 (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14776190000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x09 (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14778120000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x10 (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14792680000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0b (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14796670000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x06 (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14809170000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0c (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14817280000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0b (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14825660000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14833770000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x16 (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14842150000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1f (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14854380000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x06 (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14858640000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x15 (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14872930000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1f (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14875130000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x0a (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14891620000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x01 (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14893540000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x03 (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14908110000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14916210000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14924600000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1f (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14936820000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x03 (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14941090000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x1e (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14953310000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14969800000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1f (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 14986290000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x15 (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15002780000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x0a (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15019270000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x01 (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15035760000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15052250000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1f (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15068740000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x1e (5N2 @206) perr=0 ferr=0       
+UVM_INFO ../tb/tests/uart_base_test.svh(63) @ 15078085000: uvm_test_top [TEST] config 20/20: 8N2 @ 16 clk/bit
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15079890000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x48 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15080160000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x08 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15081660000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xf5 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15082090000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x2b (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15083430000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xd0 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15083860000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x33 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15085200000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x6a (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15085630000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x58 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15086970000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xaf (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15088040000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xaa (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15088740000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x63 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15089810000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x41 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15090510000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xf3 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15091900000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xbf (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15092280000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xe0 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15094050000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x9a (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15094310000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x24 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15095820000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xc5 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15096240000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x22 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15097590000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xa8 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15098170000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xed (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15099360000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xf7 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15100420000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x97 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15101130000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xf1 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15102830000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xed (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15102900000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xec (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15104670000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xf9 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15104760000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x3d (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15106440000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xe1 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15106690000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x5c (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15108210000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xde (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15108780000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7c (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15109980000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x00 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15110550000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x00 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15111750000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xff (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15112320000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xff (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15113520000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x55 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15114090000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x55 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15115290000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xaa (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15115860000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xaa (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15117060000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x01 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15117630000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x01 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15118830000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x80 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15119400000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x80 (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15120600000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0x7f (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15121170000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0x7f (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15122370000: uvm_test_top.env.sb [SB_TX] match DIR_TX data=0xfe (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_scoreboard.svh(89) @ 15122940000: uvm_test_top.env.sb [SB_RX] match DIR_RX data=0xfe (8N2 @16) perr=0 ferr=0       
+UVM_INFO ../tb/env/uart_coverage.svh(116) @ 15123735000: uvm_test_top.env.cov [COV] 
+  frame format (bits x parity x stop) :  89.17 %
+  baud divider                        :  66.67 %
+  data patterns                       : 100.00 %
+  rx error injection                  :  55.45 %
+  AVERAGE                             :  77.82 %
+UVM_INFO ../tb/env/uart_scoreboard.svh(105) @ 15123735000: uvm_test_top.env.sb [SB] TX frames matched: 409 | RX frames matched: 406 | glitches ignored: 0 | mismatches: 0
+UVM_INFO ../tb/tests/uart_base_test.svh(87) @ 15123735000: uvm_test_top [RESULT] *** TEST PASSED ***
+UVM_INFO /home/user/uvm-core/src/base/uvm_report_server.svh(1009) @ 15123735000: reporter [UVM/REPORT/SERVER] 
+--- UVM Report Summary ---
+
+** Report counts by severity
+UVM_INFO :  843
+UVM_WARNING :    2
+UVM_ERROR :    0
+UVM_FATAL :    0
+** Report counts by id
+[COV]     1
+[NO_DPI_TSTNAME]     1
+[NO_DPI_USED]     1
+[NO_VISIT_CHECK]     1
+[RESULT]     1
+[RNTST]     1
+[SB]     1
+[SB_RX]   406
+[SB_TX]   409
+[TEST]    20
+[UVM/COMP/NAMECHECK]     1
+[UVM/RELNOTES]     1
+[UVMTOP]     1
+
+- /home/user/uvm-core/src/base/uvm_root.svh:633: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 15ms; walltime 12.762 s; speed 1.185 ms/s
+- Verilator: cpu 7.787 s on 1 threads; allocated 20 MB
