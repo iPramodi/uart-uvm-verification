@@ -1,0 +1,102 @@
+# =============================================================================
+# CI for the UART UVM testbench
+#   every push / pull request : RTL lint + smoke regression (3 tests, 1 seed)
+#   every night + manual run  : full regression (10 tests x 3 seeds) and the
+#                               dashboard published to GitHub Pages
+# Everything is open source: Verilator + the Accellera IEEE 1800.2 UVM library.
+# =============================================================================
+name: regression
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 3 * * *"          # nightly, 03:00 UTC
+  workflow_dispatch:
+    inputs:
+      seeds:
+        description: "Seeds per test"
+        default: "3"
+
+permissions:
+  contents: read
+
+env:
+  UVM_TAG: "2020.3.1"            # accellera-official/uvm-core release
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install Verilator
+        run: |
+          pip install verilator
+          python3 -c 'import verilator, os; print(os.path.join(os.path.dirname(verilator.__file__), "bin"))' >> "$GITHUB_PATH"
+      - name: Verilator lint of the RTL
+        run: |
+          verilator --lint-only -Wall -Wno-WIDTHEXPAND -Wno-UNUSEDSIGNAL \
+            rtl/uart_tx.sv rtl/uart_rx.sv rtl/uart_top.sv \
+            rtl/uart_apb_regs.sv rtl/uart_apb_top.sv --top-module uart_apb_top
+
+  regress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+
+      - name: Install Verilator and the constraint solver
+        run: |
+          pip install verilator z3-solver
+          python3 -c 'import verilator, os; print(os.path.join(os.path.dirname(verilator.__file__), "bin"))' >> "$GITHUB_PATH"
+
+      - name: Get the UVM library
+        run: |
+          git clone --depth 1 --branch "$UVM_TAG" https://github.com/accellera-official/uvm-core.git "$RUNNER_TEMP/uvm-core"
+          echo "UVM_HOME=$RUNNER_TEMP/uvm-core/src" >> "$GITHUB_ENV"
+
+      - name: Run the regression
+        working-directory: sim
+        run: |
+          if [[ "${{ github.event_name }}" == "schedule" || "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            python3 regress.py --suite nightly --seeds "${{ github.event.inputs.seeds || '3' }}"
+          else
+            python3 regress.py --suite smoke --seeds 1
+          fi
+
+      - name: Job summary
+        if: always()
+        run: cat sim/regress_out/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Keep the logs and dashboard
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-${{ github.run_number }}
+          path: sim/regress_out
+
+      - name: Prepare the Pages site
+        if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: sim/regress_out
+
+  # Publishes the nightly dashboard at https://<user>.github.io/<repo>/
+  # One-time setup: repo Settings > Pages > Source: "GitHub Actions".
+  pages:
+    needs: regress
+    if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,88 @@
+# =============================================================================
+# Verification plan: every feature of the spec, the tests that exercise it and
+# the coverage that proves it was exercised. sim/regress.py reads this file and
+# shows each item's status on the dashboard:
+#   PASS     every mapped test passed on every seed, and every mapped
+#            covergroup reached 100 % in at least one run
+#   PARTIAL  tests pass but some mapped coverage is below 100 %
+#   FAIL     a mapped test failed
+#   NOT RUN  none of the mapped tests were in this regression
+# Covergroup names are the labels printed in the coverage reports.
+# =============================================================================
+
+[[item]]
+id = "UART-TX-01"
+title = "Transmit every frame format"
+spec = "5-8 data bits, no/even/odd parity, 1 or 2 stop bits, LSB first, idle high"
+tests = ["uart_full_test", "apb_uart_full_test"]
+coverage = ["frame format (bits x parity x stop)"]
+
+[[item]]
+id = "UART-RX-01"
+title = "Receive every frame format"
+spec = "Mid-bit sampling, data and parity flags reported with a 1-cycle rx_valid"
+tests = ["uart_full_test", "uart_random_test", "apb_uart_full_test"]
+coverage = ["frame format (bits x parity x stop)", "data patterns"]
+
+[[item]]
+id = "UART-BAUD-01"
+title = "Baud divider range"
+spec = "clks_per_bit from the minimum of 4 up to 1024, odd and even"
+tests = ["uart_full_test", "apb_uart_full_test"]
+coverage = ["baud divider"]
+
+[[item]]
+id = "UART-ERR-01"
+title = "Parity and framing errors, start-bit glitches"
+spec = "Bad parity sets rx_parity_err, low stop bit sets rx_frame_err, a glitch shorter than half a bit is ignored"
+tests = ["uart_error_test", "uart_full_test", "apb_uart_full_test"]
+coverage = ["rx error injection"]
+
+[[item]]
+id = "REG-RST-01"
+title = "Register reset values"
+spec = "CTRL=0x03, BAUD=0x10, STATUS=0x01, IEN=0, ID=0x55410100 after reset"
+tests = ["apb_reg_hw_reset_test"]
+coverage = []
+
+[[item]]
+id = "REG-RW-01"
+title = "Read/write bits of CTRL, BAUD and IEN"
+spec = "Every RW bit can be set and cleared on its own; reserved bits read 0"
+tests = ["apb_reg_bit_bash_test", "apb_reg_access_test"]
+coverage = ["register access (reg x dir, responses)"]
+
+[[item]]
+id = "REG-ERR-01"
+title = "APB error responses"
+spec = "PSLVERR for unmapped addresses, BAUD < 4 and TXDATA while full; refused writes change nothing"
+tests = ["apb_reg_access_test", "apb_uart_full_test"]
+coverage = ["register access (reg x dir, responses)"]
+
+[[item]]
+id = "REG-STAT-01"
+title = "STATUS flags, RXDATA pop and RX_OVR write-1-to-clear"
+spec = "RX_AVAIL/PERR/FERR clear on RXDATA read; a byte arriving while full sets RX_OVR and is lost"
+tests = ["apb_reg_access_test", "apb_uart_random_test", "apb_uart_full_test"]
+coverage = ["status flags + irq sources"]
+
+[[item]]
+id = "REG-IRQ-01"
+title = "Interrupts"
+spec = "irq = RX_AVAIL&IE0 | TX_EMPTY&IE1 | RX_OVR&IE2, checked on every APB transfer"
+tests = ["apb_reg_access_test", "apb_uart_full_test"]
+coverage = ["status flags + irq sources"]
+
+[[item]]
+id = "SYS-FW-01"
+title = "Firmware-driven full-duplex traffic"
+spec = "A polling or interrupt-driven driver sends and receives bytes through TXDATA/RXDATA with no byte lost or changed"
+tests = ["apb_uart_smoke_test", "apb_uart_random_test", "apb_uart_full_test"]
+coverage = ["frame format (bits x parity x stop)", "status flags + irq sources"]
+
+[[item]]
+id = "APB-PROT-01"
+title = "APB3 protocol rules"
+spec = "SETUP then ACCESS, stable address/data, PSLVERR only in ACCESS (SVA in apb_if, active in every APB test)"
+tests = ["apb_reg_access_test", "apb_uart_full_test"]
+coverage = []
