@@ -39,6 +39,12 @@ interface uart_if (input logic clk);
   logic        rx_parity_err;
   logic        rx_frame_err;
 
+  // Testbench-only: bit-rate error of the frame the rx driver is sending, in
+  // parts per thousand, and its uart_baud_e mode. The rx monitor reads them to
+  // decode the line at the sender's real bit centres.
+  int          rx_ppt;
+  int          rx_baud_mode;
+
   // Blocks until reset has been applied and released.
   task automatic wait_reset_done();
     wait (rst_n === 1'b0);
@@ -61,6 +67,10 @@ interface uart_if (input logic clk);
   a_tx_data_stable: assert property (@(posedge clk) disable iff (!rst_n)
                                      (tx_valid && !tx_ready) |=> (tx_valid && $stable(tx_data)))
     else `uvm_error("UART_IF", "tx_valid dropped or tx_data changed before tx_ready")
+
+  // rx_valid must stay low while in reset (no bogus byte as reset ends).
+  a_rx_valid_reset: assert property (@(posedge clk) !rst_n |-> !rx_valid)
+    else `uvm_error("UART_IF", "rx_valid is high during reset")
 
   // The baud divider must respect the DUT's documented minimum.
   a_cpb_min: assert property (@(posedge clk) disable iff (!rst_n) clks_per_bit >= 4)
@@ -145,6 +155,12 @@ package uart_pkg;
   typedef enum {ERR_NONE, ERR_PARITY, ERR_FRAME, ERR_GLITCH} uart_err_e;
   typedef enum {DIR_TX, DIR_RX} uart_dir_e;      // which DUT path a frame used
   typedef enum {PAR_NONE, PAR_EVEN, PAR_ODD} uart_par_e;
+  // Bit rate of the far-end UART compared to the DUT's (RX path stimulus):
+  //   BAUD_EXACT       same rate
+  //   BAUD_SKEW        a few per mille off, either way
+  //   BAUD_SLOW_LIMIT  as slow as the receiver can possibly tolerate
+  //   BAUD_FAST_LIMIT  as fast as the receiver can possibly tolerate
+  typedef enum {BAUD_EXACT, BAUD_SKEW, BAUD_SLOW_LIMIT, BAUD_FAST_LIMIT} uart_baud_e;
 
   // --- configuration, transaction --------------------------------------------
 // ---- begin env/uart_cfg.svh ----
@@ -245,10 +261,17 @@ class uart_item extends uvm_sequence_item;
   rand uart_err_e   err;           // RX path only: error to inject on the line
   rand int unsigned tx_delay_clks; // TX path: idle clocks before tx_valid
   rand int unsigned rx_idle_bits;  // RX path: idle bit times before the start bit
+  rand uart_baud_e  baud;          // RX path: far-end bit rate vs the DUT's
+  rand int          baud_ppt;      // RX path: error for BAUD_SKEW, per mille
 
   constraint c_delays {
     tx_delay_clks dist { 0 := 50, [1:5] := 30, [6:40] := 20 };
     rx_idle_bits  dist { 0 := 50, 1 := 30, [2:4] := 20 };
+  }
+
+  constraint c_baud {
+    baud dist { BAUD_EXACT := 50, BAUD_SKEW := 30, BAUD_SLOW_LIMIT := 10, BAUD_FAST_LIMIT := 10 };
+    baud_ppt inside {[-20:20]};
   }
 
   // Corner data values are interesting, so give them extra weight.
@@ -273,6 +296,8 @@ class uart_item extends uvm_sequence_item;
     `uvm_field_enum(uart_err_e, err, UVM_DEFAULT)
     `uvm_field_int (tx_delay_clks, UVM_DEFAULT | UVM_DEC)
     `uvm_field_int (rx_idle_bits,  UVM_DEFAULT | UVM_DEC)
+    `uvm_field_enum(uart_baud_e, baud, UVM_DEFAULT)
+    `uvm_field_int (baud_ppt,      UVM_DEFAULT | UVM_DEC)
     `uvm_field_enum(uart_dir_e, dir, UVM_DEFAULT)
     `uvm_field_int (parity_err,    UVM_DEFAULT)
     `uvm_field_int (frame_err,     UVM_DEFAULT)
@@ -415,16 +440,33 @@ class uart_tx_monitor extends uvm_monitor;
     // tx_valid/tx_data change on falling edges (driver), tx_ready changes only
     // after a rising edge (DUT flop), so at the rising edge we read the values
     // the DUT itself is looking at: no race with the driver.
+    bit at_edge = 0;      // already sitting on a rising edge (after a frame)
     forever begin
-      @(posedge vif.clk);
+      if (!at_edge) @(posedge vif.clk);
+      at_edge = 0;
       if (vif.rst_n && vif.tx_valid && vif.tx_ready) begin
         // This rising edge takes the byte; the DUT latches the config too.
         uart_item t = uart_item::type_id::create("tx_in");
+        int unsigned busy = 0, expect_busy;
         t.dir  = DIR_TX;
         t.data = vif.tx_data;
         t.snapshot_cfg(vif);
         `uvm_info("TXMON", {"accepted ", t.convert2string()}, UVM_HIGH)
         ap_in.write(t);
+
+        // Frame length: the transmitter is busy (tx_ready low) for exactly
+        // start + data + parity + stop bits, each clks_per_bit clocks long.
+        // Catches a bit that is a clock short or long, or a wrong stop count,
+        // which mid-bit sampling on the tx pin cannot see.
+        expect_busy = (1 + t.data_bits + t.parity_en + 1 + t.stop_bits_2) * t.clks_per_bit;
+        do begin
+          @(posedge vif.clk);
+          busy++;
+        end while (vif.rst_n && vif.tx_ready !== 1'b1);
+        if (vif.rst_n && busy - 1 != expect_busy)
+          `uvm_error("TXMON", $sformatf("TX frame took %0d clocks, expected %0d for %s",
+                                        busy - 1, expect_busy, t.convert2string()))
+        at_edge = 1;      // this edge may already take the next byte
       end
     end
   endtask
@@ -531,6 +573,13 @@ endclass
 //                DUT sees a fresh 1->0 edge for the next start bit
 //   ERR_GLITCH : a low pulse of cpb/4 clocks, shorter than half a bit, which
 //                the DUT must ignore (no rx_valid)
+// and can send it at a slightly wrong bit rate (item.baud), like a real far-end
+// UART whose clock is not exactly ours. Bit k starts at
+//     edge(k) = round(k * cpb * (1000 + ppt) / 1000)   clocks
+// after the falling edge of the start bit. The two *_LIMIT modes pick the
+// largest error the receiver can survive, from its documented sample point
+// (see uart_rx.sv): a receiver that samples even one clock away from that
+// point reads the stop bit wrong and is caught.
 // The line changes on falling clock edges.
 // =============================================================================
 class uart_rx_driver extends uvm_driver #(uart_item);
@@ -549,7 +598,9 @@ class uart_rx_driver extends uvm_driver #(uart_item);
   endfunction
 
   task run_phase(uvm_phase phase);
-    vif.rx = 1'b1;
+    vif.rx           = 1'b1;
+    vif.rx_ppt       = 0;
+    vif.rx_baud_mode = BAUD_EXACT;
     vif.wait_reset_done();
     forever begin
       seq_item_port.get_next_item(req);
@@ -564,36 +615,80 @@ class uart_rx_driver extends uvm_driver #(uart_item);
     repeat (n) @(negedge vif.clk);
   endtask
 
+  // Start of bit k, in clocks from the falling edge of the start bit.
+  static function int edge_at(int k, int cpb, int ppt);
+    return (k * cpb * (1000 + ppt) + 500) / 1000;
+  endfunction
+
+  // Where the receiver reads bit k (see uart_rx.sv): the line value of the
+  // clock cycle that starts  w + k*cpb  clocks after the edge.
+  static function int sample_at(int k, int cpb);
+    return (cpb / 2 - 1) + k * cpb;
+  endfunction
+
+  // Slowest sender: the first stop bit (index ks) starts exactly at the
+  // receiver's sample point, so one clock earlier would read the parity/data bit.
+  static function int slow_limit_ppt(int cpb, int ks);
+    int ppt = 0;
+    while (ppt < 300 && edge_at(ks, cpb, ppt + 1) <= sample_at(ks, cpb)) ppt++;
+    return ppt;
+  endfunction
+
+  // Fastest sender: the first stop bit ends right after the sample point, so
+  // one clock later would read whatever follows it.
+  static function int fast_limit_ppt(int cpb, int ks);
+    int ppt = 0;
+    while (ppt > -300 && edge_at(ks + 1, cpb, ppt - 1) > sample_at(ks, cpb)) ppt--;
+    return ppt;
+  endfunction
+
   task drive_item(uart_item t);
     int unsigned cpb   = vif.clks_per_bit;
     int unsigned nbits = vif.data_bits;
+    int          ks    = 1 + nbits + (vif.parity_en ? 1 : 0);   // first stop bit
+    int          ppt   = 0;
     bit          par;
+    bit          bits[$];
 
     @(negedge vif.clk);
     hold(1'b1, t.rx_idle_bits * cpb);
 
     if (t.err == ERR_GLITCH) begin
+      vif.rx_ppt       = 0;
+      vif.rx_baud_mode = BAUD_EXACT;
       hold(1'b0, (cpb/4 > 0) ? cpb/4 : 1);
       hold(1'b1, cpb);                      // let the DUT reject it and settle
       `uvm_info("RXDRV", "sent a start-bit glitch", UVM_HIGH)
       return;
     end
 
-    hold(1'b0, cpb);                                    // start bit
-    for (int i = 0; i < nbits; i++) hold(t.data[i], cpb);  // data, LSB first
+    case (t.baud)
+      BAUD_SKEW:       ppt = t.baud_ppt;
+      BAUD_SLOW_LIMIT: ppt = slow_limit_ppt(cpb, ks);
+      BAUD_FAST_LIMIT: ppt = fast_limit_ppt(cpb, ks);
+      default:         ppt = 0;
+    endcase
+    vif.rx_ppt       = ppt;
+    vif.rx_baud_mode = t.baud;
 
+    // the frame, one entry per bit: start, data LSB first, [parity], stop(s)
+    bits.push_back(1'b0);
+    for (int i = 0; i < nbits; i++) bits.push_back(t.data[i]);
     if (vif.parity_en) begin
       par = (^(t.data & ((8'h1 << nbits) - 8'h1))) ^ vif.parity_odd;
       if (t.err == ERR_PARITY) par = ~par;
-      hold(par, cpb);
+      bits.push_back(par);
     end
+    bits.push_back((t.err == ERR_FRAME) ? 1'b0 : 1'b1);   // first stop bit
+    if (vif.stop_bits_2) bits.push_back(1'b1);            // second stop bit
 
-    hold((t.err == ERR_FRAME) ? 1'b0 : 1'b1, cpb);      // first stop bit
-    if (vif.stop_bits_2) hold(1'b1, cpb);                // second stop bit
-    else if (t.err == ERR_FRAME) hold(1'b1, cpb);        // recovery idle
+    foreach (bits[k])
+      hold(bits[k], edge_at(k + 1, cpb, ppt) - edge_at(k, cpb, ppt));
+    if (t.err == ERR_FRAME && !vif.stop_bits_2) hold(1'b1, cpb);   // recovery idle
     vif.rx = 1'b1;
 
-    `uvm_info("RXDRV", $sformatf("sent 0x%02h err=%s", t.data, t.err.name()), UVM_HIGH)
+    `uvm_info("RXDRV", $sformatf("sent 0x%02h err=%s baud=%s (%0d ppt)", t.data, t.err.name(),
+                                 t.baud.name(), ppt), UVM_HIGH)
   endtask
 
 endclass
@@ -637,12 +732,16 @@ class uart_rx_monitor extends uvm_monitor;
 
   // ---------------------------------------------------------------------------
   // The rx driver changes the line on falling edges, so we sample on rising.
+  // Rising edge 0 is the first one that sees the start bit low. Bit k is read at
+  // the middle of where the SENDER put it (it may run slightly fast or slow;
+  // vif.rx_ppt says by how much), so this is an ideal receiver.
   task line_thread();
     forever begin
       uart_item t;
-      int unsigned cpb, nbits;
-      bit [7:0] d;
-      bit       par_bit;
+      int unsigned cpb, nbits, ks, now;
+      int          ppt;
+      bit [7:0]    d;
+      bit          par_bit;
 
       do @(posedge vif.clk); while (vif.rx !== 1'b1);
       do @(posedge vif.clk); while (vif.rx !== 1'b0);
@@ -652,8 +751,12 @@ class uart_rx_monitor extends uvm_monitor;
       t.snapshot_cfg(vif);
       cpb   = t.clks_per_bit;
       nbits = t.data_bits;
+      ppt   = vif.rx_ppt;
+      t.baud     = uart_baud_e'(vif.rx_baud_mode);
+      t.baud_ppt = ppt;
+      now   = 0;
 
-      repeat (cpb/2 - 1) @(posedge vif.clk);
+      wait_until(bit_middle(0, cpb, ppt), now);
       if (vif.rx !== 1'b0) begin
         t.glitch = 1'b1;          // not a real frame: the DUT must ignore it
         t.err    = ERR_GLITCH;
@@ -664,18 +767,20 @@ class uart_rx_monitor extends uvm_monitor;
 
       d = '0;
       for (int i = 0; i < nbits; i++) begin
-        repeat (cpb) @(posedge vif.clk);
+        wait_until(bit_middle(1 + i, cpb, ppt), now);
         d[i] = vif.rx;
       end
       t.data = d;
+      ks = 1 + nbits;
 
       if (t.parity_en) begin
-        repeat (cpb) @(posedge vif.clk);
+        wait_until(bit_middle(ks, cpb, ppt), now);
         par_bit      = vif.rx;
         t.parity_err = (par_bit != ((^d) ^ t.parity_odd));
+        ks++;
       end
 
-      repeat (cpb) @(posedge vif.clk);
+      wait_until(bit_middle(ks, cpb, ppt), now);
       t.frame_err = (vif.rx !== 1'b1);      // only the first stop bit counts
 
       // Record which error the frame carried, for coverage.
@@ -684,6 +789,18 @@ class uart_rx_monitor extends uvm_monitor;
 
       `uvm_info("RXMON", {"line   ", t.convert2string()}, UVM_HIGH)
       ap_in.write(t);
+    end
+  endtask
+
+  // Rising edge (counted from edge 0) in the middle of bit k.
+  function int unsigned bit_middle(int k, int cpb, int ppt);
+    return (uart_rx_driver::edge_at(k, cpb, ppt) + uart_rx_driver::edge_at(k + 1, cpb, ppt)) / 2;
+  endfunction
+
+  task wait_until(int unsigned idx, inout int unsigned now);
+    while (now < idx) begin
+      @(posedge vif.clk);
+      now++;
     end
   endtask
 
@@ -816,6 +933,7 @@ class uart_scoreboard extends uvm_scoreboard;
 
   uart_item tx_q[$];   // expected frames on tx
   uart_item rx_q[$];   // expected rx_valid reports
+  uart_item rx_early_q[$];  // DUT reports that came before their frame was decoded
 
   int unsigned n_tx_ok, n_rx_ok, n_mismatch, n_glitch_ignored;
 
@@ -844,18 +962,31 @@ class uart_scoreboard extends uvm_scoreboard;
   endfunction
 
   // ---- RX path ---------------------------------------------------------------
+  // The DUT reads the stop bit a little before the monitor (which reads the
+  // middle of the bit as the sender placed it), so when the far end runs slow
+  // the DUT's report can arrive first. Such early reports wait in rx_early_q
+  // for their frame.
   function void write_rx_in(uart_item t);
     uart_item exp = uart_ref_model::predict_rx(t);
-    if (exp == null) n_glitch_ignored++;   // glitch: expect no report
-    else             rx_q.push_back(exp);
+    if (exp == null) begin                 // glitch: expect no report
+      n_glitch_ignored++;
+      if (rx_early_q.size() != 0) begin
+        `uvm_error("SB_RX", {"DUT reported a frame that was never sent (glitch accepted?): ",
+                             rx_early_q[0].convert2string()})
+        n_mismatch++;
+        void'(rx_early_q.pop_front());
+      end
+    end
+    else if (rx_early_q.size() != 0) begin
+      if (compare("SB_RX", exp, rx_early_q.pop_front(), 1'b0)) n_rx_ok++; else n_mismatch++;
+    end
+    else rx_q.push_back(exp);
   endfunction
 
   function void write_rx_out(uart_item act);
     uart_item exp;
     if (rx_q.size() == 0) begin
-      `uvm_error("SB_RX", {"DUT reported a frame that was never sent (glitch accepted?): ",
-                           act.convert2string()})
-      n_mismatch++;
+      rx_early_q.push_back(act);           // its frame is still being decoded
       return;
     end
     exp = rx_q.pop_front();
@@ -891,6 +1022,8 @@ class uart_scoreboard extends uvm_scoreboard;
     if (rx_q.size() != 0)
       `uvm_error("SB_RX", $sformatf("%0d frame(s) sent on rx were never reported, first: %s",
                                     rx_q.size(), rx_q[0].convert2string()))
+    if (rx_early_q.size() != 0)
+      `uvm_error("SB_RX", {"DUT reported a frame that was never sent: ", rx_early_q[0].convert2string()})
   endfunction
 
   function void report_phase(uvm_phase phase);
@@ -959,6 +1092,7 @@ class uart_coverage extends uvm_component;
   covergroup cg_rx_err with function sample(uart_item t);
     option.per_instance = 1;
     cp_err    : coverpoint t.err;                // none / parity / frame / glitch
+    cp_baud   : coverpoint t.baud iff (!t.glitch); // exact / skewed / both tolerance limits
     cp_parity : coverpoint t.parity_mode();
     cp_stop   : coverpoint t.stop_bits_2 { bins one = {0}; bins two = {1}; }
     x_err_par : cross cp_err, cp_parity {
