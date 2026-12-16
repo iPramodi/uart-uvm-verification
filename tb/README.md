@@ -77,15 +77,15 @@ Each monitor publishes two streams: what went **into** the path (`ap_in`) and wh
 
 | File | What it is | What it does |
 |---|---|---|
-| `uart_if.sv` | **Interface** | All DUT pins in one bundle, so classes can reach them through a *virtual interface*. Also holds 4 SVA assertions (tx high in reset, rx_valid is a 1-clock pulse, tx_data stable until accepted, clks_per_bit ≥ 4). |
+| `uart_if.sv` | **Interface** | All DUT pins in one bundle, so classes can reach them through a *virtual interface*. Also holds 5 SVA assertions (tx high in reset, rx_valid low in reset, rx_valid is a 1-clock pulse, tx_data stable until accepted, clks_per_bit ≥ 4). |
 | `tb_top.sv` | **Top module** | Makes the 100 MHz clock and reset, instantiates the DUT and interface, puts the interface in `uvm_config_db`, calls `run_test()`. |
 | `uart_pkg.sv` | **Package** | Includes every class in compile order. |
 | `env/uart_cfg.svh` | **Config object** | One line format + speed (`clks_per_bit`, 5-8 data bits, parity none/even/odd, 1 or 2 stop bits). Randomized by tests with constraints, then put on the DUT pins with `apply()`. |
 | `agents/uart_item.svh` | **Sequence item** | One frame. Random fields are the stimulus (`data`, injected `err`, gaps); the other fields are filled by monitors with what was observed (error flags, config snapshot). |
 | `seq/uart_seq_lib.svh` | **Sequences** | Recipes that make items: random bytes, corner bytes (00, FF, 55, AA, 01, 80, 7F, FE) back to back, and RX frames with injected parity errors, framing errors and start-bit glitches. |
 | `agents/uart_tx_driver.svh` | **Driver (TX)** | Takes items from the sequencer, does the `tx_valid`/`tx_ready` handshake. |
-| `agents/uart_rx_driver.svh` | **Driver (RX)** | Bit-bangs frames on `rx` in the current format and corrupts them on request. |
-| `agents/uart_tx_monitor.svh` | **Monitor (TX)** | Records each accepted byte and decodes each frame on `tx` (mid-bit sampling, checks parity and both stop bits). |
+| `agents/uart_rx_driver.svh` | **Driver (RX)** | Bit-bangs frames on `rx` in the current format, corrupts them on request, and can run slightly fast or slow (up to the receiver's tolerance limit) like a real far-end UART. |
+| `agents/uart_tx_monitor.svh` | **Monitor (TX)** | Records each accepted byte and decodes each frame on `tx` (mid-bit sampling, checks parity and both stop bits), and checks each frame lasts exactly (start + data + parity + stop bits) x clks_per_bit clocks. |
 | `agents/uart_rx_monitor.svh` | **Monitor (RX)** | Decodes each frame on `rx` the way a correct receiver should (incl. glitch rejection) and records each `rx_valid` report. |
 | `agents/uart_*_agent.svh` | **Agents** | Bundle sequencer + driver + monitor. Can be made *passive* (monitor only). |
 | `env/uart_ref_model.svh` | **Reference model** | Pure functions: "given this input frame, the DUT must output this". Written from the spec, not from the RTL. |
@@ -188,8 +188,11 @@ Five bugs were planted in copies of the register block; `apb_uart_full_test` cau
 * Clock is 100 MHz and `clks_per_bit` is weighted toward small values (4-256, 5 % up to 1024)
   to keep runs short. Real 115200 baud at 50 MHz is 434.
 * Error mix in `uart_rx_err_seq` is 40 % clean, 20 % each of parity / framing / glitch.
+* Baud mismatch is covered: the RX driver sends some frames a few per mille fast or slow, and
+  some at the exact limit the receiver can tolerate (computed from its documented sample point
+  in `uart_rx.sv`). A receiver that samples even one clock off-centre fails those frames.
 * Not covered yet: break condition (rx held low), config change in the middle of a frame,
-  baud mismatch / clock drift between sender and DUT, reset in the middle of a frame.
+  reset in the middle of a frame, a frame starting within half a bit of reset ending.
 * Verilator notes: needs `-CFLAGS "-std=c++20 -fcoroutines"`, `+define+UVM_NO_DPI`, and `z3`
   on `PATH` for `randomize()`. It cannot report coverage per coverpoint, so the testbench uses
   several small covergroups and reports each one.

@@ -1,7 +1,7 @@
 # M46 [Baud / bit timing] RX: == replaced by >= in sample_now
 --- a/rtl/uart_rx.sv
 +++ b/rtl/uart_rx.sv
-@@ -81,7 +81,7 @@
+@@ -88,7 +88,7 @@
    logic        par_odd_q;
  
    logic sample_now;

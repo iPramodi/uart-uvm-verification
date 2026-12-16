@@ -40,16 +40,33 @@ class uart_tx_monitor extends uvm_monitor;
     // tx_valid/tx_data change on falling edges (driver), tx_ready changes only
     // after a rising edge (DUT flop), so at the rising edge we read the values
     // the DUT itself is looking at: no race with the driver.
+    bit at_edge = 0;      // already sitting on a rising edge (after a frame)
     forever begin
-      @(posedge vif.clk);
+      if (!at_edge) @(posedge vif.clk);
+      at_edge = 0;
       if (vif.rst_n && vif.tx_valid && vif.tx_ready) begin
         // This rising edge takes the byte; the DUT latches the config too.
         uart_item t = uart_item::type_id::create("tx_in");
+        int unsigned busy = 0, expect_busy;
         t.dir  = DIR_TX;
         t.data = vif.tx_data;
         t.snapshot_cfg(vif);
         `uvm_info("TXMON", {"accepted ", t.convert2string()}, UVM_HIGH)
         ap_in.write(t);
+
+        // Frame length: the transmitter is busy (tx_ready low) for exactly
+        // start + data + parity + stop bits, each clks_per_bit clocks long.
+        // Catches a bit that is a clock short or long, or a wrong stop count,
+        // which mid-bit sampling on the tx pin cannot see.
+        expect_busy = (1 + t.data_bits + t.parity_en + 1 + t.stop_bits_2) * t.clks_per_bit;
+        do begin
+          @(posedge vif.clk);
+          busy++;
+        end while (vif.rst_n && vif.tx_ready !== 1'b1);
+        if (vif.rst_n && busy - 1 != expect_busy)
+          `uvm_error("TXMON", $sformatf("TX frame took %0d clocks, expected %0d for %s",
+                                        busy - 1, expect_busy, t.convert2string()))
+        at_edge = 1;      // this edge may already take the next byte
       end
     end
   endtask

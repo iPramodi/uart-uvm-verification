@@ -1,7 +1,7 @@
 # M41 [RX sync / start detect] RX: start detect on the rising edge
 --- a/rtl/uart_rx.sv
 +++ b/rtl/uart_rx.sv
-@@ -53,7 +53,7 @@
+@@ -60,7 +60,7 @@
    end
  
    logic start_edge;

@@ -1,7 +1,7 @@
 # M74 [Config capture / wiring] RX: always expects a parity bit
 --- a/rtl/uart_rx.sv
 +++ b/rtl/uart_rx.sv
-@@ -121,7 +121,7 @@
+@@ -128,7 +128,7 @@
            if (start_edge) begin
              cpb_q       <= clks_per_bit;
              nbits_q     <= data_bits;

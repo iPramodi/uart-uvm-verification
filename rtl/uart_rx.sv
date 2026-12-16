@@ -12,6 +12,13 @@
 //   5. After the (first) stop bit is sampled we pulse rx_valid for one clock,
 //      together with rx_data, rx_parity_err and rx_frame_err.
 //
+// Exact sample point (the testbench's baud-tolerance stimulus relies on it):
+// with the falling edge of the start bit at time 0, bit k (0 = start bit) is
+// read from the line at  w + k*clks_per_bit  clocks, where
+// w = clks_per_bit/2 - 1 rounded down. The 2-flop synchronizer delay is part of
+// that number. A sender whose bit time is off by a few percent is still read
+// correctly as long as every sample stays inside its bit.
+//
 // Only the first stop bit is checked. A second stop bit just looks like idle
 // time on the line, which is how most UARTs behave.
 // =============================================================================

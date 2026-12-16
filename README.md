@@ -3,6 +3,8 @@
 ![UVM regression](https://img.shields.io/badge/UVM%20regression-30%2F30%20passing-brightgreen)
 ![coverage](https://img.shields.io/badge/functional%20coverage-100%25-brightgreen)
 
+**Live regression dashboard: [ipramodi.github.io/uart-uvm-verification](https://ipramodi.github.io/uart-uvm-verification/)** (rebuilt every night by CI)
+
 A UART controller with an **APB3 register interface and interrupts**, verified with a
 class-based **UVM (IEEE 1800.2)** environment that runs on the open-source **Verilator** simulator.
 

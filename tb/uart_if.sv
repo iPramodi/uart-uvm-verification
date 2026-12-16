@@ -38,6 +38,12 @@ interface uart_if (input logic clk);
   logic        rx_parity_err;
   logic        rx_frame_err;
 
+  // Testbench-only: bit-rate error of the frame the rx driver is sending, in
+  // parts per thousand, and its uart_baud_e mode. The rx monitor reads them to
+  // decode the line at the sender's real bit centres.
+  int          rx_ppt;
+  int          rx_baud_mode;
+
   // Blocks until reset has been applied and released.
   task automatic wait_reset_done();
     wait (rst_n === 1'b0);
@@ -60,6 +66,10 @@ interface uart_if (input logic clk);
   a_tx_data_stable: assert property (@(posedge clk) disable iff (!rst_n)
                                      (tx_valid && !tx_ready) |=> (tx_valid && $stable(tx_data)))
     else `uvm_error("UART_IF", "tx_valid dropped or tx_data changed before tx_ready")
+
+  // rx_valid must stay low while in reset (no bogus byte as reset ends).
+  a_rx_valid_reset: assert property (@(posedge clk) !rst_n |-> !rx_valid)
+    else `uvm_error("UART_IF", "rx_valid is high during reset")
 
   // The baud divider must respect the DUT's documented minimum.
   a_cpb_min: assert property (@(posedge clk) disable iff (!rst_n) clks_per_bit >= 4)

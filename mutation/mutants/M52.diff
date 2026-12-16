@@ -1,7 +1,7 @@
 # M52 [Data path / bit order] RX: bits shifted in from the wrong end (MSB-first)
 --- a/rtl/uart_rx.sv
 +++ b/rtl/uart_rx.sv
-@@ -154,7 +154,7 @@
+@@ -161,7 +161,7 @@
          DATA: begin
            if (sample_now) begin
              baud_cnt <= '0;

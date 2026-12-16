@@ -12,6 +12,12 @@ package uart_pkg;
   typedef enum {ERR_NONE, ERR_PARITY, ERR_FRAME, ERR_GLITCH} uart_err_e;
   typedef enum {DIR_TX, DIR_RX} uart_dir_e;      // which DUT path a frame used
   typedef enum {PAR_NONE, PAR_EVEN, PAR_ODD} uart_par_e;
+  // Bit rate of the far-end UART compared to the DUT's (RX path stimulus):
+  //   BAUD_EXACT       same rate
+  //   BAUD_SKEW        a few per mille off, either way
+  //   BAUD_SLOW_LIMIT  as slow as the receiver can possibly tolerate
+  //   BAUD_FAST_LIMIT  as fast as the receiver can possibly tolerate
+  typedef enum {BAUD_EXACT, BAUD_SKEW, BAUD_SLOW_LIMIT, BAUD_FAST_LIMIT} uart_baud_e;
 
   // --- configuration, transaction --------------------------------------------
   `include "env/uart_cfg.svh"

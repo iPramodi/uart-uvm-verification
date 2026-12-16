@@ -56,6 +56,7 @@ class uart_coverage extends uvm_component;
   covergroup cg_rx_err with function sample(uart_item t);
     option.per_instance = 1;
     cp_err    : coverpoint t.err;                // none / parity / frame / glitch
+    cp_baud   : coverpoint t.baud iff (!t.glitch); // exact / skewed / both tolerance limits
     cp_parity : coverpoint t.parity_mode();
     cp_stop   : coverpoint t.stop_bits_2 { bins one = {0}; bins two = {1}; }
     x_err_par : cross cp_err, cp_parity {

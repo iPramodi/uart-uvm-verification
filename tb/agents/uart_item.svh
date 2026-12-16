@@ -12,10 +12,17 @@ class uart_item extends uvm_sequence_item;
   rand uart_err_e   err;           // RX path only: error to inject on the line
   rand int unsigned tx_delay_clks; // TX path: idle clocks before tx_valid
   rand int unsigned rx_idle_bits;  // RX path: idle bit times before the start bit
+  rand uart_baud_e  baud;          // RX path: far-end bit rate vs the DUT's
+  rand int          baud_ppt;      // RX path: error for BAUD_SKEW, per mille
 
   constraint c_delays {
     tx_delay_clks dist { 0 := 50, [1:5] := 30, [6:40] := 20 };
     rx_idle_bits  dist { 0 := 50, 1 := 30, [2:4] := 20 };
+  }
+
+  constraint c_baud {
+    baud dist { BAUD_EXACT := 50, BAUD_SKEW := 30, BAUD_SLOW_LIMIT := 10, BAUD_FAST_LIMIT := 10 };
+    baud_ppt inside {[-20:20]};
   }
 
   // Corner data values are interesting, so give them extra weight.
@@ -40,6 +47,8 @@ class uart_item extends uvm_sequence_item;
     `uvm_field_enum(uart_err_e, err, UVM_DEFAULT)
     `uvm_field_int (tx_delay_clks, UVM_DEFAULT | UVM_DEC)
     `uvm_field_int (rx_idle_bits,  UVM_DEFAULT | UVM_DEC)
+    `uvm_field_enum(uart_baud_e, baud, UVM_DEFAULT)
+    `uvm_field_int (baud_ppt,      UVM_DEFAULT | UVM_DEC)
     `uvm_field_enum(uart_dir_e, dir, UVM_DEFAULT)
     `uvm_field_int (parity_err,    UVM_DEFAULT)
     `uvm_field_int (frame_err,     UVM_DEFAULT)

@@ -1,7 +1,7 @@
 # M70 [RX outputs / error flags] RX: frames with a bad stop bit are dropped instead of flagged
 --- a/rtl/uart_rx.sv
 +++ b/rtl/uart_rx.sv
-@@ -181,7 +181,7 @@
+@@ -188,7 +188,7 @@
            if (sample_now) begin
              baud_cnt      <= '0;
              rx_data       <= align_data(shreg, nbits_q);

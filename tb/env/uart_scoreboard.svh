@@ -23,6 +23,7 @@ class uart_scoreboard extends uvm_scoreboard;
 
   uart_item tx_q[$];   // expected frames on tx
   uart_item rx_q[$];   // expected rx_valid reports
+  uart_item rx_early_q[$];  // DUT reports that came before their frame was decoded
 
   int unsigned n_tx_ok, n_rx_ok, n_mismatch, n_glitch_ignored;
 
@@ -51,18 +52,31 @@ class uart_scoreboard extends uvm_scoreboard;
   endfunction
 
   // ---- RX path ---------------------------------------------------------------
+  // The DUT reads the stop bit a little before the monitor (which reads the
+  // middle of the bit as the sender placed it), so when the far end runs slow
+  // the DUT's report can arrive first. Such early reports wait in rx_early_q
+  // for their frame.
   function void write_rx_in(uart_item t);
     uart_item exp = uart_ref_model::predict_rx(t);
-    if (exp == null) n_glitch_ignored++;   // glitch: expect no report
-    else             rx_q.push_back(exp);
+    if (exp == null) begin                 // glitch: expect no report
+      n_glitch_ignored++;
+      if (rx_early_q.size() != 0) begin
+        `uvm_error("SB_RX", {"DUT reported a frame that was never sent (glitch accepted?): ",
+                             rx_early_q[0].convert2string()})
+        n_mismatch++;
+        void'(rx_early_q.pop_front());
+      end
+    end
+    else if (rx_early_q.size() != 0) begin
+      if (compare("SB_RX", exp, rx_early_q.pop_front(), 1'b0)) n_rx_ok++; else n_mismatch++;
+    end
+    else rx_q.push_back(exp);
   endfunction
 
   function void write_rx_out(uart_item act);
     uart_item exp;
     if (rx_q.size() == 0) begin
-      `uvm_error("SB_RX", {"DUT reported a frame that was never sent (glitch accepted?): ",
-                           act.convert2string()})
-      n_mismatch++;
+      rx_early_q.push_back(act);           // its frame is still being decoded
       return;
     end
     exp = rx_q.pop_front();
@@ -98,6 +112,8 @@ class uart_scoreboard extends uvm_scoreboard;
     if (rx_q.size() != 0)
       `uvm_error("SB_RX", $sformatf("%0d frame(s) sent on rx were never reported, first: %s",
                                     rx_q.size(), rx_q[0].convert2string()))
+    if (rx_early_q.size() != 0)
+      `uvm_error("SB_RX", {"DUT reported a frame that was never sent: ", rx_early_q[0].convert2string()})
   endfunction
 
   function void report_phase(uvm_phase phase);

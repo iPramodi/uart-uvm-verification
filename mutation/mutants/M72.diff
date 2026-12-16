@@ -1,7 +1,7 @@
 # M72 [RX outputs / error flags] RX: rx_valid resets to 1 (one bogus pulse as reset ends)
 --- a/rtl/uart_rx.sv
 +++ b/rtl/uart_rx.sv
-@@ -108,7 +108,7 @@
+@@ -115,7 +115,7 @@
        par_en_q      <= 1'b0;
        par_odd_q     <= 1'b0;
        rx_data       <= '0;

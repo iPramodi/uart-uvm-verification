@@ -1,7 +1,7 @@
 # M63 [Parity] RX: received parity bit ignored (stuck 0)
 --- a/rtl/uart_rx.sv
 +++ b/rtl/uart_rx.sv
-@@ -169,7 +169,7 @@
+@@ -176,7 +176,7 @@
          PARITY: begin
            if (sample_now) begin
              baud_cnt  <= '0;
