@@ -1,9 +1,14 @@
 # Mutation testing of the UART UVM testbench
 
-**Result: 81 bugs planted, 63 caught. Mutation score 88.7% (63 of the 71 bugs that change behaviour).**
-8 real bugs escaped the testbench, and 10 more are *equivalent* (they change the code but not the pins, so no testbench can catch them).
+**Result: 81 bugs planted, 70 caught. Mutation score 98.6% (70 of the 71 bugs that change behaviour).**
+1 real bug still escapes (M44, see below), and 10 more are *equivalent* (they change the code but not the pins, so no testbench can catch them).
 
-Run on 2026-12-15 with Verilator 5.054 + IEEE 1800.2 UVM (uvm-core), seed 1, all 4 tests per bug. All 18 survivors were re-run on seed 2 and still survived, so the misses are blind spots in the testbench, not bad luck with random numbers.
+**History.** The first campaign (2026-12-15) caught 63/81, a score of 88.7%: 8 real bugs escaped, and all of
+them survived a second seed too, so they were true blind spots. Their analysis is below. The
+testbench was then fixed (baud-tolerance stimulus, TX frame-length check, reset SVA) and the
+whole campaign re-run on 2026-12-16: 7 of the 8 are now caught.
+
+Verilator 5.054 + IEEE 1800.2 UVM (uvm-core), seed 1, all 4 tests per bug. The charts show the latest run.
 
 ![overview](charts/1_overview.png)
 
@@ -24,25 +29,25 @@ Run on 2026-12-15 with Verilator 5.054 + IEEE 1800.2 UVM (uvm-core), seed 1, all
 
 What the charts say:
 * **Parity, FSM, framing, handshake and reset bugs: 100% caught.**
-* **Weakest areas: bit timing (75%) and RX outputs / error flags (60%).** All the real escapes are about *exact timing* or *reset behaviour*, not about data values.
-* **No single test is enough.** Smoke alone catches 48%, random 79%, error 80%, full 89%. `uart_full_test` catches everything the other tests catch. The error test is the only one besides full that catches the glitch and frame-error bugs.
-* **The scoreboard does almost all the work** (59 of 63 first catches). The 4 SVA assertions were first to fire only once, so there is room for more protocol assertions.
+* **First run: weakest areas were bit timing (75%) and RX outputs / error flags (60%).** All the real escapes were about *exact timing* or *reset behaviour*, not about data values.
+* **No single test is enough.** Of the 71 real bugs, smoke alone catches 36, random 60, error 63, full 67. All four together catch 70.
+* **Who catches what (latest run, first error):** RX scoreboard 30, TX scoreboard 19, the new TX frame-length check 15, SVA 3, hangs 3.
 
-## The 8 bugs that escaped, and why
+## The 8 bugs that escaped the first run, and how they were fixed
 
 They share three root causes.
 
 **A. The RX stimulus is "too perfect" (4 bugs: M47, M49, M54, M69).**
 The RX driver sends bits at exactly `clks_per_bit` with no clock mismatch. So a receiver that samples one clock late (M47), one clock early (M54, M69), or even at the very end of each bit (M49) still reads the right value. In silicon, two UARTs never have identical clocks, and a receiver that doesn't sample near mid-bit fails at a few percent baud error. M49 in particular is a serious real-world bug.
-*Fix:* add baud-rate error and jitter to the RX driver (for example, each bit lasts `cpb ± 2-4%`, randomised per frame) and a covergroup on the error amount. Off-centre sampling then fails.
+*Done:* the RX driver now sends frames slightly fast or slow, and some at the exact limit the receiver can tolerate (computed from its documented sample point). All 4 are caught. *Original suggestion:* add baud-rate error and jitter to the RX driver (for example, each bit lasts `cpb ± 2-4%`, randomised per frame) and a covergroup on the error amount. Off-centre sampling then fails.
 
 **B. The TX monitor checks bit values, not bit edges (2 bugs: M05, M78).**
 The TX monitor re-synchronises on every start bit and samples once in the middle of each bit. A data bit one clock short (M05) still has the right value at mid-bit. Sending 2 stop bits when 1 is configured (M78) just looks like extra idle time between frames.
-*Fix:* in the TX monitor, check that `tx` only changes on exact bit boundaries (multiples of `cpb` from the start edge), and that with back-to-back bytes the next start bit comes exactly 1 or 2 stop bits after the last data or parity bit. A frame-length check (`tx_ready` low for exactly `(1+N+P+S)*cpb` clocks) catches both.
+*Done:* the TX monitor checks each frame's length from the handshake. Both are caught. *Original suggestion:* in the TX monitor, check that `tx` only changes on exact bit boundaries (multiples of `cpb` from the start edge), and that with back-to-back bytes the next start bit comes exactly 1 or 2 stop bits after the last data or parity bit. A frame-length check (`tx_ready` low for exactly `(1+N+P+S)*cpb` clocks) catches both.
 
 **C. Reset behaviour of the outputs is not checked (2 bugs: M44, M72).**
 M72 makes `rx_valid` reset to 1, so it gives one bogus pulse as reset ends. The scoreboard misses it because the monitor only starts after reset, and the `rx_valid` SVA is disabled during reset. M44 makes the synchroniser reset to 0, which creates a fake start edge just after reset. The glitch filter then rejects it, so it only matters if a real frame starts within half a bit of reset ending.
-*Fix:* add SVAs `!rst_n |-> !rx_valid` and `$rose(rst_n) |-> !rx_valid` (like the existing `tx is high during reset` assertion), and a test that sends a frame immediately after reset, plus a mid-test reset.
+*Done:* new SVA `!rst_n |-> !rx_valid` catches M72. M44 still escapes: it needs a frame that starts within half a bit of reset ending, which no test sends yet. *Original suggestion:* add SVAs `!rst_n |-> !rx_valid` and `$rose(rst_n) |-> !rx_valid` (like the existing `tx is high during reset` assertion), and a test that sends a frame immediately after reset, plus a mid-test reset.
 
 ## The 10 equivalent bugs (no testbench can catch these)
 
