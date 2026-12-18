@@ -49,6 +49,36 @@ The TX monitor re-synchronises on every start bit and samples once in the middle
 M72 makes `rx_valid` reset to 1, so it gives one bogus pulse as reset ends. The scoreboard misses it because the monitor only starts after reset, and the `rx_valid` SVA is disabled during reset. M44 makes the synchroniser reset to 0, which creates a fake start edge just after reset. The glitch filter then rejects it, so it only matters if a real frame starts within half a bit of reset ending.
 *Done:* new SVA `!rst_n |-> !rx_valid` catches M72. M44 still escapes: it needs a frame that starts within half a bit of reset ending, which no test sends yet. *Original suggestion:* add SVAs `!rst_n |-> !rx_valid` and `$rose(rst_n) |-> !rx_valid` (like the existing `tx is high during reset` assertion), and a test that sends a frame immediately after reset, plus a mid-test reset.
 
+## Before and after the fixes
+
+| | First run (2026-12-15) | After the fixes (2026-12-16) |
+|---|---|---|
+| Caught | 63 / 81 | 70 / 81 |
+| Mutation score | 88.7% | 98.6% |
+| Real escapes | 8 | 1 (M44) |
+
+| First run | After the fixes |
+|---|---|
+| ![first run overview](charts/first_run/1_overview.png) | ![latest overview](charts/1_overview.png) |
+| ![first run by category](charts/first_run/2_by_category.png) | ![latest by category](charts/2_by_category.png) |
+| ![first run by test](charts/first_run/3_by_test.png) | ![latest by test](charts/3_by_test.png) |
+| ![first run category x test](charts/first_run/4_category_x_test.png) | ![latest category x test](charts/4_category_x_test.png) |
+| ![first run first checker](charts/first_run/5_first_checker.png) | ![latest first checker](charts/5_first_checker.png) |
+
+First-run data: `results/first_run/` (all 81 bugs, seed 1) and `results/results_seed2.*` (the 18 survivors re-run on seed 2).
+
+### The three testbench fixes as patches
+
+Each blind spot is fixed by one patch in `fixes/`. They are the same changes as commit `39e951a`, split by root cause, so each one can be read (or applied) on its own:
+
+| Patch | Blind spot | Escaped bugs it catches | Files |
+|---|---|---|---|
+| [`fix_A_baud_tolerance.patch`](fixes/fix_A_baud_tolerance.patch) | RX stimulus had no baud-rate error | M47, M49, M54, M69 | RX driver, RX monitor, item, package, coverage, scoreboard, interface signals |
+| [`fix_B_tx_frame_length.patch`](fixes/fix_B_tx_frame_length.patch) | TX monitor checked bit values, not bit edges | M05, M78 | TX monitor |
+| [`fix_C_reset_sva.patch`](fixes/fix_C_reset_sva.patch) | `rx_valid` not checked during reset | M72 | interface (new SVA) |
+
+The bugs themselves are in `mutants/` (for example [`M49.diff`](mutants/M49.diff)): apply a bug to a copy of the RTL, run the regression with and without the fix, and you see the miss turn into a catch.
+
 ## The 10 equivalent bugs (no testbench can catch these)
 
 | Bug | Why it can't be seen at the pins |
@@ -73,7 +103,7 @@ python3 plot_results.py results/results_seed1.json results/results_seed2.json
 ```
 To add a bug, add one `mut(...)` line to `mutants.py`. The script checks that the target text exists and that no two bugs overlap.
 
-Files: `mutants.py` (bug catalogue), `run_mutation.py` (planting + regression), `plot_results.py` (charts), `results/` (CSV + JSON, per bug and per run), `charts/`, `mutants/` (one patch per bug).
+Files: `mutants.py` (bug catalogue), `run_mutation.py` (planting + regression), `plot_results.py` (charts), `results/` (CSV + JSON, per bug and per run), `charts/` (latest run) and `charts/first_run/`, `mutants/` (one patch per bug), `fixes/` (the three testbench fixes).
 
 ## All 81 bugs
 

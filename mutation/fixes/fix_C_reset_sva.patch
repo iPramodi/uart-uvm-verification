@@ -1,0 +1,19 @@
+Fix C - reset behaviour of rx_valid was not checked (caught M72).
+New assertion: rx_valid must stay low while rst_n is low.
+Apply on the commit before 39e951a with: git apply mutation/fixes/fix_C_reset_sva.patch
+
+diff --git a/tb/uart_if.sv b/tb/uart_if.sv
+index 4cbc46c..91a36db 100644
+--- a/tb/uart_if.sv
++++ b/tb/uart_if.sv
+@@ -61,6 +61,10 @@ interface uart_if (input logic clk);
+                                      (tx_valid && !tx_ready) |=> (tx_valid && $stable(tx_data)))
+     else `uvm_error("UART_IF", "tx_valid dropped or tx_data changed before tx_ready")
+ 
++  // rx_valid must stay low while in reset (no bogus byte as reset ends).
++  a_rx_valid_reset: assert property (@(posedge clk) !rst_n |-> !rx_valid)
++    else `uvm_error("UART_IF", "rx_valid is high during reset")
++
+   // The baud divider must respect the DUT's documented minimum.
+   a_cpb_min: assert property (@(posedge clk) disable iff (!rst_n) clks_per_bit >= 4)
+     else `uvm_error("UART_IF", "clks_per_bit < 4 is not supported by the DUT")

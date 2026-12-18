@@ -1,0 +1,3773 @@
+{
+ "seed": 1,
+ "tests": [
+  "uart_smoke_test",
+  "uart_random_test",
+  "uart_error_test",
+  "uart_full_test"
+ ],
+ "golden": [
+  {
+   "mut": 0,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.22
+  },
+  {
+   "mut": 0,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 15.92
+  },
+  {
+   "mut": 0,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 10.8
+  },
+  {
+   "mut": 0,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 31.73
+  }
+ ],
+ "mutants": [
+  {
+   "id": "M01",
+   "category": "Baud / bit timing",
+   "file": "uart_tx.sv",
+   "description": "TX: every bit is one clock too long (off-by-one in bit_done)",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "PASS",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M02",
+   "category": "Baud / bit timing",
+   "file": "uart_tx.sv",
+   "description": "TX: every bit is one clock too short",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "PASS",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M03",
+   "category": "Baud / bit timing",
+   "file": "uart_tx.sv",
+   "description": "TX: == replaced by >= in bit_done (counter never passes the limit)",
+   "expected_equivalent": true,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M04",
+   "category": "Baud / bit timing",
+   "file": "uart_tx.sv",
+   "description": "TX: captured baud divider is one too big (wrong baud rate)",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "PASS",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M05",
+   "category": "Baud / bit timing",
+   "file": "uart_tx.sv",
+   "description": "TX: first data bit is one clock short (counter restarts at 1 after the start bit)",
+   "expected_equivalent": false,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M06",
+   "category": "Baud / bit timing",
+   "file": "uart_tx.sv",
+   "description": "TX: counter stuck in START, transmitter hangs on the first byte",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "uart_smoke_test": "TIMEOUT",
+   "uart_random_test": "TIMEOUT",
+   "uart_error_test": "TIMEOUT",
+   "uart_full_test": "TIMEOUT"
+  },
+  {
+   "id": "M07",
+   "category": "Baud / bit timing",
+   "file": "uart_tx.sv",
+   "description": "TX: stop-bit counter counts by 2 (stop bit far too short or far too long)",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "uart_smoke_test": "TIMEOUT",
+   "uart_random_test": "TIMEOUT",
+   "uart_error_test": "TIMEOUT",
+   "uart_full_test": "TIMEOUT"
+  },
+  {
+   "id": "M08",
+   "category": "Handshake (valid/ready)",
+   "file": "uart_tx.sv",
+   "description": "TX: tx_ready stuck at 1, bytes offered mid-frame are silently dropped",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M09",
+   "category": "Handshake (valid/ready)",
+   "file": "uart_tx.sv",
+   "description": "TX: tx_ready also high during the stop bit (accepts bytes too early)",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M10",
+   "category": "Handshake (valid/ready)",
+   "file": "uart_tx.sv",
+   "description": "TX: redundant check of tx_ready in IDLE (it is always 1 there)",
+   "expected_equivalent": true,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M11",
+   "category": "Parity",
+   "file": "uart_tx.sv",
+   "description": "TX: parity computed over all 8 bits, even for 5/6/7-bit frames",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M12",
+   "category": "Parity",
+   "file": "uart_tx.sv",
+   "description": "TX: parity mask one bit too wide (includes the first unsent bit)",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M13",
+   "category": "Parity",
+   "file": "uart_tx.sv",
+   "description": "TX: odd parity ignored, always sends even parity",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M14",
+   "category": "Parity",
+   "file": "uart_tx.sv",
+   "description": "TX: parity bit inverted (even<->odd swapped)",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M15",
+   "category": "Parity",
+   "file": "uart_tx.sv",
+   "description": "TX: parity skips data bit 7",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M16",
+   "category": "Parity",
+   "file": "uart_tx.sv",
+   "description": "TX: parity bit stuck at 0",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M17",
+   "category": "Parity",
+   "file": "uart_tx.sv",
+   "description": "TX: parity bit driven inverted on the line",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M18",
+   "category": "Data path / bit order",
+   "file": "uart_tx.sv",
+   "description": "TX: byte loaded shifted by one (bit 0 lost)",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M19",
+   "category": "Data path / bit order",
+   "file": "uart_tx.sv",
+   "description": "TX: first data bit taken from the MSB",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M20",
+   "category": "Data path / bit order",
+   "file": "uart_tx.sv",
+   "description": "TX: shift register never shifts",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M21",
+   "category": "Data path / bit order",
+   "file": "uart_tx.sv",
+   "description": "TX: each data bit repeats the previous one",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M22",
+   "category": "Data path / bit order",
+   "file": "uart_tx.sv",
+   "description": "TX: data bit counter steps by 2 (frame length wrong)",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "uart_smoke_test": "TIMEOUT",
+   "uart_random_test": "TIMEOUT",
+   "uart_error_test": "TIMEOUT",
+   "uart_full_test": "TIMEOUT"
+  },
+  {
+   "id": "M23",
+   "category": "FSM / control flow",
+   "file": "uart_tx.sv",
+   "description": "TX: sends one data bit too few",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M24",
+   "category": "FSM / control flow",
+   "file": "uart_tx.sv",
+   "description": "TX: data bit counter starts at 1 (one bit short)",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M25",
+   "category": "FSM / control flow",
+   "file": "uart_tx.sv",
+   "description": "TX (no parity): skips the stop bit, goes straight back to IDLE",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M26",
+   "category": "FSM / control flow",
+   "file": "uart_tx.sv",
+   "description": "TX (parity on): skips the stop bit after the parity bit",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M27",
+   "category": "FSM / control flow",
+   "file": "uart_tx.sv",
+   "description": "TX: parity bit sent when disabled and omitted when enabled",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M28",
+   "category": "FSM / control flow",
+   "file": "uart_tx.sv",
+   "description": "TX: unreachable default branch goes to START",
+   "expected_equivalent": true,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M29",
+   "category": "Stop bits / framing",
+   "file": "uart_tx.sv",
+   "description": "TX: stop bit driven low",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M30",
+   "category": "Stop bits / framing",
+   "file": "uart_tx.sv",
+   "description": "TX: 1 and 2 stop bits swapped",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M31",
+   "category": "Stop bits / framing",
+   "file": "uart_tx.sv",
+   "description": "TX: second stop bit never sent",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M32",
+   "category": "Stop bits / framing",
+   "file": "uart_tx.sv",
+   "description": "TX: start bit not driven low",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (data frame_err)",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M33",
+   "category": "Reset values",
+   "file": "uart_tx.sv",
+   "description": "TX: tx resets low instead of idling high",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "UART_IF: tx is not high during reset",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M34",
+   "category": "Reset values",
+   "file": "uart_tx.sv",
+   "description": "TX: leaves reset in START (sends a junk frame)",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (data frame_err)",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M35",
+   "category": "Reset values",
+   "file": "uart_tx.sv",
+   "description": "TX: reset value of the captured divider is 0 (overwritten before use)",
+   "expected_equivalent": true,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M36",
+   "category": "Config capture / wiring",
+   "file": "uart_tx.sv",
+   "description": "TX: data_bits ignored, always sends 8 data bits",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M37",
+   "category": "Config capture / wiring",
+   "file": "uart_tx.sv",
+   "description": "TX: parity_en ignored",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M38",
+   "category": "Config capture / wiring",
+   "file": "uart_tx.sv",
+   "description": "TX: stop_bits_2 ignored",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M39",
+   "category": "RX sync / start detect",
+   "file": "uart_rx.sv",
+   "description": "RX: one-flop synchronizer (metastability risk, not visible in RTL sim)",
+   "expected_equivalent": true,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M40",
+   "category": "RX sync / start detect",
+   "file": "uart_rx.sv",
+   "description": "RX: start detect on a low LEVEL instead of a falling EDGE",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_error_test uart_full_test",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x21 (6O2 @173) perr=1 ferr=1       ",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M41",
+   "category": "RX sync / start detect",
+   "file": "uart_rx.sv",
+   "description": "RX: start detect on the rising edge",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_RX: 10 frame(s) sent on rx were never reported, first: DIR_RX data=0xdb (8N1 @16) perr=0 ferr=0       ",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M42",
+   "category": "RX sync / start detect",
+   "file": "uart_rx.sv",
+   "description": "RX: start-bit glitch filter removed (glitches accepted as frames)",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_error_test uart_full_test",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x13 (6O2 @173) perr=0 ferr=1       ",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M43",
+   "category": "RX sync / start detect",
+   "file": "uart_rx.sv",
+   "description": "RX: on a glitch, carries on receiving instead of going back to IDLE",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_error_test uart_full_test",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x20 (6O2 @173) perr=1 ferr=0       ",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M44",
+   "category": "RX sync / start detect",
+   "file": "uart_rx.sv",
+   "description": "RX: synchronizer resets to 0 (fake start edge right after reset)",
+   "expected_equivalent": false,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M45",
+   "category": "Baud / bit timing",
+   "file": "uart_rx.sv",
+   "description": "RX: every sample one clock later than intended (drifts across the frame)",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_full_test",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "PASS",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M46",
+   "category": "Baud / bit timing",
+   "file": "uart_rx.sv",
+   "description": "RX: == replaced by >= in sample_now",
+   "expected_equivalent": true,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M47",
+   "category": "Baud / bit timing",
+   "file": "uart_rx.sv",
+   "description": "RX: first sample one clock after mid-bit",
+   "expected_equivalent": false,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M48",
+   "category": "Baud / bit timing",
+   "file": "uart_rx.sv",
+   "description": "RX: samples at a quarter of the bit instead of the middle",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0xdb (8N1 @16) perr=0 ferr=0       ",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M49",
+   "category": "Baud / bit timing",
+   "file": "uart_rx.sv",
+   "description": "RX: samples at the END of each bit instead of the middle",
+   "expected_equivalent": false,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M50",
+   "category": "Baud / bit timing",
+   "file": "uart_rx.sv",
+   "description": "RX: baud divider one too small (fast receiver)",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0xdb (8N1 @16) perr=0 ferr=0       ",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M51",
+   "category": "Baud / bit timing",
+   "file": "uart_rx.sv",
+   "description": "RX: one clock too many between samples (slow receiver)",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_full_test",
+   "first_error": "SB_RX: MISMATCH (data frame_err)",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M52",
+   "category": "Data path / bit order",
+   "file": "uart_rx.sv",
+   "description": "RX: bits shifted in from the wrong end (MSB-first)",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M53",
+   "category": "Data path / bit order",
+   "file": "uart_rx.sv",
+   "description": "RX: received data bits inverted",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M54",
+   "category": "Data path / bit order",
+   "file": "uart_rx.sv",
+   "description": "RX: data sampled from the first synchronizer flop (1 clock early)",
+   "expected_equivalent": false,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M55",
+   "category": "Data path / bit order",
+   "file": "uart_rx.sv",
+   "description": "RX: data aligned off by one bit",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M56",
+   "category": "Data path / bit order",
+   "file": "uart_rx.sv",
+   "description": "RX: data not right-aligned for 5/6/7-bit frames",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M57",
+   "category": "Data path / bit order",
+   "file": "uart_rx.sv",
+   "description": "RX: shift register not cleared at the start edge",
+   "expected_equivalent": true,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M58",
+   "category": "FSM / control flow",
+   "file": "uart_rx.sv",
+   "description": "RX: receives one data bit too few",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0xb6 (8N1 @16) perr=0 ferr=0       ",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M59",
+   "category": "FSM / control flow",
+   "file": "uart_rx.sv",
+   "description": "RX: data bit counter starts at 1",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0xb6 (8N1 @16) perr=0 ferr=0       ",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M60",
+   "category": "FSM / control flow",
+   "file": "uart_rx.sv",
+   "description": "RX: parity bit skipped (treated as the stop bit)",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x76 (7E1 @173) perr=1 ferr=0       ",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M61",
+   "category": "FSM / control flow",
+   "file": "uart_rx.sv",
+   "description": "RX: after the parity bit goes to IDLE, frame never reported",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M62",
+   "category": "FSM / control flow",
+   "file": "uart_rx.sv",
+   "description": "RX: unreachable default branch goes to START",
+   "expected_equivalent": true,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M63",
+   "category": "Parity",
+   "file": "uart_rx.sv",
+   "description": "RX: received parity bit ignored (stuck 0)",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M64",
+   "category": "Parity",
+   "file": "uart_rx.sv",
+   "description": "RX: parity checked on the unaligned shift register",
+   "expected_equivalent": true,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M65",
+   "category": "Parity",
+   "file": "uart_rx.sv",
+   "description": "RX: odd parity setting ignored by the checker",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M66",
+   "category": "Parity",
+   "file": "uart_rx.sv",
+   "description": "RX: checker uses the live parity_odd pin, not the captured copy",
+   "expected_equivalent": true,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M67",
+   "category": "Parity",
+   "file": "uart_rx.sv",
+   "description": "RX: parity error can fire even when parity is disabled",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M68",
+   "category": "RX outputs / error flags",
+   "file": "uart_rx.sv",
+   "description": "RX: frame error never reported",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_error_test uart_full_test",
+   "first_error": "SB_RX: MISMATCH (frame_err)",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M69",
+   "category": "RX outputs / error flags",
+   "file": "uart_rx.sv",
+   "description": "RX: stop bit checked one clock later (on the first sync flop)",
+   "expected_equivalent": false,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M70",
+   "category": "RX outputs / error flags",
+   "file": "uart_rx.sv",
+   "description": "RX: frames with a bad stop bit are dropped instead of flagged",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_error_test uart_full_test",
+   "first_error": "SB_RX: MISMATCH (data frame_err)",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M71",
+   "category": "RX outputs / error flags",
+   "file": "uart_rx.sv",
+   "description": "RX: rx_valid never cleared (stays high after the first frame)",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0xdb (8N1 @16) perr=0 ferr=0       ",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M72",
+   "category": "RX outputs / error flags",
+   "file": "uart_rx.sv",
+   "description": "RX: rx_valid resets to 1 (one bogus pulse as reset ends)",
+   "expected_equivalent": false,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M73",
+   "category": "Config capture / wiring",
+   "file": "uart_rx.sv",
+   "description": "RX: data_bits ignored, always receives 8 bits",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_RX: MISMATCH (data parity_err)",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M74",
+   "category": "Config capture / wiring",
+   "file": "uart_rx.sv",
+   "description": "RX: always expects a parity bit",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M75",
+   "category": "Config capture / wiring",
+   "file": "uart_rx.sv",
+   "description": "RX: always checks even parity",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M76",
+   "category": "Config capture / wiring",
+   "file": "uart_top.sv",
+   "description": "TOP: TX parity_odd tied to 0",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M77",
+   "category": "Config capture / wiring",
+   "file": "uart_top.sv",
+   "description": "TOP: TX data_bits tied to 8",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M78",
+   "category": "Config capture / wiring",
+   "file": "uart_top.sv",
+   "description": "TOP: TX stop_bits_2 tied to 1",
+   "expected_equivalent": false,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "PASS",
+   "uart_error_test": "PASS",
+   "uart_full_test": "PASS"
+  },
+  {
+   "id": "M79",
+   "category": "Config capture / wiring",
+   "file": "uart_top.sv",
+   "description": "TOP: RX parity_en tied to 0",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x76 (7E1 @173) perr=0 ferr=0       ",
+   "uart_smoke_test": "PASS",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M80",
+   "category": "Config capture / wiring",
+   "file": "uart_top.sv",
+   "description": "TOP: RX input wired to the TX output (internal loopback)",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  },
+  {
+   "id": "M81",
+   "category": "Handshake (valid/ready)",
+   "file": "uart_top.sv",
+   "description": "TOP: bytes with bit 7 set are never accepted",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "uart_smoke_test": "FAIL",
+   "uart_random_test": "FAIL",
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL"
+  }
+ ],
+ "runs": [
+  {
+   "mut": 1,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 0.22
+  },
+  {
+   "mut": 2,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 0.22
+  },
+  {
+   "mut": 1,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 9.25
+  },
+  {
+   "mut": 2,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data frame_err)",
+   "wall_s": 13.02
+  },
+  {
+   "mut": 1,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data frame_err)",
+   "wall_s": 13.72
+  },
+  {
+   "mut": 3,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 2,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 9.4
+  },
+  {
+   "mut": 3,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 12.81
+  },
+  {
+   "mut": 1,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 26.92
+  },
+  {
+   "mut": 4,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 3,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 9.24
+  },
+  {
+   "mut": 4,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 10.86
+  },
+  {
+   "mut": 4,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data frame_err)",
+   "wall_s": 13.57
+  },
+  {
+   "mut": 5,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.16
+  },
+  {
+   "mut": 2,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 28.37
+  },
+  {
+   "mut": 5,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 10.15
+  },
+  {
+   "mut": 3,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 27.94
+  },
+  {
+   "mut": 5,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 14.79
+  },
+  {
+   "mut": 4,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 28.93
+  },
+  {
+   "mut": 5,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 28.57
+  },
+  {
+   "mut": 6,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 30.0
+  },
+  {
+   "mut": 7,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 30.01
+  },
+  {
+   "mut": 6,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 63.2
+  },
+  {
+   "mut": 6,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 83.68
+  },
+  {
+   "mut": 7,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 63.2
+  },
+  {
+   "mut": 8,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 0.16
+  },
+  {
+   "mut": 7,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 83.68
+  },
+  {
+   "mut": 8,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data format)",
+   "wall_s": 11.26
+  },
+  {
+   "mut": 8,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data format)",
+   "wall_s": 9.2
+  },
+  {
+   "mut": 9,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 0.16
+  },
+  {
+   "mut": 9,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data format)",
+   "wall_s": 13.46
+  },
+  {
+   "mut": 6,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 146.92
+  },
+  {
+   "mut": 8,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 26.4
+  },
+  {
+   "mut": 10,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.17
+  },
+  {
+   "mut": 9,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data format)",
+   "wall_s": 11.05
+  },
+  {
+   "mut": 10,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 10.5
+  },
+  {
+   "mut": 10,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 13.17
+  },
+  {
+   "mut": 11,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.16
+  },
+  {
+   "mut": 9,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 25.2
+  },
+  {
+   "mut": 11,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 13.58
+  },
+  {
+   "mut": 11,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 9.81
+  },
+  {
+   "mut": 12,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.16
+  },
+  {
+   "mut": 10,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 26.8
+  },
+  {
+   "mut": 12,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 15.08
+  },
+  {
+   "mut": 12,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 9.5
+  },
+  {
+   "mut": 13,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.27
+  },
+  {
+   "mut": 7,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 146.92
+  },
+  {
+   "mut": 11,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 28.67
+  },
+  {
+   "mut": 13,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 15.33
+  },
+  {
+   "mut": 14,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.16
+  },
+  {
+   "mut": 13,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 10.36
+  },
+  {
+   "mut": 14,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 9.34
+  },
+  {
+   "mut": 12,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 28.74
+  },
+  {
+   "mut": 15,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.17
+  },
+  {
+   "mut": 14,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 13.46
+  },
+  {
+   "mut": 13,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 28.19
+  },
+  {
+   "mut": 15,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 9.5
+  },
+  {
+   "mut": 16,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 15,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 14.97
+  },
+  {
+   "mut": 16,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 12.51
+  },
+  {
+   "mut": 16,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 8.95
+  },
+  {
+   "mut": 17,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.17
+  },
+  {
+   "mut": 14,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 27.02
+  },
+  {
+   "mut": 15,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 24.45
+  },
+  {
+   "mut": 17,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 8.9
+  },
+  {
+   "mut": 18,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 0.17
+  },
+  {
+   "mut": 17,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 12.66
+  },
+  {
+   "mut": 18,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data parity_err)",
+   "wall_s": 9.85
+  },
+  {
+   "mut": 18,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data parity_err)",
+   "wall_s": 12.61
+  },
+  {
+   "mut": 19,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 0.22
+  },
+  {
+   "mut": 16,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 25.31
+  },
+  {
+   "mut": 19,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data parity_err)",
+   "wall_s": 9.05
+  },
+  {
+   "mut": 17,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 26.07
+  },
+  {
+   "mut": 20,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 0.17
+  },
+  {
+   "mut": 19,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data parity_err)",
+   "wall_s": 13.51
+  },
+  {
+   "mut": 20,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data parity_err)",
+   "wall_s": 9.55
+  },
+  {
+   "mut": 18,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 25.35
+  },
+  {
+   "mut": 21,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 0.52
+  },
+  {
+   "mut": 20,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 14.02
+  },
+  {
+   "mut": 21,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data parity_err)",
+   "wall_s": 9.76
+  },
+  {
+   "mut": 19,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 27.37
+  },
+  {
+   "mut": 21,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data parity_err)",
+   "wall_s": 13.27
+  },
+  {
+   "mut": 20,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 25.87
+  },
+  {
+   "mut": 21,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 24.73
+  },
+  {
+   "mut": 22,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 30.0
+  },
+  {
+   "mut": 23,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 0.16
+  },
+  {
+   "mut": 23,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data parity_err frame_err)",
+   "wall_s": 12.41
+  },
+  {
+   "mut": 23,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data parity_err frame_err)",
+   "wall_s": 9.2
+  },
+  {
+   "mut": 22,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 63.2
+  },
+  {
+   "mut": 24,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 0.17
+  },
+  {
+   "mut": 23,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data frame_err)",
+   "wall_s": 26.06
+  },
+  {
+   "mut": 22,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 83.68
+  },
+  {
+   "mut": 24,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data parity_err frame_err)",
+   "wall_s": 8.39
+  },
+  {
+   "mut": 25,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 24,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data parity_err frame_err)",
+   "wall_s": 13.82
+  },
+  {
+   "mut": 25,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 8.93
+  },
+  {
+   "mut": 25,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 12.4
+  },
+  {
+   "mut": 26,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.17
+  },
+  {
+   "mut": 24,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data frame_err)",
+   "wall_s": 25.78
+  },
+  {
+   "mut": 26,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 12.42
+  },
+  {
+   "mut": 26,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 8.99
+  },
+  {
+   "mut": 27,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 25,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 25.47
+  },
+  {
+   "mut": 27,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 8.7
+  },
+  {
+   "mut": 27,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 13.82
+  },
+  {
+   "mut": 28,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.17
+  },
+  {
+   "mut": 26,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 26.3
+  },
+  {
+   "mut": 28,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 13.13
+  },
+  {
+   "mut": 28,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 9.3
+  },
+  {
+   "mut": 29,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 0.27
+  },
+  {
+   "mut": 27,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 27.03
+  },
+  {
+   "mut": 29,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 14.38
+  },
+  {
+   "mut": 29,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 9.2
+  },
+  {
+   "mut": 30,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 22,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 146.92
+  },
+  {
+   "mut": 28,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 25.51
+  },
+  {
+   "mut": 30,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 8.94
+  },
+  {
+   "mut": 31,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.22
+  },
+  {
+   "mut": 30,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 13.17
+  },
+  {
+   "mut": 29,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 26.46
+  },
+  {
+   "mut": 31,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 9.51
+  },
+  {
+   "mut": 32,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data frame_err)",
+   "wall_s": 0.16
+  },
+  {
+   "mut": 31,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 13.26
+  },
+  {
+   "mut": 30,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 26.95
+  },
+  {
+   "mut": 32,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data parity_err frame_err)",
+   "wall_s": 9.19
+  },
+  {
+   "mut": 33,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "UART_IF: tx is not high during reset",
+   "wall_s": 0.17
+  },
+  {
+   "mut": 32,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data parity_err frame_err)",
+   "wall_s": 13.28
+  },
+  {
+   "mut": 33,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "UART_IF: tx is not high during reset",
+   "wall_s": 10.3
+  },
+  {
+   "mut": 33,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "UART_IF: tx is not high during reset",
+   "wall_s": 14.02
+  },
+  {
+   "mut": 34,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data frame_err)",
+   "wall_s": 0.16
+  },
+  {
+   "mut": 31,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 27.91
+  },
+  {
+   "mut": 34,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 9.71
+  },
+  {
+   "mut": 32,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 27.83
+  },
+  {
+   "mut": 35,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.16
+  },
+  {
+   "mut": 34,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 14.02
+  },
+  {
+   "mut": 35,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 10.0
+  },
+  {
+   "mut": 35,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 13.52
+  },
+  {
+   "mut": 36,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 33,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "UART_IF: tx is not high during reset",
+   "wall_s": 27.41
+  },
+  {
+   "mut": 34,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: DUT sent a frame nobody asked for: DIR_TX data=0x00 (5N1 @4) perr=0 ferr=1       ",
+   "wall_s": 26.32
+  },
+  {
+   "mut": 36,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 10.15
+  },
+  {
+   "mut": 37,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.16
+  },
+  {
+   "mut": 36,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 13.97
+  },
+  {
+   "mut": 37,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 9.26
+  },
+  {
+   "mut": 37,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 13.02
+  },
+  {
+   "mut": 38,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.17
+  },
+  {
+   "mut": 35,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 26.66
+  },
+  {
+   "mut": 38,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 9.35
+  },
+  {
+   "mut": 38,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 12.72
+  },
+  {
+   "mut": 39,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.16
+  },
+  {
+   "mut": 36,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 27.01
+  },
+  {
+   "mut": 39,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 9.85
+  },
+  {
+   "mut": 37,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err frame_err)",
+   "wall_s": 25.87
+  },
+  {
+   "mut": 40,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 39,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 13.97
+  },
+  {
+   "mut": 40,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x21 (6O2 @173) perr=1 ferr=1       ",
+   "wall_s": 9.61
+  },
+  {
+   "mut": 38,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 27.42
+  },
+  {
+   "mut": 41,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: 10 frame(s) sent on rx were never reported, first: DIR_RX data=0xdb (8N1 @16) perr=0 ferr=0       ",
+   "wall_s": 0.22
+  },
+  {
+   "mut": 40,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 14.43
+  },
+  {
+   "mut": 41,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: 233 frame(s) sent on rx were never reported, first: DIR_RX data=0x1b (6O2 @173) perr=0 ferr=0       ",
+   "wall_s": 10.31
+  },
+  {
+   "mut": 39,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 29.23
+  },
+  {
+   "mut": 42,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.22
+  },
+  {
+   "mut": 41,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: 406 frame(s) sent on rx were never reported, first: DIR_RX data=0x76 (7E1 @173) perr=0 ferr=0       ",
+   "wall_s": 15.62
+  },
+  {
+   "mut": 42,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x13 (6O2 @173) perr=0 ferr=1       ",
+   "wall_s": 9.24
+  },
+  {
+   "mut": 40,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x1f (5N1 @4) perr=0 ferr=1       ",
+   "wall_s": 29.09
+  },
+  {
+   "mut": 42,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 13.0
+  },
+  {
+   "mut": 43,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.32
+  },
+  {
+   "mut": 41,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: 815 frame(s) sent on rx were never reported, first: DIR_RX data=0x00 (5N1 @4) perr=0 ferr=0       ",
+   "wall_s": 27.34
+  },
+  {
+   "mut": 43,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x20 (6O2 @173) perr=1 ferr=0       ",
+   "wall_s": 10.61
+  },
+  {
+   "mut": 44,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.27
+  },
+  {
+   "mut": 43,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 13.22
+  },
+  {
+   "mut": 44,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 9.04
+  },
+  {
+   "mut": 44,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 12.67
+  },
+  {
+   "mut": 45,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 0.16
+  },
+  {
+   "mut": 42,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x1f (5N1 @4) perr=0 ferr=0       ",
+   "wall_s": 27.01
+  },
+  {
+   "mut": 45,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 9.55
+  },
+  {
+   "mut": 43,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x10 (5N1 @4) perr=0 ferr=0       ",
+   "wall_s": 26.52
+  },
+  {
+   "mut": 46,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.26
+  },
+  {
+   "mut": 45,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 14.78
+  },
+  {
+   "mut": 46,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 9.2
+  },
+  {
+   "mut": 44,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 26.92
+  },
+  {
+   "mut": 47,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 46,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 13.23
+  },
+  {
+   "mut": 47,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 9.45
+  },
+  {
+   "mut": 45,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data frame_err)",
+   "wall_s": 26.41
+  },
+  {
+   "mut": 48,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0xdb (8N1 @16) perr=0 ferr=0       ",
+   "wall_s": 0.16
+  },
+  {
+   "mut": 47,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 13.28
+  },
+  {
+   "mut": 48,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x1b (6O2 @173) perr=0 ferr=0       ",
+   "wall_s": 9.05
+  },
+  {
+   "mut": 48,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x76 (7E1 @173) perr=0 ferr=0       ",
+   "wall_s": 12.53
+  },
+  {
+   "mut": 49,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.16
+  },
+  {
+   "mut": 46,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 25.01
+  },
+  {
+   "mut": 49,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 9.5
+  },
+  {
+   "mut": 47,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 25.11
+  },
+  {
+   "mut": 50,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0xdb (8N1 @16) perr=0 ferr=0       ",
+   "wall_s": 0.22
+  },
+  {
+   "mut": 49,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 12.96
+  },
+  {
+   "mut": 50,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x1b (6O2 @173) perr=0 ferr=0       ",
+   "wall_s": 9.0
+  },
+  {
+   "mut": 50,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x76 (7E1 @173) perr=0 ferr=0       ",
+   "wall_s": 12.52
+  },
+  {
+   "mut": 48,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x00 (8N1 @25) perr=0 ferr=0       ",
+   "wall_s": 25.71
+  },
+  {
+   "mut": 51,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 51,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 8.85
+  },
+  {
+   "mut": 49,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 24.97
+  },
+  {
+   "mut": 52,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 51,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 12.31
+  },
+  {
+   "mut": 52,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data parity_err)",
+   "wall_s": 8.6
+  },
+  {
+   "mut": 50,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x00 (5N1 @4) perr=0 ferr=1       ",
+   "wall_s": 24.56
+  },
+  {
+   "mut": 53,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 0.17
+  },
+  {
+   "mut": 52,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data parity_err)",
+   "wall_s": 12.46
+  },
+  {
+   "mut": 53,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 9.2
+  },
+  {
+   "mut": 51,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data frame_err)",
+   "wall_s": 24.37
+  },
+  {
+   "mut": 54,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 53,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data parity_err)",
+   "wall_s": 12.52
+  },
+  {
+   "mut": 54,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 8.95
+  },
+  {
+   "mut": 52,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 25.52
+  },
+  {
+   "mut": 54,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 12.82
+  },
+  {
+   "mut": 55,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 0.22
+  },
+  {
+   "mut": 55,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 9.4
+  },
+  {
+   "mut": 53,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 25.62
+  },
+  {
+   "mut": 56,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.17
+  },
+  {
+   "mut": 55,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 12.87
+  },
+  {
+   "mut": 56,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 9.69
+  },
+  {
+   "mut": 54,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 26.12
+  },
+  {
+   "mut": 57,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 56,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 13.31
+  },
+  {
+   "mut": 57,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 10.07
+  },
+  {
+   "mut": 57,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 13.66
+  },
+  {
+   "mut": 58,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0xb6 (8N1 @16) perr=0 ferr=0       ",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 55,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 28.03
+  },
+  {
+   "mut": 58,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x36 (6O2 @173) perr=1 ferr=0       ",
+   "wall_s": 10.81
+  },
+  {
+   "mut": 56,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 28.02
+  },
+  {
+   "mut": 59,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0xb6 (8N1 @16) perr=0 ferr=0       ",
+   "wall_s": 0.22
+  },
+  {
+   "mut": 58,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x6c (7E1 @173) perr=1 ferr=0       ",
+   "wall_s": 14.04
+  },
+  {
+   "mut": 59,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x36 (6O2 @173) perr=1 ferr=0       ",
+   "wall_s": 9.66
+  },
+  {
+   "mut": 57,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 28.59
+  },
+  {
+   "mut": 60,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.26
+  },
+  {
+   "mut": 59,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x6c (7E1 @173) perr=1 ferr=0       ",
+   "wall_s": 13.58
+  },
+  {
+   "mut": 60,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x1b (6O2 @173) perr=1 ferr=0       ",
+   "wall_s": 9.2
+  },
+  {
+   "mut": 58,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x00 (5N1 @4) perr=0 ferr=1       ",
+   "wall_s": 27.17
+  },
+  {
+   "mut": 61,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.16
+  },
+  {
+   "mut": 60,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x76 (7E1 @173) perr=1 ferr=0       ",
+   "wall_s": 12.92
+  },
+  {
+   "mut": 61,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 9.05
+  },
+  {
+   "mut": 59,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x00 (5N1 @4) perr=0 ferr=1       ",
+   "wall_s": 25.98
+  },
+  {
+   "mut": 62,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.17
+  },
+  {
+   "mut": 61,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 12.72
+  },
+  {
+   "mut": 62,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 9.65
+  },
+  {
+   "mut": 60,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x00 (5E1 @218) perr=0 ferr=1       ",
+   "wall_s": 25.55
+  },
+  {
+   "mut": 63,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.16
+  },
+  {
+   "mut": 62,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 12.82
+  },
+  {
+   "mut": 63,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 9.14
+  },
+  {
+   "mut": 61,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err frame_err)",
+   "wall_s": 25.7
+  },
+  {
+   "mut": 64,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 63,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 12.82
+  },
+  {
+   "mut": 64,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 9.2
+  },
+  {
+   "mut": 62,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 25.81
+  },
+  {
+   "mut": 65,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.16
+  },
+  {
+   "mut": 64,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 13.21
+  },
+  {
+   "mut": 65,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 9.06
+  },
+  {
+   "mut": 63,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 26.07
+  },
+  {
+   "mut": 66,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.22
+  },
+  {
+   "mut": 65,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 12.87
+  },
+  {
+   "mut": 66,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 9.06
+  },
+  {
+   "mut": 64,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 26.16
+  },
+  {
+   "mut": 67,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 66,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 13.03
+  },
+  {
+   "mut": 67,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 9.7
+  },
+  {
+   "mut": 65,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 26.93
+  },
+  {
+   "mut": 68,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.27
+  },
+  {
+   "mut": 67,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 14.43
+  },
+  {
+   "mut": 68,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (frame_err)",
+   "wall_s": 9.75
+  },
+  {
+   "mut": 66,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 27.73
+  },
+  {
+   "mut": 69,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.26
+  },
+  {
+   "mut": 68,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 13.98
+  },
+  {
+   "mut": 69,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 9.66
+  },
+  {
+   "mut": 67,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 29.33
+  },
+  {
+   "mut": 70,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 69,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 13.67
+  },
+  {
+   "mut": 70,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data frame_err)",
+   "wall_s": 9.3
+  },
+  {
+   "mut": 68,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (frame_err)",
+   "wall_s": 26.77
+  },
+  {
+   "mut": 71,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0xdb (8N1 @16) perr=0 ferr=0       ",
+   "wall_s": 0.22
+  },
+  {
+   "mut": 70,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 13.02
+  },
+  {
+   "mut": 69,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 26.26
+  },
+  {
+   "mut": 70,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data frame_err)",
+   "wall_s": 25.92
+  },
+  {
+   "mut": 71,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x1b (6O2 @173) perr=0 ferr=0       ",
+   "wall_s": 22.39
+  },
+  {
+   "mut": 72,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.36
+  },
+  {
+   "mut": 71,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x76 (7E1 @173) perr=0 ferr=0       ",
+   "wall_s": 33.44
+  },
+  {
+   "mut": 72,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 9.93
+  },
+  {
+   "mut": 73,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.32
+  },
+  {
+   "mut": 72,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 13.95
+  },
+  {
+   "mut": 73,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 9.56
+  },
+  {
+   "mut": 73,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data parity_err)",
+   "wall_s": 13.56
+  },
+  {
+   "mut": 74,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 0.22
+  },
+  {
+   "mut": 72,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 26.57
+  },
+  {
+   "mut": 74,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (frame_err)",
+   "wall_s": 12.77
+  },
+  {
+   "mut": 74,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err frame_err)",
+   "wall_s": 9.35
+  },
+  {
+   "mut": 75,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.16
+  },
+  {
+   "mut": 71,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x00 (5N1 @4) perr=0 ferr=0       ",
+   "wall_s": 61.6
+  },
+  {
+   "mut": 73,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 27.04
+  },
+  {
+   "mut": 75,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 12.96
+  },
+  {
+   "mut": 76,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.27
+  },
+  {
+   "mut": 75,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 9.22
+  },
+  {
+   "mut": 74,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err frame_err)",
+   "wall_s": 26.23
+  },
+  {
+   "mut": 76,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 9.05
+  },
+  {
+   "mut": 77,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 76,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 12.98
+  },
+  {
+   "mut": 75,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 25.84
+  },
+  {
+   "mut": 77,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err frame_err)",
+   "wall_s": 10.0
+  },
+  {
+   "mut": 78,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 77,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 13.97
+  },
+  {
+   "mut": 76,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 26.47
+  },
+  {
+   "mut": 78,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 8.96
+  },
+  {
+   "mut": 79,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.22
+  },
+  {
+   "mut": 78,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 12.86
+  },
+  {
+   "mut": 77,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 26.97
+  },
+  {
+   "mut": 79,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x1b (6O2 @173) perr=0 ferr=0       ",
+   "wall_s": 8.7
+  },
+  {
+   "mut": 80,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 0.16
+  },
+  {
+   "mut": 79,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x76 (7E1 @173) perr=0 ferr=0       ",
+   "wall_s": 12.66
+  },
+  {
+   "mut": 80,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 8.8
+  },
+  {
+   "mut": 78,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 25.51
+  },
+  {
+   "mut": 81,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 0.17
+  },
+  {
+   "mut": 80,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x31 (7E1 @173) perr=0 ferr=0       ",
+   "wall_s": 12.41
+  },
+  {
+   "mut": 81,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 8.2
+  },
+  {
+   "mut": 81,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 11.56
+  },
+  {
+   "mut": 79,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x00 (5E1 @218) perr=0 ferr=1       ",
+   "wall_s": 25.28
+  },
+  {
+   "mut": 80,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data frame_err)",
+   "wall_s": 28.42
+  },
+  {
+   "mut": 81,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 29.23
+  }
+ ]
+}
