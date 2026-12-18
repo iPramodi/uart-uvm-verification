@@ -11,11 +11,6 @@ class uart_ref_model extends uvm_object;
     super.new(name);
   endfunction
 
-  // Correct parity bit for `d` (already masked to the frame's data bits).
-  static function bit parity_bit(bit [7:0] d, bit odd);
-    return (^d) ^ odd;
-  endfunction
-
   // TX path: a byte accepted with config C must appear on `tx` as a frame with
   // the low data_bits bits, a correct parity bit (if enabled) and high stop bits.
   static function uart_item predict_tx(uart_item accepted);

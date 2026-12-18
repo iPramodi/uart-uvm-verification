@@ -7,6 +7,7 @@
 //                    traffic()    -> start sequences (tests override this)
 //                    wait_idle()  -> let the last frames finish
 // Change the number of configurations from the command line: +NUM_CFGS=<n>
+// A test that runs longer than 200 ms of simulated time fails (hang guard).
 // =============================================================================
 class uart_base_test extends uvm_test;
   `uvm_component_utils(uart_base_test)
@@ -25,6 +26,10 @@ class uart_base_test extends uvm_test;
     if (!uvm_config_db#(virtual uart_if)::get(this, "", "vif", vif))
       `uvm_fatal("NOVIF", "test: no virtual interface 'vif' in config_db")
     void'($value$plusargs("NUM_CFGS=%d", num_cfgs));
+    // Safety net: if the DUT hangs (for example tx_ready never comes back),
+    // stop with a UVM_FATAL instead of simulating forever. The longest test
+    // needs about 30 ms of simulated time. +UVM_TIMEOUT=<time>,YES overrides it.
+    if (!$test$plusargs("UVM_TIMEOUT")) uvm_top.set_timeout(200ms);
     env = uart_env::type_id::create("env", this);
     cfg = uart_cfg::type_id::create("cfg");
   endfunction

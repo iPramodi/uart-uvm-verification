@@ -4,9 +4,10 @@
     python3 sim/make_flat.py        ->  eda_playground/design.sv, testbench.sv
 
 design.sv    = the RTL files (UART core + APB register block)
+testbench.sv = uart_if + apb_if + uart_pkg (with every local `include pasted in) + tb_top
+
 The flat bench uses the block-level top (tb_top). To run the apb_* tests there,
 paste tb/tb_top_apb.sv in place of tb_top at the end of testbench.sv.
-testbench.sv = uart_if + apb_if + uart_pkg (with every local `include pasted in) + tb_top
 `include "uvm_macros.svh" is left alone: the simulator provides UVM.
 """
 import pathlib, re

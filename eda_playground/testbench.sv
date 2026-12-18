@@ -873,11 +873,6 @@ class uart_ref_model extends uvm_object;
     super.new(name);
   endfunction
 
-  // Correct parity bit for `d` (already masked to the frame's data bits).
-  static function bit parity_bit(bit [7:0] d, bit odd);
-    return (^d) ^ odd;
-  endfunction
-
   // TX path: a byte accepted with config C must appear on `tx` as a frame with
   // the low data_bits bits, a correct parity bit (if enabled) and high stop bits.
   static function uart_item predict_tx(uart_item accepted);
@@ -2126,7 +2121,7 @@ class uart_fw_seq extends uvm_sequence #(uvm_sequence_item);
         end
         for (int i = 0; i < 64 && vif.irq !== 1'b1; i++) @(posedge vif.pclk);
       end
-      else if (!use_irq && ien != 0) begin
+      else if (ien != 0) begin             // polling: interrupts off
         rm.IEN.write(st, 0, .parent(this));
         ien = 0;
       end
@@ -2179,6 +2174,7 @@ endclass
 //                    traffic()    -> start sequences (tests override this)
 //                    wait_idle()  -> let the last frames finish
 // Change the number of configurations from the command line: +NUM_CFGS=<n>
+// A test that runs longer than 200 ms of simulated time fails (hang guard).
 // =============================================================================
 class uart_base_test extends uvm_test;
   `uvm_component_utils(uart_base_test)
@@ -2197,6 +2193,10 @@ class uart_base_test extends uvm_test;
     if (!uvm_config_db#(virtual uart_if)::get(this, "", "vif", vif))
       `uvm_fatal("NOVIF", "test: no virtual interface 'vif' in config_db")
     void'($value$plusargs("NUM_CFGS=%d", num_cfgs));
+    // Safety net: if the DUT hangs (for example tx_ready never comes back),
+    // stop with a UVM_FATAL instead of simulating forever. The longest test
+    // needs about 30 ms of simulated time. +UVM_TIMEOUT=<time>,YES overrides it.
+    if (!$test$plusargs("UVM_TIMEOUT")) uvm_top.set_timeout(200ms);
     env = uart_env::type_id::create("env", this);
     cfg = uart_cfg::type_id::create("cfg");
   endfunction
@@ -2348,8 +2348,8 @@ endclass
 // -----------------------------------------------------------------------------
 // uart_full_test : the regression / coverage-closure test.
 // The first 24 configs sweep every format (4 widths x 3 parities x 2 stops)
-// and every baud bucket, so those crosses close on purpose; the rest are random. Each config
-// runs random, corner and error traffic.
+// and every baud bucket, so those crosses close on purpose; the other 24 are
+// random. Each config runs random, corner and error traffic.
 // -----------------------------------------------------------------------------
 class uart_full_test extends uart_base_test;
   `uvm_component_utils(uart_full_test)

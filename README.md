@@ -27,7 +27,7 @@ class-based **UVM (IEEE 1800.2)** environment that runs on the open-source **Ver
 | `tb/` | UVM testbench. **Start with [`tb/README.md`](tb/README.md)**: every file explained |
 | `plan/testplan.toml` | the verification plan |
 | `sim/` | `run_verilator.sh` (one test), `regress.py` (regression + dashboard) |
-| `docs/dashboard/` | a sample regression dashboard |
+| `docs/reading_guide.md` | **where to start reading**: which file to read in which order, and how to rebuild the project step by step |
 | `mutation/` | mutation testing: planted bugs that grade the testbench |
 | `eda_playground/` | single-file version for EDA Playground |
 

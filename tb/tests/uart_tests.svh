@@ -83,8 +83,8 @@ endclass
 // -----------------------------------------------------------------------------
 // uart_full_test : the regression / coverage-closure test.
 // The first 24 configs sweep every format (4 widths x 3 parities x 2 stops)
-// and every baud bucket, so those crosses close on purpose; the rest are random. Each config
-// runs random, corner and error traffic.
+// and every baud bucket, so those crosses close on purpose; the other 24 are
+// random. Each config runs random, corner and error traffic.
 // -----------------------------------------------------------------------------
 class uart_full_test extends uart_base_test;
   `uvm_component_utils(uart_full_test)

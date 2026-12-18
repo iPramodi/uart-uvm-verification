@@ -58,7 +58,7 @@ class uart_fw_seq extends uvm_sequence #(uvm_sequence_item);
         end
         for (int i = 0; i < 64 && vif.irq !== 1'b1; i++) @(posedge vif.pclk);
       end
-      else if (!use_irq && ien != 0) begin
+      else if (ien != 0) begin             // polling: interrupts off
         rm.IEN.write(st, 0, .parent(this));
         ien = 0;
       end
