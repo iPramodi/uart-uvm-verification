@@ -144,7 +144,7 @@ coverage = ["I2C clock divider and stretching"]
 [[item]]
 id = "I2C-ARB-01"
 title = "Arbitration with a second controller"
-spec = "Loss during START or any address bit releases the bus at once; no new START until the other controller has sent STOP"
+spec = "Loss during START, any address bit or any written data bit releases the bus at once; no new START until the other controller has sent STOP"
 tests = ["i2c_arb_test", "i2c_full_test"]
 coverage = ["I2C arbitration lost at"]
 

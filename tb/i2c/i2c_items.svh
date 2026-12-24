@@ -86,23 +86,29 @@ class i2c_tgt_item extends uvm_sequence_item;
   endfunction
 endclass
 
-// The rival sends the same first byte as the DUT up to bit `differ_at`, where
-// it sends the opposite. Whoever sends the 0 there wins the arbitration.
+// The rival sends the same bytes as the DUT up to one bit, where it sends the
+// opposite. Whoever sends the 0 there wins.
 class i2c_riv_item extends uvm_sequence_item;
 
   rand int unsigned skip;         // transfers to leave alone first
-  rand int unsigned differ_at;    // 0 = first address bit ... 7 = R/W bit
+  rand int unsigned differ_byte;  // 0 = address, 1..8 = data byte (writes; at most the last one)
+  rand int unsigned differ_at;    // 0 = first bit sent ... 7 = last (R/W in the address)
+  rand bit          win;          // move on to the next bit where we send the 0 (or the 1)
   rand bit [7:0]    rest;         // the bits after that one
   rand int unsigned start_delay;  // clocks from the DUT's command to our START
 
-  constraint c_skip  { skip inside {[0:1]}; }
+  constraint c_skip  { skip dist { 0 := 80, 1 := 20 }; }
+  constraint c_byte  { differ_byte dist { 0 := 10, 1 := 50, [2:8] :/ 40 }; }
   constraint c_pos   { differ_at inside {[0:7]}; }
+  constraint c_win   { win dist { 1 := 70, 0 := 30 }; }
   // early: before the DUT's own START can go out; late: join after it
   constraint c_delay { start_delay dist { [0:4] :/ 25, [5:12] :/ 15, 1000 := 60 }; }
 
   `uvm_object_utils_begin(i2c_riv_item)
     `uvm_field_int(skip,        UVM_DEFAULT | UVM_DEC)
+    `uvm_field_int(differ_byte, UVM_DEFAULT | UVM_DEC)
     `uvm_field_int(differ_at,   UVM_DEFAULT | UVM_DEC)
+    `uvm_field_int(win,         UVM_DEFAULT)
     `uvm_field_int(rest,        UVM_DEFAULT)
     `uvm_field_int(start_delay, UVM_DEFAULT | UVM_DEC)
   `uvm_object_utils_end
@@ -126,6 +132,7 @@ class i2c_ev extends uvm_sequence_item;
   bit [8:0]  stretched;      // EV_BYTE: bits where the target stretched the clock
   bit [8:0]  dut_low;        // EV_BYTE: SCL highs where the DUT pulled SDA, [0] = ACK bit
   int        lost_at;        // EV_LOST: bit number, -1 = during START
+  int        lost_byte;      // EV_LOST: 0 = address byte, 1 = first data byte ...
 
   `uvm_object_utils(i2c_ev)
 
@@ -141,7 +148,7 @@ class i2c_ev extends uvm_sequence_item;
       EV_CMD:   return $sformatf("CMD start=%0b read=%0b stop=%0b 0x%02h", start, read, stop, data);
       EV_START: return rs;
       EV_STOP:  return "STOP";
-      EV_LOST:  return $sformatf("arbitration lost at bit %0d", lost_at);
+      EV_LOST:  return $sformatf("arbitration lost at bit %0d of byte %0d", lost_at, lost_byte);
       default:  return $sformatf("%s 0x%02h %s", kind.name(), data, ack);
     endcase
   endfunction

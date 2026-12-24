@@ -47,26 +47,27 @@ class i2c_host_driver extends uvm_driver #(i2c_xfer);
     @(negedge vif.clk);
     if (from_idle) begin
       while (vif.busy) @(negedge vif.clk);
-      vif.clk_div = x.clk_div;
-      vif.bus_div = x.clk_div;
+      vif.clk_div  = x.clk_div;
+      vif.bus_div  = x.clk_div;
+      vif.xfer_len = x.read ? 1 : 1 + x.n_bytes;
+      vif.xfer_bytes[0] = {x.addr, x.read};
+      foreach (x.wdata[i]) vif.xfer_bytes[i + 1] = x.wdata[i];
     end
 
     // From idle the DUT must send a START whether we ask for it or not.
     command(from_idle ? $urandom : 1'b1, 1'b0, 1'b0, {x.addr, x.read},
-            x.n_bytes == 0 && !x.keep, x.gap, from_idle);
+            x.n_bytes == 0 && !x.keep, x.gap);
     for (int i = 0; i < x.n_bytes && !nacked && !lost; i++) begin
       bit last = (i == x.n_bytes - 1);
       // the last byte read must be answered with NACK so the target lets go of SDA
-      command(1'b0, x.read, last, x.wdata[i], last && !x.keep, x.gap, 1'b0);
+      command(1'b0, x.read, last, x.wdata[i], last && !x.keep, x.gap);
     end
     owned = x.keep && !nacked && !lost;
   endtask
 
-  task command(bit start, bit read, bit nack, bit [7:0] data, bit stop, int unsigned gap,
-               bit from_idle);
+  task command(bit start, bit read, bit nack, bit [7:0] data, bit stop, int unsigned gap);
     bit ready_seen;
     repeat (gap) @(negedge vif.clk);
-    if (from_idle) vif.first_byte = data;
     vif.cmd_start = start;
     vif.cmd_stop  = stop;
     vif.cmd_read  = read;

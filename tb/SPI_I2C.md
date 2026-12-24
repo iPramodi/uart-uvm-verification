@@ -61,9 +61,10 @@ three drivers, so two of them really can collide.
 
 **Arbitration in one paragraph.** Two controllers may start together. Both put their address on
 SDA and both listen. Because a 0 wins on an open-drain line, the one that sends a 1 but sees a 0
-has lost and must let go at once; the winner never notices. The rival copies the DUT's address up
-to a random bit and flips that bit, so either side can lose, at any bit of the address. At the end
-the number of arbitrations the rival won must equal the number of `arb_lost` pulses.
+has lost and must let go at once; the winner never notices. The rival copies the DUT's address, and
+in a write also its data, up to a random bit and flips that bit, so either side can lose, at any bit
+of any byte. Each time the rival wins, the DUT must have pulsed `arb_lost`, and it may do that only
+on a bit where it sent a 1 and the rival pulled SDA low.
 
 ## Results (Verilator 5.054, seeds 1-3)
 
@@ -73,7 +74,7 @@ covergroups to 100 %.
 | Mutation testing (seed 1) | Bugs planted | Caught | Cannot be seen at the pins |
 |---|---|---|---|
 | SPI controller | 30 | 29 | 1 |
-| I2C controller | 33 | 32 | 1 |
+| I2C controller | 34 | 33 | 1 |
 
 The first I2C campaign missed two real bugs, and each led to a new check:
 
@@ -91,6 +92,5 @@ in `mutation/mutants_spi_i2c.py`, the results in `mutation/results/spi/` and `i2
 * SPI: controller only (no device-side RTL), one data line each way (no dual/quad SPI).
 * I2C: 7-bit addresses, controller only. The controller does not follow another controller that
   runs a faster clock (full clock synchronisation), and does not check arbitration on the ACK bit
-  of a read. Arbitration is tested on the address byte, not on data bytes, and not together
-  with a reset.
+  of a read. Arbitration is not tested together with a reset.
 * Neither controller has an APB register block yet; the benches drive their ports directly.

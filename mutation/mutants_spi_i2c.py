@@ -2,23 +2,24 @@
 mutants_spi_i2c.py - bugs planted into copies of the SPI and I2C controllers.
 
 Same format as mutants.py (see there for the fields). S* = SPI, I* = I2C.
+`decl` is extra code that a bug needs, placed above the line it changes.
 Run with:  python3 run_mutation.py --bench spi      (or --bench i2c)
 """
 
 SPI, I2C = [], []
 
 
-def _add(lst, letter, file, cat, find, repl, kind, desc, nth, equiv):
+def _add(lst, letter, file, cat, find, repl, kind, desc, nth, equiv, decl=""):
     lst.append(dict(id=f"{letter}{len(lst)+1:02d}", cat=cat, file=file, find=find, repl=repl,
-                    kind=kind, desc=desc, nth=nth, equiv=equiv))
+                    kind=kind, desc=desc, nth=nth, equiv=equiv, decl=decl))
 
 
 def spi(cat, find, repl, kind, desc, nth=0, equiv=False):
     _add(SPI, "S", "spi_controller.sv", cat, find, repl, kind, desc, nth, equiv)
 
 
-def i2c(cat, find, repl, kind, desc, nth=0, equiv=False):
-    _add(I2C, "I", "i2c_controller.sv", cat, find, repl, kind, desc, nth, equiv)
+def i2c(cat, find, repl, kind, desc, nth=0, equiv=False, decl=""):
+    _add(I2C, "I", "i2c_controller.sv", cat, find, repl, kind, desc, nth, equiv, decl)
 
 
 # Categories (chart labels)
@@ -106,3 +107,9 @@ i2c(HS, "rsp_valid <= 1'b1;", "rsp_valid <= !stop_q;", "stmt", "no response for 
 i2c(HS, "arb_lost <= 1'b1;", "begin arb_lost <= 1'b1; rsp_valid <= 1'b1; end", "stmt", "lost arbitration also gives a response", nth=1)
 i2c(RST, "scl_low   <= 1'b0;", "scl_low   <= 1'b1;", "stmt", "SCL pulled low during reset")
 i2c(RST, "bus_busy <= 1'b0;", "bus_busy <= 1'b1;", "stmt", "bus counted as busy after reset")
+i2c(ARB, ONE, "!read_q && bit_idx != 4'd8 && sh[7] && addr_byte", "expr", "lost arbitration only noticed in the address byte",
+    decl="""  logic addr_byte;
+  always_ff @(posedge clk)
+    if (state == START) addr_byte <= 1'b1;
+    else if (rsp_valid) addr_byte <= 1'b0;
+""")

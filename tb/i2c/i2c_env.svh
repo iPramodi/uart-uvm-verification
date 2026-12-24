@@ -73,7 +73,11 @@ class i2c_scoreboard extends uvm_scoreboard;
   function void write_i2c_bus(i2c_ev act);
     i2c_ev exp, r;
     if (act.kind == EV_LOST) begin
-      if (!vif.riv_active) fail("SB_I2C_ARB", "arb_lost, but nobody else was on the bus");
+      // legal only where the DUT let SDA go (START, or a 1 it sent) and the rival had it low
+      if (foreign || !vif.riv_sda_low ||
+          (act.lost_at >= 0 && (bus_q.size() == 0 || bus_q[0].kind != EV_BYTE || bus_q[0].read ||
+                                !bus_q[0].data[7 - act.lost_at])))
+        fail("SB_I2C_ARB", {"no reason for it: ", act.convert2string()});
       bus_q.delete();
       rsp_q.delete();
       owned   = 0;
@@ -177,9 +181,11 @@ class i2c_coverage extends uvm_subscriber #(i2c_ev);
     cp_stretch : coverpoint stretch_bit { bins at[] = {[0:8]}; bins none = {15}; }
   endgroup
 
-  covergroup cg_arb with function sample(int at);
+  covergroup cg_arb with function sample(int at, int byte_no);
     option.per_instance = 1;
-    cp_lost_at : coverpoint at { bins in_start = {-1}; bins at_bit[] = {[0:7]}; }
+    cp_address : coverpoint at iff (byte_no == 0) { bins in_start = {-1}; bins at_bit[] = {[0:7]}; }
+    cp_data    : coverpoint at iff (byte_no >  0) { bins at_bit[] = {[0:7]}; }
+    cp_byte    : coverpoint byte_no { bins address = {0}; bins first = {1}; bins later = {[2:8]}; }
   endgroup
 
   function new(string name, uvm_component parent);
@@ -197,7 +203,7 @@ class i2c_coverage extends uvm_subscriber #(i2c_ev);
     end
     case (t.kind)
       EV_LOST: begin
-        cg_arb.sample(t.lost_at);
+        cg_arb.sample(t.lost_at, t.lost_byte);
         foreign   = 1;
         have_addr = 0;
       end
@@ -265,9 +271,9 @@ class i2c_env extends uvm_env;
 
   function void check_phase(uvm_phase phase);
     super.check_phase(phase);
-    if (bus_agt.riv_drv.n_won != sb.n_lost)
-      `uvm_error("SB_I2C_ARB", $sformatf("the rival won %0d arbitrations, the DUT reported %0d losses",
-                                         bus_agt.riv_drv.n_won, sb.n_lost))
+    if (bus_agt.riv_drv.n_unnoticed != 0)
+      `uvm_error("SB_I2C_ARB", $sformatf("the rival won %0d arbitrations that the DUT did not report as lost",
+                                         bus_agt.riv_drv.n_unnoticed))
   endfunction
 
   function void report_phase(uvm_phase phase);

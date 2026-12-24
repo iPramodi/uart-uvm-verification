@@ -37,7 +37,8 @@ module tb_top_i2c;
     vif.rst_n       = 1'b1;     // falls at 1 ns: a real edge for the async reset
     vif.clk_div     = 16'd8;
     vif.bus_div     = 16'd8;
-    vif.first_byte  = '0;
+    vif.xfer_bytes  = '0;
+    vif.xfer_len    = 1;
     vif.cmd_valid   = 1'b0;
     vif.cmd_start   = 1'b0;
     vif.cmd_stop    = 1'b0;
