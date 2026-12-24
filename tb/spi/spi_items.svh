@@ -25,11 +25,13 @@ class spi_frame extends uvm_sequence_item;
     word_len inside {[4:16]};
     n_words  inside {[1:8]};
   }
+  // The weights are percentages. On a range, ":/" shares the weight between its
+  // values; ":=" would give the full weight to every value in it.
   // Mostly fast clocks to keep the runs short.
-  constraint c_div   { clk_div dist { 1 := 20, 2 := 20, [3:8] := 45, [9:32] := 14, 255 := 1 }; }
-  constraint c_len   { word_len dist { 4 := 10, 8 := 30, 16 := 20, [5:7] := 15, [9:15] := 25 }; }
-  constraint c_words { n_words dist { 1 := 35, 2 := 20, [3:4] := 25, [5:8] := 20 }; }
-  constraint c_gap   { word_gap dist { 0 := 60, [1:3] := 25, [4:40] := 15 }; }
+  constraint c_div   { clk_div dist { 1 := 20, 2 := 20, [3:8] :/ 45, [9:32] :/ 14, 255 := 1 }; }
+  constraint c_len   { word_len dist { 4 := 10, 8 := 30, 16 := 20, [5:7] :/ 15, [9:15] :/ 25 }; }
+  constraint c_words { n_words dist { 1 := 35, 2 := 20, [3:4] :/ 25, [5:8] :/ 20 }; }
+  constraint c_gap   { word_gap dist { 0 := 60, [1:3] :/ 25, [4:40] :/ 15 }; }
 
   `uvm_object_utils_begin(spi_frame)
     `uvm_field_int      (clk_div,   UVM_DEFAULT | UVM_DEC)
@@ -74,7 +76,7 @@ class spi_dev_item extends uvm_sequence_item;
   rand bit             tight;     // drop the bit right after the sampling edge
 
   constraint c_data { data dist { 16'h0000 := 6, 16'hFFFF := 6, 16'h5555 := 6, 16'hAAAA := 6,
-                                  [16'h0001:16'hFFFE] := 76 }; }
+                                  [16'h0001:16'hFFFE] :/ 76 }; }
 
   `uvm_object_utils_begin(spi_dev_item)
     `uvm_field_int (data,  UVM_DEFAULT)
