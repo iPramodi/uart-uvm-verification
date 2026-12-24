@@ -21,8 +21,13 @@
 // Multi-controller: waits while the bus is busy. SDA low while driving a 1 during
 // START or a sent bit = arbitration lost: release both lines, pulse arb_lost
 // instead of rsp_valid. A controller with a faster clock is not supported.
+// The bus is busy from START to STOP, and also after a reset, because a START may
+// have been missed. Without a STOP it is free once both lines were high for FREE_CLKS.
 // Pins are open drain: *_low = 1 pulls the line low.
-module i2c_controller (
+module i2c_controller #(
+  parameter int unsigned FREE_CLKS = 5000    // longer than any SCL high time on the bus
+                                             // (50 us at 100 MHz, as in SMBus)
+) (
   input  logic        clk,
   input  logic        rst_n,        // active-low asynchronous reset
 
@@ -69,6 +74,7 @@ module i2c_controller (
   logic [1:0] scl_ff, sda_ff;
   logic       scl_s, sda_s, scl_d, sda_d;
   logic       bus_busy;
+  logic [$clog2(FREE_CLKS + 1)-1:0] quiet;      // clocks since both lines went high
   assign scl_s = scl_ff[1];
   assign sda_s = sda_ff[1];
 
@@ -78,12 +84,15 @@ module i2c_controller (
       sda_ff   <= 2'b11;
       scl_d    <= 1'b1;
       sda_d    <= 1'b1;
-      bus_busy <= 1'b0;
+      bus_busy <= 1'b1;
+      quiet    <= '0;
     end else begin
       scl_ff <= {scl_ff[0], scl_in};
       sda_ff <= {sda_ff[0], sda_in};
       scl_d  <= scl_s;
       sda_d  <= sda_s;
+      quiet  <= (bus_busy && scl_s && sda_s) ? quiet + 1'b1 : '0;
+      if (32'(quiet) == FREE_CLKS) bus_busy <= 1'b0;
       if (scl_s && scl_d && sda_d != sda_s) bus_busy <= sda_d;   // falling = START
     end
   end

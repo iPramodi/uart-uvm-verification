@@ -5,7 +5,7 @@
 
 // Scoreboard: each command predicts [START] byte [STOP] on the bus, and each bus
 // byte predicts the response. A NACK on a written byte means the DUT must send STOP;
-// a lost arbitration means no response and the bus is not its business until STOP.
+// a lost arbitration means no response and the bus is not its business until it is free.
 class i2c_scoreboard extends uvm_scoreboard;
   `uvm_component_utils(i2c_scoreboard)
 
@@ -40,7 +40,7 @@ class i2c_scoreboard extends uvm_scoreboard;
       bus_q.delete();
       rsp_q.delete();
       owned   = 0;
-      foreign = 0;
+      foreign = vif.riv_active;
       n_resets++;
     end
   endtask
@@ -85,8 +85,8 @@ class i2c_scoreboard extends uvm_scoreboard;
       n_lost++;
       return;
     end
-    if (foreign) begin
-      if (act.kind == EV_STOP) foreign = 0;
+    if (foreign || act.kind == EV_FREE) begin
+      if (act.kind inside {EV_STOP, EV_FREE}) foreign = 0;
       return;
     end
     if (bus_q.size() == 0) begin
@@ -198,7 +198,7 @@ class i2c_coverage extends uvm_subscriber #(i2c_ev);
 
   function void write(i2c_ev t);
     if (foreign) begin                           // another controller's transfer
-      if (t.kind == EV_STOP) foreign = 0;
+      if (t.kind inside {EV_STOP, EV_FREE}) foreign = 0;
       return;
     end
     case (t.kind)
@@ -277,7 +277,8 @@ class i2c_env extends uvm_env;
   endfunction
 
   function void report_phase(uvm_phase phase);
-    `uvm_info("RIVAL", $sformatf("rival controller won %0d arbitrations, backed off %0d times",
-                                 bus_agt.riv_drv.n_won, bus_agt.riv_drv.n_backed_off), UVM_NONE)
+    `uvm_info("RIVAL", $sformatf("rival controller won %0d arbitrations, backed off %0d times, vanished %0d times",
+                                 bus_agt.riv_drv.n_won, bus_agt.riv_drv.n_backed_off,
+                                 bus_agt.riv_drv.n_vanished), UVM_NONE)
   endfunction
 endclass

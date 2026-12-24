@@ -202,6 +202,6 @@ Files: `mutants.py` (bug catalogue), `run_mutation.py` (planting + regression), 
 ## SPI and I2C
 
 The same script grades the two other benches: `python3 run_mutation.py --bench spi` (30 bugs, all 29
-visible ones caught) and `--bench i2c` (34 bugs, all 33 visible ones caught). Bugs:
+visible ones caught) and `--bench i2c` (37 bugs, all 36 visible ones caught). Bugs:
 `mutants_spi_i2c.py`; patches: `mutants/spi/`, `mutants/i2c/`; results and the two blind spots they
 uncovered: [`../tb/SPI_I2C.md`](../tb/SPI_I2C.md).

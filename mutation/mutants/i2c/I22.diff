@@ -1,7 +1,7 @@
 # I22 [START / STOP] STOP does not pull SDA low first
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -201,7 +201,7 @@
+@@ -210,7 +210,7 @@
  
          STOP: if (tick) begin
            case (phase)

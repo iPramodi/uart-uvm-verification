@@ -151,6 +151,6 @@ coverage = ["I2C arbitration lost at"]
 [[item]]
 id = "I2C-RST-01"
 title = "Reset in the middle of a transfer"
-spec = "Both lines released at once and the next transfer is correct"
+spec = "Both lines released at once and the next transfer is correct; if another controller is on the bus, no START until it has finished"
 tests = ["i2c_reset_test"]
-coverage = []
+coverage = ["I2C reset, who is on the bus"]

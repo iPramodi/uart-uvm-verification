@@ -1,7 +1,7 @@
 # I20 [START / STOP] repeated START does not release SDA (it is released already)
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -151,7 +151,7 @@
+@@ -160,7 +160,7 @@
  
          START: if (tick) begin
            case (phase)

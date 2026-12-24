@@ -106,10 +106,13 @@ i2c(ARB, "if (scl_s && scl_d && sda_d != sda_s) bus_busy <= sda_d;", "if (scl_s 
 i2c(HS, "rsp_valid <= 1'b1;", "rsp_valid <= !stop_q;", "stmt", "no response for a byte that ends with a STOP")
 i2c(HS, "arb_lost <= 1'b1;", "begin arb_lost <= 1'b1; rsp_valid <= 1'b1; end", "stmt", "lost arbitration also gives a response", nth=1)
 i2c(RST, "scl_low   <= 1'b0;", "scl_low   <= 1'b1;", "stmt", "SCL pulled low during reset")
-i2c(RST, "bus_busy <= 1'b0;", "bus_busy <= 1'b1;", "stmt", "bus counted as busy after reset")
+i2c(RST, "bus_busy <= 1'b1;", "bus_busy <= 1'b0;", "stmt", "bus counted as free after reset (#13)")
 i2c(ARB, ONE, "!read_q && bit_idx != 4'd8 && sh[7] && addr_byte", "expr", "lost arbitration only noticed in the address byte",
     decl="""  logic addr_byte;
   always_ff @(posedge clk)
     if (state == START) addr_byte <= 1'b1;
     else if (rsp_valid) addr_byte <= 1'b0;
 """)
+i2c(ARB, "32'(quiet) == FREE_CLKS", "32'(quiet) == FREE_CLKS / 8", "expr", "quiet bus counted as free too soon")
+i2c(ARB, "(bus_busy && scl_s && sda_s) ? quiet + 1'b1 : '0", "(bus_busy && scl_s && sda_s) ? quiet + 1'b1 : quiet", "expr", "quiet time added up over several bits")
+i2c(ARB, "32'(quiet) == FREE_CLKS", "1'b0", "expr", "bus never free again without a STOP")

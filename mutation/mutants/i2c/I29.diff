@@ -1,10 +1,10 @@
 # I29 [Arbitration / bus busy] bus-busy flag also cleared by a data bit that is 1
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -84,7 +84,7 @@
-       sda_ff <= {sda_ff[0], sda_in};
-       scl_d  <= scl_s;
+@@ -93,7 +93,7 @@
        sda_d  <= sda_s;
+       quiet  <= (bus_busy && scl_s && sda_s) ? quiet + 1'b1 : '0;
+       if (32'(quiet) == FREE_CLKS) bus_busy <= 1'b0;
 -      if (scl_s && scl_d && sda_d != sda_s) bus_busy <= sda_d;   // falling = START
 +      if (scl_s && scl_d && sda_d) bus_busy <= !sda_s;   // falling = START
      end

@@ -47,16 +47,12 @@ class i2c_host_driver extends uvm_driver #(i2c_xfer);
     @(negedge vif.clk);
     if (from_idle) begin
       while (vif.busy) @(negedge vif.clk);
-      vif.clk_div  = x.clk_div;
-      vif.bus_div  = x.clk_div;
-      vif.xfer_len = x.read ? 1 : 1 + x.n_bytes;
-      vif.xfer_bytes[0] = {x.addr, x.read};
-      foreach (x.wdata[i]) vif.xfer_bytes[i + 1] = x.wdata[i];
+      vif.clk_div = x.clk_div;
     end
 
     // From idle the DUT must send a START whether we ask for it or not.
     command(from_idle ? $urandom : 1'b1, 1'b0, 1'b0, {x.addr, x.read},
-            x.n_bytes == 0 && !x.keep, x.gap);
+            x.n_bytes == 0 && !x.keep, x.gap, from_idle ? x : null);
     for (int i = 0; i < x.n_bytes && !nacked && !lost; i++) begin
       bit last = (i == x.n_bytes - 1);
       // the last byte read must be answered with NACK so the target lets go of SDA
@@ -65,7 +61,17 @@ class i2c_host_driver extends uvm_driver #(i2c_xfer);
     owned = x.keep && !nacked && !lost;
   endtask
 
-  task command(bit start, bit read, bit nack, bit [7:0] data, bit stop, int unsigned gap);
+  // What the other testbench parts need to know about a transfer. Changed only when
+  // the DUT takes it: until then the bus may still belong to the rival's transfer.
+  function void publish(i2c_xfer x);
+    vif.bus_div       = x.clk_div;
+    vif.xfer_len      = x.read ? 1 : 1 + x.n_bytes;
+    vif.xfer_bytes[0] = {x.addr, x.read};
+    foreach (x.wdata[i]) vif.xfer_bytes[i + 1] = x.wdata[i];
+  endfunction
+
+  task command(bit start, bit read, bit nack, bit [7:0] data, bit stop, int unsigned gap,
+               i2c_xfer first = null);
     bit ready_seen;
     repeat (gap) @(negedge vif.clk);
     vif.cmd_start = start;
@@ -76,6 +82,7 @@ class i2c_host_driver extends uvm_driver #(i2c_xfer);
     vif.cmd_valid = 1'b1;
     do begin
       ready_seen = vif.cmd_ready;
+      if (ready_seen && first != null) publish(first);
       @(negedge vif.clk);
     end while (!ready_seen);
     vif.cmd_valid = 1'b0;

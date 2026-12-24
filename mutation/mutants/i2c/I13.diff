@@ -1,7 +1,7 @@
 # I13 [ACK / NACK] our own NACK on a read counts as an error
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -182,7 +182,7 @@
+@@ -191,7 +191,7 @@
                  arb_lost <= 1'b1;
                  state    <= IDLE;
                end

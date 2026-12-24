@@ -1,7 +1,7 @@
 # I21 [START / STOP] START hold time is only one phase
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -158,7 +158,7 @@
+@@ -167,7 +167,7 @@
                  arb_lost <= 1'b1;
                  state    <= IDLE;
                end else begin

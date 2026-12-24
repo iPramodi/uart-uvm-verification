@@ -1,7 +1,7 @@
 # I10 [FSM / control flow] byte ends without an ACK bit
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -189,7 +189,7 @@
+@@ -198,7 +198,7 @@
                scl_low <= 1'b1;
                phase   <= '0;
                bit_idx <= bit_idx + 4'd1;

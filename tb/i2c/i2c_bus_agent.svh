@@ -34,7 +34,7 @@ class i2c_tgt_driver extends uvm_driver #(i2c_tgt_item);
     vif.wait_reset_done();
     forever begin
       @(negedge vif.clk);
-      if (!vif.rst_n) begin
+      if (!vif.rst_n && !vif.riv_active) begin          // the rival's transfer goes on
         release_bus();
         p_scl = 1;
         p_sda = 1;
@@ -126,16 +126,18 @@ endclass
 // the DUT and sends the same bytes up to one chosen bit. It follows the
 // arbitration rules: when it sends 1 and sees 0 it backs off. If it wins, the DUT
 // has to go quiet, and the rival finishes the byte (plus one data byte if its
-// address byte says read) and sends a STOP.
+// address byte says read) and sends a STOP, or just disappears. A reset of the DUT
+// does not stop it.
 class i2c_riv_driver extends uvm_driver #(i2c_riv_item);
   `uvm_component_utils(i2c_riv_driver)
 
   virtual i2c_if vif;
-  int unsigned n_won, n_backed_off;
+  int unsigned n_won, n_backed_off, n_vanished;
   int unsigned n_unnoticed;  // won, but the DUT did not report a loss
   int unsigned q;            // phase length
   bit          own_clock;    // nobody else is clocking any more
-  bit          dut_lost;     // arb_lost seen since the attack began
+  bit          dut_lost;     // seen since the attack began
+  bit          dut_reset;
   bit          p_busy;
 
   function new(string name, uvm_component parent);
@@ -154,7 +156,11 @@ class i2c_riv_driver extends uvm_driver #(i2c_riv_item);
     vif.riv_active  = 1'b0;
     vif.wait_reset_done();
     fork
-      forever @(posedge vif.clk) if (vif.arb_lost) dut_lost = 1;
+      forever begin
+        @(posedge vif.clk);
+        if (vif.arb_lost) dut_lost  = 1;
+        if (!vif.rst_n)   dut_reset = 1;
+      end
     join_none
     forever begin
       seq_item_port.get_next_item(req);
@@ -206,6 +212,7 @@ class i2c_riv_driver extends uvm_driver #(i2c_riv_item);
     q         = vif.bus_div;
     own_clock = 0;
     dut_lost  = 0;
+    dut_reset = 0;
     if (last >= int'(vif.xfer_len)) last = int'(vif.xfer_len) - 1;
     repeat (8) if (b[last][7 - at] != t.win) at = (at + 1) % 8;
     b[last][7 - at] = !b[last][7 - at];
@@ -213,7 +220,10 @@ class i2c_riv_driver extends uvm_driver #(i2c_riv_item);
     if (last == 0 && at < 7) b[0][0] = 1'b0;                           // write
 
     // START, at our own time or together with the DUT's
-    for (int unsigned n = 0; n < t.start_delay && vif.sda; n++) @(negedge vif.clk);
+    for (int unsigned n = 0; n < t.start_delay && vif.sda; n++) begin
+      @(negedge vif.clk);
+      if (dut_reset || !vif.rst_n) return;                             // nobody to fight
+    end
     vif.riv_active  = 1'b1;
     vif.riv_sda_low = 1'b1;
 
@@ -231,17 +241,22 @@ class i2c_riv_driver extends uvm_driver #(i2c_riv_item);
     end
     if (last == 0 && b[0][0] && !nack) repeat (9) do_bit(1'b1, seen);  // read one byte
 
-    do_bit(1'b0, seen);                                                // STOP
-    repeat (2 * q) @(negedge vif.clk);
-    vif.riv_sda_low = 1'b0;
-    vif.riv_active  = 1'b0;
+    do_bit(t.vanish, seen);
+    if (t.vanish) n_vanished++;                                        // gone, lines are high
+    else begin                                                         // STOP
+      repeat (2 * q) @(negedge vif.clk);
+      vif.riv_sda_low = 1'b0;
+    end
+    vif.riv_active = 1'b0;
     if (won) n_won++;
-    if (won && !dut_lost) n_unnoticed++;
+    if (won && !dut_lost && !dut_reset) n_unnoticed++;
   endtask
 endclass
 
 // Bus monitor: decodes START, bytes and STOP, and checks the bus timing in units
 // of the phase length q (skipped while the rival is pulling the lines as well).
+// A reset of the DUT ends the transfer, unless the rival carries on with it. When
+// both lines stay high for I2C_FREE_CLKS, the bus is free and the DUT must know it.
 class i2c_bus_monitor extends uvm_monitor;
   `uvm_component_utils(i2c_bus_monitor)
 
@@ -269,24 +284,27 @@ class i2c_bus_monitor extends uvm_monitor;
     i2c_ev       ev;
     bit          p_scl = 1, p_sda = 1, scl, sda, skip = 0;
     bit          in_xfer = 0;
+    bit          riv, p_riv = 0;
     bit          tgt_held = 0;         // the target pulled SCL during this low time
     int unsigned n_bits = 0;           // SCL rises since START or the last byte
     int unsigned n_byte = 0;           // whole bytes since START
     bit [8:0]    sh, dut_low, stretched = 0;
     int unsigned t_scl = 100000, t_sda = 100000;       // clocks since the last change
-    int unsigned q = 4;
+    int unsigned q = 4, quiet;
     vif.wait_reset_done();
     forever begin
       @(posedge vif.clk);
       t_scl++;
       t_sda++;
-      if (!vif.rst_n) begin
+      riv   = vif.riv_active || p_riv;                  // one clock longer, to see its STOP
+      p_riv = vif.riv_active;
+      if (!vif.rst_n && !riv) begin
         p_scl   = 1;
         p_sda   = 1;
         in_xfer = 0;
         n_bits  = 0;
-        t_scl   = 100000;
-        t_sda   = 100000;
+        t_scl   = 0;
+        t_sda   = 0;
         continue;
       end
       scl = vif.scl;
@@ -343,6 +361,18 @@ class i2c_bus_monitor extends uvm_monitor;
         skip = vif.riv_active;
       end
       if (!scl && vif.tgt_scl_low) tgt_held = 1;
+
+      quiet = !(scl && sda && p_scl && p_sda) ? 0 : (t_scl < t_sda) ? t_scl : t_sda;
+      if (quiet == I2C_FREE_CLKS && in_xfer) begin      // --- nobody there any more
+        ev = i2c_ev::type_id::create("ev");
+        ev.kind   = EV_FREE;
+        in_xfer   = 0;
+        n_bits    = 0;
+        stretched = 0;
+        ap.write(ev);
+      end
+      if (quiet == I2C_FREE_CLKS + 4 && !vif.busy && !vif.cmd_ready)
+        `uvm_error("I2CMON", "the bus is free, but the controller takes no command")
 
       if (vif.arb_lost) begin
         ev = i2c_ev::type_id::create("ev");

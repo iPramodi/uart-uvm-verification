@@ -169,13 +169,26 @@ class i2c_arb_test extends i2c_base_test;
   endtask
 endclass
 
-// reset at random moments, mostly in the middle of a byte
+// reset at random moments, mostly in the middle of a byte. If the rival is on the
+// bus as well, it carries on, and the DUT must not disturb it.
 class i2c_reset_test extends i2c_base_test;
   `uvm_component_utils(i2c_reset_test)
-  function new(string name, uvm_component parent); super.new(name, parent); endfunction
+
+  covergroup cg_reset with function sample(bit dut, bit rival);
+    option.per_instance = 1;
+    cp_on_bus : coverpoint {dut, rival} {
+      bins dut_alone = {2'b10}; bins both = {2'b11}; bins rival_alone = {2'b01};
+    }
+  endgroup
+
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+    with_rival = 1;
+    cg_reset   = new();
+  endfunction
 
   task traffic();
-    repeat (15) begin
+    repeat (40) begin
       i2c_rand_seq seq = i2c_rand_seq::type_id::create("seq");
       seq.n_xfers = 3;
       fork
@@ -183,7 +196,8 @@ class i2c_reset_test extends i2c_base_test;
         begin
           wait (vif.busy);
           repeat ($urandom_range(1, 600)) @(posedge vif.clk);
-          #1ns vif.rst_n = 1'b0;                 // asynchronous: just after an edge
+          #1ns cg_reset.sample(vif.busy, vif.riv_active);
+          vif.rst_n = 1'b0;                      // asynchronous: just after an edge
           repeat ($urandom_range(3, 6)) @(negedge vif.clk);
           vif.rst_n = 1'b1;
         end
@@ -191,6 +205,12 @@ class i2c_reset_test extends i2c_base_test;
       wait_idle();
     end
   endtask
+
+  function void report_phase(uvm_phase phase);
+    `uvm_info("COV_RST", $sformatf("\n  I2C reset, who is on the bus        : %6.2f %%",
+                                   cg_reset.get_inst_coverage()), UVM_NONE)
+    super.report_phase(phase);
+  endfunction
 endclass
 
 // coverage closure: long random run with everything switched on

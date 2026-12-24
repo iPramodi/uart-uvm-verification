@@ -1,7 +1,7 @@
 # I18 [START / STOP] START from idle comes one phase early
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -141,7 +141,7 @@
+@@ -150,7 +150,7 @@
              bit_idx <= '0;
              if (state == IDLE) begin
                div_q <= clk_div;

@@ -66,15 +66,21 @@ in a write also its data, up to a random bit and flips that bit, so either side 
 of any byte. Each time the rival wins, the DUT must have pulsed `arb_lost`, and it may do that only
 on a bit where it sent a 1 and the rival pulled SDA low.
 
+**When is the bus free?** From a STOP on. After a reset the controller may have missed a START, and
+another controller can disappear without a STOP. So the bus also counts as free once both lines have
+been high for `FREE_CLKS` clocks (default 5000, 50 us at 100 MHz as in SMBus; 300 in the bench).
+`i2c_reset_test` resets the controller while the rival carries on, and in some transfers the rival
+leaves without a STOP.
+
 ## Results (Verilator 5.054, seeds 1-3)
 
 All 27 runs pass (9 tests x 3 seeds), and `spi_full_test` and `i2c_full_test` bring all 8
-covergroups to 100 %.
+covergroups to 100 %. `i2c_reset_test` does the same for the ninth: who was on the bus at the reset.
 
 | Mutation testing (seed 1) | Bugs planted | Caught | Cannot be seen at the pins |
 |---|---|---|---|
 | SPI controller | 30 | 29 | 1 |
-| I2C controller | 34 | 33 | 1 |
+| I2C controller | 37 | 36 | 1 |
 
 The first I2C campaign missed two real bugs, and each led to a new check:
 
@@ -84,6 +90,9 @@ The first I2C campaign missed two real bugs, and each led to a new check:
 * **A lost arbitration during START went unnoticed**, because the DUT then lost a few bits later
   anyway. An assertion now forbids a START after somebody else's.
 
+Resetting the controller while the rival is on the bus found a bug in the design itself: after a
+reset it took the bus for free and sent a START into the rival's transfer (issue #13).
+
 Run them again with `python3 mutation/run_mutation.py --bench spi` (or `i2c`). The bugs are listed
 in `mutation/mutants_spi_i2c.py`, the results in `mutation/results/spi/` and `i2c/`.
 
@@ -92,5 +101,5 @@ in `mutation/mutants_spi_i2c.py`, the results in `mutation/results/spi/` and `i2
 * SPI: controller only (no device-side RTL), one data line each way (no dual/quad SPI).
 * I2C: 7-bit addresses, controller only. The controller does not follow another controller that
   runs a faster clock (full clock synchronisation), and does not check arbitration on the ACK bit
-  of a read. Arbitration is not tested together with a reset.
+  of a read. It cannot free a bus on which a target holds SDA low (nine extra clocks).
 * Neither controller has an APB register block yet; the benches drive their ports directly.

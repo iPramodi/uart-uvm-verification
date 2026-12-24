@@ -23,7 +23,7 @@ common serial protocols. All 20 tests also pass on Synopsys **VCS**, Siemens **Q
 * **Checking:** reference-model scoreboards for both UART paths, a cycle-accurate register
   scoreboard that checks read data, PSLVERR and the irq pin on every APB transfer, and SVA for
   the UART and APB3 protocol rules.
-* **Coverage closure:** 15 covergroups at 100 %, mapped to a 21-item verification plan.
+* **Coverage closure:** 16 covergroups at 100 %, mapped to a 21-item verification plan.
 * **Formal verification:** SymbiYosys proofs of the UART, for all time and every divider, that the transmitter,
   the receiver, a full loopback and the register block follow their specification (`formal/`).
 * **Proof the checks work:** planted register bugs and mutation campaigns on all three controllers (`mutation/`).
