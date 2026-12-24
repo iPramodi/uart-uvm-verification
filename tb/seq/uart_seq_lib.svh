@@ -1,18 +1,12 @@
-// =============================================================================
-// uart_seq_lib  -  stimulus. A sequence = a recipe that makes uart_items.
-// -----------------------------------------------------------------------------
-// TX sequences run on env.tx_agt.sqr, RX sequences on env.rx_agt.sqr.
-// Running one of each in a fork...join gives full-duplex traffic.
-// =============================================================================
+// uart_seq_lib - UART sequences. TX ones run on env.tx_agt.sqr, RX ones on env.rx_agt.sqr.
 
-// ---- common base: item count knob + access to the interface --------------------
 class uart_base_seq extends uvm_sequence #(uart_item);
   `uvm_object_utils(uart_base_seq)
 
   rand int unsigned n_items;
   constraint c_n { soft n_items inside {[5:20]}; }
 
-  virtual uart_if vif;   // to read the current config (e.g. is parity on?)
+  virtual uart_if vif;   // reads the current config (e.g. parity on?)
 
   function new(string name = "uart_base_seq");
     super.new(name);
@@ -24,7 +18,7 @@ class uart_base_seq extends uvm_sequence #(uart_item);
   endtask
 endclass
 
-// ---- TX: random bytes with random gaps ----------------------------------------
+// Random bytes with random gaps.
 class uart_tx_rand_seq extends uart_base_seq;
   `uvm_object_utils(uart_tx_rand_seq)
   function new(string name = "uart_tx_rand_seq"); super.new(name); endfunction
@@ -40,7 +34,7 @@ class uart_tx_rand_seq extends uart_base_seq;
   endtask
 endclass
 
-// ---- TX: corner bytes back to back (no gaps) ----------------------------------
+// Corner bytes back to back.
 class uart_tx_corner_seq extends uart_base_seq;
   `uvm_object_utils(uart_tx_corner_seq)
   function new(string name = "uart_tx_corner_seq"); super.new(name); endfunction
@@ -57,7 +51,7 @@ class uart_tx_corner_seq extends uart_base_seq;
   endtask
 endclass
 
-// ---- RX: clean random frames --------------------------------------------------
+// Clean random frames.
 class uart_rx_rand_seq extends uart_base_seq;
   `uvm_object_utils(uart_rx_rand_seq)
   function new(string name = "uart_rx_rand_seq"); super.new(name); endfunction
@@ -73,7 +67,7 @@ class uart_rx_rand_seq extends uart_base_seq;
   endtask
 endclass
 
-// ---- RX: corner bytes, no idle between frames ---------------------------------
+// Corner bytes, no idle between frames.
 class uart_rx_corner_seq extends uart_base_seq;
   `uvm_object_utils(uart_rx_corner_seq)
   function new(string name = "uart_rx_corner_seq"); super.new(name); endfunction
@@ -90,10 +84,9 @@ class uart_rx_corner_seq extends uart_base_seq;
   endtask
 endclass
 
-// ---- RX: one frame, no idle time before it (used right after reset) ------------
-// All error kinds and bit rates are equally likely. The slowest legal sender
-// matters most here: its stop bit begins exactly at the receiver's sample point,
-// so a receiver that locked on to the frame even one clock early reads it wrong.
+// One frame with no idle before it (used right after reset). Flat error and baud
+// weights; the slow limit matters most, since its stop bit starts exactly at the
+// sample point.
 class uart_rx_first_frame_seq extends uart_base_seq;
   `uvm_object_utils(uart_rx_first_frame_seq)
   function new(string name = "uart_rx_first_frame_seq"); super.new(name); endfunction
@@ -102,7 +95,6 @@ class uart_rx_first_frame_seq extends uart_base_seq;
     bit par_on = vif.parity_en;
     req = uart_item::type_id::create("req");
     start_item(req);
-    // The default weights are for long runs; use flat ones for a single frame.
     req.c_baud.constraint_mode(0);
     if (!req.randomize() with {
           rx_idle_bits == 0;
@@ -116,9 +108,8 @@ class uart_rx_first_frame_seq extends uart_base_seq;
   endtask
 endclass
 
-// ---- RX: random frames with injected errors -----------------------------------
-// Error mix (a tunable choice): 40% clean, 20% each error kind. Parity errors are only
-// picked when the DUT has parity turned on.
+// Random frames with injected errors: 40% clean, 20% each kind. Parity errors only
+// when parity is enabled.
 class uart_rx_err_seq extends uart_base_seq;
   `uvm_object_utils(uart_rx_err_seq)
 

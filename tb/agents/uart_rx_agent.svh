@@ -1,9 +1,4 @@
-// =============================================================================
-// uart_rx_agent  -  sequencer + driver + monitor for the RX path
-// -----------------------------------------------------------------------------
-// ACTIVE  : builds all three (drives the rx line).
-// PASSIVE : monitor only (e.g. when a real remote UART drives rx).
-// =============================================================================
+// uart_rx_agent - sequencer, driver and monitor for the RX path (passive: monitor only)
 class uart_rx_agent extends uvm_agent;
   `uvm_component_utils(uart_rx_agent)
 

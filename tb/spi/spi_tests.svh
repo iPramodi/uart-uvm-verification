@@ -1,8 +1,6 @@
-// =============================================================================
 // SPI sequences and tests (pick one with +UVM_TESTNAME=<name>)
-// =============================================================================
 
-// ---- host side: random frames ---------------------------------------------------
+// host side: random frames
 class spi_rand_seq extends uvm_sequence #(spi_frame);
   `uvm_object_utils(spi_rand_seq)
   int unsigned n_frames = 20;
@@ -18,8 +16,8 @@ class spi_rand_seq extends uvm_sequence #(spi_frame);
   endtask
 endclass
 
-// ---- host side: every mode x bit order x word length once (8 x 13 = 104 frames),
-//      walking through the chip selects, frame lengths and dividers on the way -----
+// host side: every mode x bit order x word length once (8 x 13 = 104 frames),
+// walking through the chip selects, frame lengths and dividers on the way
 class spi_sweep_seq extends uvm_sequence #(spi_frame);
   `uvm_object_utils(spi_sweep_seq)
   function new(string name = "spi_sweep_seq"); super.new(name); endfunction
@@ -48,7 +46,7 @@ class spi_sweep_seq extends uvm_sequence #(spi_frame);
   endtask
 endclass
 
-// ---- host side: plain mode 0 bytes ------------------------------------------------
+// host side: plain mode 0 bytes
 class spi_mode0_seq extends uvm_sequence #(spi_frame);
   `uvm_object_utils(spi_mode0_seq)
   function new(string name = "spi_mode0_seq"); super.new(name); endfunction
@@ -65,7 +63,7 @@ class spi_mode0_seq extends uvm_sequence #(spi_frame);
   endtask
 endclass
 
-// ---- device side: answers for as long as the test runs ------------------------------
+// device side: answers for as long as the test runs
 class spi_dev_seq extends uvm_sequence #(spi_dev_item);
   `uvm_object_utils(spi_dev_seq)
   function new(string name = "spi_dev_seq"); super.new(name); endfunction
@@ -80,10 +78,8 @@ class spi_dev_seq extends uvm_sequence #(spi_dev_item);
   endtask
 endclass
 
-// -----------------------------------------------------------------------------
 // spi_base_test : starts the device side, runs traffic(), waits for the bus to
 // go quiet, prints PASS/FAIL. Fails if it runs longer than 200 ms.
-// -----------------------------------------------------------------------------
 class spi_base_test extends uvm_test;
   `uvm_component_utils(spi_base_test)
 
@@ -135,7 +131,7 @@ class spi_base_test extends uvm_test;
   endfunction
 endclass
 
-// ---- a few mode 0 bytes: the first test to run on a new DUT -----------------------
+// a few mode 0 bytes: the first test to run on a new DUT
 class spi_smoke_test extends spi_base_test;
   `uvm_component_utils(spi_smoke_test)
   function new(string name, uvm_component parent); super.new(name, parent); endfunction
@@ -146,7 +142,7 @@ class spi_smoke_test extends spi_base_test;
   endtask
 endclass
 
-// ---- random frames, every setting free ----------------------------------------------
+// random frames, every setting free
 class spi_random_test extends spi_base_test;
   `uvm_component_utils(spi_random_test)
   function new(string name, uvm_component parent); super.new(name, parent); endfunction
@@ -158,7 +154,7 @@ class spi_random_test extends spi_base_test;
   endtask
 endclass
 
-// ---- reset at random moments, mostly in the middle of a word ---------------------------
+// reset at random moments, mostly in the middle of a word
 class spi_reset_test extends spi_base_test;
   `uvm_component_utils(spi_reset_test)
   function new(string name, uvm_component parent); super.new(name, parent); endfunction
@@ -182,7 +178,7 @@ class spi_reset_test extends spi_base_test;
   endtask
 endclass
 
-// ---- coverage closure: the sweep, then random frames ------------------------------------
+// coverage closure: the sweep, then random frames
 class spi_full_test extends spi_base_test;
   `uvm_component_utils(spi_full_test)
   function new(string name, uvm_component parent); super.new(name, parent); endfunction

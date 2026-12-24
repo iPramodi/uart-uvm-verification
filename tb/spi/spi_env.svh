@@ -1,18 +1,14 @@
-// =============================================================================
 // SPI scoreboard, coverage and environment
-// =============================================================================
 `uvm_analysis_imp_decl(_spi_req)
 `uvm_analysis_imp_decl(_spi_rsp)
 `uvm_analysis_imp_decl(_spi_word)
 `uvm_analysis_imp_decl(_spi_frame)
 
-// -----------------------------------------------------------------------------
 // Scoreboard. SPI is full duplex, so each word is checked in both directions:
 //   accepted word  -> must appear on MOSI, on the right chip select
 //   word on MISO   -> must come back on rx_data
 // and each frame must hold as many words as were requested up to tx_last.
 // A reset throws away whatever was in flight.
-// -----------------------------------------------------------------------------
 class spi_scoreboard extends uvm_scoreboard;
   `uvm_component_utils(spi_scoreboard)
 
@@ -125,9 +121,7 @@ class spi_scoreboard extends uvm_scoreboard;
   endfunction
 endclass
 
-// -----------------------------------------------------------------------------
 // Functional coverage, sampled from what was really seen on the bus.
-// -----------------------------------------------------------------------------
 typedef enum {W_ZERO, W_ONES, W_ALT, W_OTHER} spi_data_cls_e;
 
 class spi_coverage extends uvm_component;
@@ -215,7 +209,6 @@ class spi_coverage extends uvm_component;
   endfunction
 endclass
 
-// -----------------------------------------------------------------------------
 class spi_env extends uvm_env;
   `uvm_component_utils(spi_env)
 

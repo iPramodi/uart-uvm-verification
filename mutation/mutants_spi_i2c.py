@@ -31,9 +31,7 @@ ACK       = "ACK / NACK"
 ARB       = "Arbitration / bus busy"
 STR       = "Clock stretching"
 
-# =============================================================================
 # SPI
-# =============================================================================
 TICK  = "(div_cnt == div_q - 8'd1)"
 LAST  = "5'(2 * len_q - 1)"
 SEL   = "~(4'b0001 << cs_sel)"
@@ -69,9 +67,7 @@ spi(HS, "rx_valid <= 1'b0;", "rx_valid <= rx_valid && (state == GAP);", "stmt", 
 spi(RST, "cs_n     <= 4'hF;", "cs_n     <= 4'hE;", "stmt", "chip select 0 low during reset")
 spi(RST, "state    <= IDLE;", "state    <= GAP;", "stmt", "busy during reset")
 
-# =============================================================================
 # I2C
-# =============================================================================
 ITICK = "run && (cnt == div_q - 16'd1)"
 RUN   = "(phase != 3'd2) || scl_s"
 DOUT  = "!read_q && !sh[7]"

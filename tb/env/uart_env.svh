@@ -1,7 +1,4 @@
-// =============================================================================
-// uart_env  -  builds the two agents, the scoreboard and coverage, and wires
-//              the monitors' analysis ports to them
-// =============================================================================
+// uart_env - TX and RX agents, scoreboard and coverage
 class uart_env extends uvm_env;
   `uvm_component_utils(uart_env)
 

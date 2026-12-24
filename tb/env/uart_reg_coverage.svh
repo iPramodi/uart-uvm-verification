@@ -1,23 +1,18 @@
-// =============================================================================
-// uart_reg_coverage  -  functional coverage of the software (APB) side
-// -----------------------------------------------------------------------------
-//   cg_access : every register read and written, plus the error responses
-//   cg_status : every STATUS flag seen set by software, every irq source fired
-// =============================================================================
+// uart_reg_coverage - register accesses/responses, STATUS flags and irq sources
 typedef enum {R_CTRL, R_BAUD, R_STATUS, R_TXDATA, R_RXDATA, R_IEN, R_ID, R_UNMAPPED} uart_reg_e;
 typedef enum {E_OK, E_UNMAPPED, E_BAUD_LOW, E_TX_FULL} uart_apb_resp_e;
 
 class uart_reg_coverage extends uvm_subscriber #(apb_item);
   `uvm_component_utils(uart_reg_coverage)
 
-  bit [2:0] ien_shadow;     // last value written to IEN
+  bit [2:0] ien_shadow;
 
   covergroup cg_access with function sample(uart_reg_e r, bit wr, uart_apb_resp_e resp);
     option.per_instance = 1;
     cp_reg  : coverpoint r;
     cp_dir  : coverpoint wr { bins rd = {0}; bins wr = {1}; }
     cp_resp : coverpoint resp;
-    x_reg_dir : cross cp_reg, cp_dir;                 // 8 x 2 = 16
+    x_reg_dir : cross cp_reg, cp_dir;
   endgroup
 
   covergroup cg_status with function sample(bit [4:0] st, bit [2:0] ien, bit irq);
@@ -27,7 +22,7 @@ class uart_reg_coverage extends uvm_subscriber #(apb_item);
     cp_rx_perr  : coverpoint st[2] { bins set = {1}; }
     cp_rx_ferr  : coverpoint st[3] { bins set = {1}; }
     cp_rx_ovr   : coverpoint st[4] { bins set = {1}; }
-    // which interrupt source was active when software saw irq high
+    // active irq source when software saw irq high
     cp_irq_src  : coverpoint {st[4] & ien[2], st[0] & ien[1], st[1] & ien[0]} iff (irq) {
       bins rx_avail = {3'b001};
       bins tx_empty = {3'b010};

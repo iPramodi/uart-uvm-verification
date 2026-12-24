@@ -49,9 +49,7 @@ MUT_DECL = ('\n\n  // ---- mutation testing: +MUT=<n> turns on planted bug n (0 
             '  initial if (!$value$plusargs("MUT=%d", MUT)) MUT = 0;\n')
 
 
-# -----------------------------------------------------------------------------
 # Locate the text of a mutation in the original file
-# -----------------------------------------------------------------------------
 def find_span(text, m):
     pos, start = -1, 0
     for _ in range(m["nth"] + 1):
@@ -136,9 +134,7 @@ def plant(src_rtl, dst_rtl, diff_dir):
     print(f"planted {len(M)} bugs into {len(by_file)} files (schema), patches in {diff_dir}")
 
 
-# -----------------------------------------------------------------------------
 # Running
-# -----------------------------------------------------------------------------
 ERR_RE = re.compile(r"^(UVM_ERROR|UVM_FATAL)\s+(\S+)\s+@\s+(\d+):\s+\S+\s+\[([^\]]+)\]\s*(.*)$")
 
 

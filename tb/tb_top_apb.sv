@@ -1,12 +1,7 @@
-// =============================================================================
-// tb_top_apb.sv  -  top for the SoC-style bench: UART behind an APB port
-// -----------------------------------------------------------------------------
-// The DUT is uart_apb_top. Software talks to it through apb_if. The block-
-// level uart_if is still there, but most of its wires are now PROBES of the
-// signals between the register block and the UART core, so the UART monitors,
-// scoreboard, coverage and assertions from the block bench work unchanged.
-// Only `rx` is still driven by the testbench (the far-end UART).
-// =============================================================================
+// tb_top_apb.sv - top for the APB bench (DUT = uart_apb_top)
+//
+// uart_if signals probe the register block <-> core wires, so the block-level
+// monitors, scoreboard, coverage and assertions are reused; only rx is driven.
 `timescale 1ns/1ps
 `include "uvm_macros.svh"
 
@@ -15,7 +10,7 @@ module tb_top_apb;
   import uart_pkg::*;
 
   logic clk = 1'b0;
-  always #5ns clk = ~clk;          // 100 MHz
+  always #5ns clk = ~clk;
 
   apb_if  apb (.pclk(clk));
   uart_if vif (.clk(clk));
@@ -36,7 +31,7 @@ module tb_top_apb;
     .rx      (vif.rx)
   );
 
-  // ---- probes: block-level view of the core's ports ---------------------------
+  // block-level view of the core ports
   assign vif.rst_n         = apb.presetn;
   assign vif.clks_per_bit  = dut.clks_per_bit;
   assign vif.data_bits     = dut.data_bits;

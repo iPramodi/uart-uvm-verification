@@ -1,14 +1,10 @@
-// =============================================================================
 // SPI device agent  -  the far end of the bus: answers on MISO, checks the wires
-// =============================================================================
 
-// -----------------------------------------------------------------------------
 // Driver: plays the selected SPI device. It is reactive: it only moves when the
 // controller moves CS or SCLK, and takes one spi_dev_item per word.
 // To pin down the DUT's sampling moment, a bit is on MISO only while it has to
 // be: a slow device puts it there one clock before the sampling edge, a "tight"
 // one removes it right after. At all other times MISO carries the wrong value.
-// -----------------------------------------------------------------------------
 class spi_dev_driver extends uvm_driver #(spi_dev_item);
   `uvm_component_utils(spi_dev_driver)
 
@@ -94,7 +90,6 @@ class spi_dev_driver extends uvm_driver #(spi_dev_item);
   endfunction
 endclass
 
-// -----------------------------------------------------------------------------
 // Monitor: decodes the bus the way an ideal device would and measures it.
 //   ap_word  : one item per word (what was on MOSI and MISO at the sampling edges)
 //   ap_frame : one item when the chip select goes high again
@@ -103,7 +98,6 @@ endclass
 // Works on the rising clock edge. A change seen now was made by the DUT on the
 // previous rising edge, so the p_* values (read then) are what was on the wires
 // at the moment SCLK moved.
-// -----------------------------------------------------------------------------
 class spi_dev_monitor extends uvm_monitor;
   `uvm_component_utils(spi_dev_monitor)
 

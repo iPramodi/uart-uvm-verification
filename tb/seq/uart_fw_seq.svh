@@ -1,37 +1,23 @@
-// =============================================================================
-// uart_fw_seq  -  "firmware": a CPU driver loop written with the register model
-// -----------------------------------------------------------------------------
-// This is what a UART driver in C would do, expressed with RAL calls:
+// uart_fw_seq - firmware-style driver loop using the register model:
 //
-//   while (work left) {
-//     if (irq mode) wait for the irq pin (or a short timeout)
-//     s = STATUS;                                   // one APB read
-//     if (s.RX_OVR)   STATUS = RX_OVR;              // write-1-to-clear
-//     if (s.RX_AVAIL) byte = RXDATA;                // pop a received byte
-//     if (bytes to send && s.TX_EMPTY) TXDATA = next byte;
-//   }
+//   loop: [irq mode: wait for irq or a timeout]
+//         s = STATUS; if RX_OVR: write 1 to clear; if RX_AVAIL: read RXDATA;
+//         if bytes left and TX_EMPTY: write TXDATA
 //
-// Knobs that make it misbehave on purpose, to reach corner cases:
-//   lazy_pct  : % of loops where the CPU "does something else" for a while
-//               (lets received bytes pile up -> RX overruns)
-//   pushy_pct : % of bytes that it writes to TXDATA once without looking at
-//               TX_EMPTY (the DUT must refuse with PSLVERR if it is still full;
-//               the byte is then retried politely)
-// The test sets `stop` once the far end has finished sending; the loop then
-// drains RXDATA and ends when nothing is left to send or read.
-// =============================================================================
+// lazy_pct : % of loops that stall for a while (causes RX overruns)
+// pushy_pct: % of bytes written without checking TX_EMPTY (expects PSLVERR if full)
+// The test sets `stop` when the far end is done; the loop then drains RXDATA.
 class uart_fw_seq extends uvm_sequence #(uvm_sequence_item);
   `uvm_object_utils(uart_fw_seq)
 
   uart_reg_block rm;
   virtual apb_if vif;
-  bit [7:0]      tx_bytes[$];      // bytes to send, in order
+  bit [7:0]      tx_bytes[$];
   bit            use_irq;
   int unsigned   lazy_pct  = 0;
   int unsigned   pushy_pct = 0;
-  bit            stop;             // set by the test
+  bit            stop;
 
-  // results
   bit [7:0]      rx_bytes[$];
   int unsigned   n_refused, n_ovr_cleared, n_loops;
 
@@ -51,7 +37,7 @@ class uart_fw_seq extends uvm_sequence #(uvm_sequence_item);
       n_loops++;
 
       if (use_irq) begin
-        want = {1'b1, tx_bytes.size() != 0, 1'b1};   // OVR, TX_EMPTY (only if needed), RX_AVAIL
+        want = {1'b1, tx_bytes.size() != 0, 1'b1};   // RX_OVR, TX_EMPTY (only if needed), RX_AVAIL
         if (want != ien) begin
           rm.IEN.write(st, want, .parent(this));
           ien = want;
@@ -71,7 +57,7 @@ class uart_fw_seq extends uvm_sequence #(uvm_sequence_item);
       last_tx_empty = v[0];
 
       if (v[4]) begin
-        rm.STATUS.write(st, 32'h10, .parent(this));   // clear RX_OVR
+        rm.STATUS.write(st, 32'h10, .parent(this));
         n_ovr_cleared++;
       end
 
@@ -85,9 +71,9 @@ class uart_fw_seq extends uvm_sequence #(uvm_sequence_item);
         rm.TXDATA.write(st, tx_bytes[0], .parent(this));
         if (st == UVM_IS_OK) begin
           void'(tx_bytes.pop_front());
-          pushy_now = ($urandom_range(99) < pushy_pct);   // decide for the next byte
+          pushy_now = ($urandom_range(99) < pushy_pct);
         end else begin
-          n_refused++;                                     // TXDATA was full
+          n_refused++;
           pushy_now = 0;                                   // retry when TX_EMPTY
         end
         last_tx_empty = 0;

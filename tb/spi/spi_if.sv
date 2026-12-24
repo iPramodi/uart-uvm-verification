@@ -1,10 +1,7 @@
-// =============================================================================
 // spi_if.sv  -  all pins of the SPI controller, plus its protocol assertions
-// -----------------------------------------------------------------------------
 // Same timing rule as uart_if: the DUT changes on the rising clock edge, the
 // testbench drives on the falling edge. The monitors sample on the rising edge,
 // so they read exactly the values the DUT itself is looking at.
-// =============================================================================
 `include "uvm_macros.svh"
 
 interface spi_if (input logic clk);
@@ -50,9 +47,7 @@ interface spi_if (input logic clk);
     wait (rst_n === 1'b1);
   endtask
 
-  // ---------------------------------------------------------------------------
   // Protocol assertions, active in every test
-  // ---------------------------------------------------------------------------
   a_reset_state: assert property (@(posedge clk)
                                   !rst_n |-> (cs_n == 4'hF && !busy && !rx_valid && tx_ready))
     else `uvm_error("SPI_IF", "outputs are not idle during reset")

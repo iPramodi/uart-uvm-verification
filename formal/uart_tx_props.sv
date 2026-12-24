@@ -1,20 +1,8 @@
-// =============================================================================
-// uart_tx_props.sv  -  formal properties of the transmitter
-// -----------------------------------------------------------------------------
-// The checker keeps its own idea of the frame ("which bit, which clock of that
-// bit") and proves that the real transmitter agrees with it on every clock:
-//
-//   * tx_ready is high exactly when no frame is being sent
-//   * tx carries the right bit of the right frame, for exactly clks_per_bit
-//     clocks per bit, and idles high
-//
-// Every input is free: any byte, any format, any divider from 4 to 65535, reset
-// at any moment, and config pins that change in the middle of a frame.
-//
-// The a_inv_* assertions tie the checker to the registers inside the design.
-// They add no requirement of their own: they are what lets the solver prove the
-// rest for all time (k-induction) instead of only for the first few clocks.
-// =============================================================================
+// uart_tx_props.sv - formal properties of the transmitter
+//   tx_ready is high exactly when no frame is being sent
+//   tx carries the right bit for exactly clks_per_bit clocks per bit, idles high
+// All inputs free, including reset and mid-frame config changes.
+// a_inv_* are induction helpers: they tie the checker to the design registers.
 module uart_tx_props (
   input logic        clk,
   input logic        rst_n,
@@ -50,7 +38,7 @@ module uart_tx_props (
   logic first = 1'b1;              // the first clock, before reset has acted
   always_ff @(posedge clk) first <= 1'b0;
 
-  // ---- the checker's own frame tracker ---------------------------------------
+  // the checker's own frame tracker
   logic [7:0]  f_data;
   logic [15:0] f_cpb;
   logic [3:0]  f_n;
@@ -80,14 +68,14 @@ module uart_tx_props (
     end else pos <= pos + 16'd1;
   end
 
-  // ---- the specification -----------------------------------------------------
+  // the specification
   always_ff @(posedge clk) if (!first) begin
     a_ready:    assert (tx_ready == !busy);
     a_line:     assert (tx == (busy ? f_frame[bitno] : 1'b1));
     if (!rst_n) a_reset: assert (tx && tx_ready);
   end
 
-  // ---- helper invariants for the induction -----------------------------------
+  // helper invariants for the induction
   wire [7:0] left = ~(8'hFF << (f_n - {1'b0, d_idx}));       // data bits not sent yet
   always_ff @(posedge clk) if (!first) begin
     a_inv_state: assert (d_state <= STOP && busy == (d_state != IDLE));
@@ -109,7 +97,7 @@ module uart_tx_props (
   end
 
 `ifndef LOOPBACK
-  // ---- covers: prove the interesting cases can really happen -----------------
+  // covers: prove the interesting cases can really happen
   logic [1:0] n_done;                       // frames finished since reset
   always_ff @(posedge clk or negedge rst_n)
     if (!rst_n) n_done <= '0;

@@ -1,10 +1,5 @@
-// =============================================================================
-// apb_monitor  -  publishes every completed APB transfer
-// -----------------------------------------------------------------------------
-// A transfer completes on the rising edge where psel && penable && pready.
-// At that edge we read the values the DUT is looking at (the flops update
-// after this point), so PRDATA/PSLVERR/irq describe the state BEFORE the edge.
-// =============================================================================
+// apb_monitor - one item per completed transfer (psel && penable && pready).
+// Sampled on that rising edge, so PRDATA/PSLVERR/irq show the state before the edge.
 class apb_monitor extends uvm_monitor;
   `uvm_component_utils(apb_monitor)
 

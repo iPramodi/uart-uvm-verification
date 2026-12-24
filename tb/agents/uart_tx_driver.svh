@@ -1,10 +1,5 @@
-// =============================================================================
-// uart_tx_driver  -  plays the "CPU/host" that hands bytes to the transmitter
-// -----------------------------------------------------------------------------
-// For each item: wait tx_delay_clks, raise tx_valid with tx_data, keep them
-// until the DUT has seen tx_ready=1 on a rising edge (the handshake), then
-// drop tx_valid. Everything is driven on the falling edge (see uart_if.sv).
-// =============================================================================
+// uart_tx_driver - host side of the TX path: waits tx_delay_clks, then holds
+// tx_valid/tx_data until the handshake. Drives on the falling edge.
 class uart_tx_driver extends uvm_driver #(uart_item);
   `uvm_component_utils(uart_tx_driver)
 
@@ -37,8 +32,7 @@ class uart_tx_driver extends uvm_driver #(uart_item);
     repeat (t.tx_delay_clks) @(negedge vif.clk);
     vif.tx_data  = t.data;
     vif.tx_valid = 1'b1;
-    // tx_ready only changes on rising edges, so reading it on the falling edge
-    // tells us whether the NEXT rising edge completes the handshake.
+    // tx_ready seen on this falling edge means the next rising edge takes the byte.
     do begin
       ready_seen = vif.tx_ready;
       @(negedge vif.clk);

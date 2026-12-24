@@ -1,4 +1,3 @@
-# =============================================================================
 # Verification plan: every feature of the spec, the tests that exercise it and
 # the coverage that proves it was exercised. sim/regress.py reads this file and
 # shows each item's status on the dashboard:
@@ -8,7 +7,6 @@
 #   FAIL     a mapped test failed
 #   NOT RUN  none of the mapped tests were in this regression
 # Covergroup names are the labels printed in the coverage reports.
-# =============================================================================
 
 [[item]]
 id = "UART-TX-01"

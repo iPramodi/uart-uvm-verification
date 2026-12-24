@@ -1,16 +1,14 @@
-// =============================================================================
-// apb_item  -  one APB transfer (read or write)
-// =============================================================================
+// apb_item - one APB read or write
 class apb_item extends uvm_sequence_item;
 
-  rand bit        write;      // 1 = write, 0 = read
+  rand bit        write;
   rand bit [7:0]  addr;
-  rand bit [31:0] data;       // write data, or the read data after the transfer
+  rand bit [31:0] data;       // write data, or read data after the transfer
 
   // filled in by the driver / monitor
-  bit             slverr;     // the slave answered with PSLVERR
-  bit             irq;        // the irq pin when the transfer completed
-  realtime        t_done;     // the rising edge that completed the transfer
+  bit             slverr;
+  bit             irq;        // irq pin when the transfer completed
+  realtime        t_done;
 
   constraint c_aligned { addr[1:0] == 2'b00; }
 

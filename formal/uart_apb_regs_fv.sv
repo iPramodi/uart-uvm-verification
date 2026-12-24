@@ -1,10 +1,5 @@
-// =============================================================================
-// uart_apb_regs_fv.sv  -  formal properties of the APB register block
-// -----------------------------------------------------------------------------
-// Any APB traffic, any activity from the UART core, reset at any moment. The
-// properties follow the register map at the top of uart_apb_regs.sv. They
-// compare the pins with a reference copy of the registers kept in this file.
-// =============================================================================
+// uart_apb_regs_fv.sv - formal properties of the APB register block, checked against
+// a reference copy of the registers. Any APB traffic, core activity and reset.
 module uart_apb_regs_fv (
   input logic        pclk,
   input logic        presetn,
@@ -35,7 +30,7 @@ module uart_apb_regs_fv (
   wire wr = psel && penable &&  pwrite;
   wire rd = psel && penable && !pwrite;
 
-  // ---- reference copy of the registers ---------------------------------------
+  // reference copy of the registers
   logic [4:0]  m_ctrl;
   logic [15:0] m_baud;
   logic [2:0]  m_ien;
@@ -69,7 +64,7 @@ module uart_apb_regs_fv (
     end
   end
 
-  // ---- the specification -----------------------------------------------------
+  // the specification
   wire mapped = paddr[1:0] == 0 && paddr <= 8'h18;
   logic [31:0] exp_rdata;
   always_comb begin
@@ -99,7 +94,7 @@ module uart_apb_regs_fv (
     a_legal_cfg: assert (clks_per_bit >= 4 && data_bits >= 5 && data_bits <= 8);
   end
 
-  // ---- helper invariant for the induction (see uart_top_fv.sv for "hierconn") --
+  // helper invariant for the induction (see uart_top_fv.sv for "hierconn") --
   (* hierconn *) wire [2:0] \u_dut.ien_q ;
   (* hierconn *) wire [7:0] \u_dut.rx_byte_q ;
   (* hierconn *) wire       \u_dut.rx_avail_q ;
@@ -111,7 +106,7 @@ module uart_apb_regs_fv (
                         \u_dut.rx_avail_q == m_avail && \u_dut.rx_ovr_q == m_ovr &&
                         \u_dut.rx_perr_q == m_perr && \u_dut.rx_ferr_q == m_ferr);
 
-  // ---- covers ----------------------------------------------------------------
+  // covers
   always_ff @(posedge pclk) if (!first && presetn) begin
     c_overrun_irq:   cover (irq && m_ovr && m_ien == 3'b100);
     c_pop_and_byte:  cover (pop && rx_valid && m_avail);

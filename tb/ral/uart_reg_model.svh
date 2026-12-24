@@ -1,17 +1,6 @@
-// =============================================================================
-// uart_reg_model  -  UVM register model (RAL) of uart_apb_regs
-// -----------------------------------------------------------------------------
-// One class per register, one uvm_reg_field per bit field, and a block that
-// puts them in an address map. Tests and sequences then say
-//     regmodel.BAUD.write(status, 434);     regmodel.STATUS.read(status, v);
-// instead of hand-building bus transfers, and the model keeps a "mirror" of
-// what each register should hold so the built-in UVM register tests can check
-// reset values and every read/write bit for us.
-//
-// Field access codes (IEEE 1800.2 uvm_reg_field):  RW, RO, WO, W1C.
-// "volatile" = hardware can change the field on its own, so its mirror cannot
-// be trusted for a compare (the cycle-accurate check is in uart_reg_scoreboard).
-// =============================================================================
+// uart_reg_model - RAL model of uart_apb_regs.
+// volatile fields can change in hardware, so their mirror is not compared
+// (uart_reg_scoreboard does the cycle-accurate check).
 
 class uart_reg_ctrl extends uvm_reg;
   `uvm_object_utils(uart_reg_ctrl)
@@ -22,7 +11,6 @@ class uart_reg_ctrl extends uvm_reg;
     PEN   = uvm_reg_field::type_id::create("PEN");
     PODD  = uvm_reg_field::type_id::create("PODD");
     STOP2 = uvm_reg_field::type_id::create("STOP2");
-    //              parent size lsb access volatile reset has_reset is_rand indiv
     WLS  .configure(this, 2,   0, "RW",  0,       2'b11, 1,        1,      0);
     PEN  .configure(this, 1,   2, "RW",  0,       0,     1,        1,      0);
     PODD .configure(this, 1,   3, "RW",  0,       0,     1,        1,      0);
@@ -30,16 +18,15 @@ class uart_reg_ctrl extends uvm_reg;
   endfunction
 endclass
 
-// BAUD.DIV with its legal range. Some Verilator builds ignore a constraint when
-// the field is randomized through its register, so post_randomize() repairs the
-// value there. Where the constraint is honoured, that line never does anything.
+// Some Verilator builds ignore this constraint when randomizing through the
+// register; post_randomize() repairs the value in that case.
 class uart_baud_field extends uvm_reg_field;
   `uvm_object_utils(uart_baud_field)
-  constraint c_legal { value >= 4; }         // the DUT refuses smaller values
+  constraint c_legal { value >= 4; }         // DUT refuses smaller values
   function new(string name = "uart_baud_field"); super.new(name); endfunction
   function void post_randomize();
     if (value < 4) value = value + 4;
-    super.post_randomize();                  // copies value to the desired value
+    super.post_randomize();
   endfunction
 endclass
 
@@ -115,7 +102,6 @@ class uart_reg_id extends uvm_reg;
   endfunction
 endclass
 
-// -----------------------------------------------------------------------------
 class uart_reg_block extends uvm_reg_block;
   `uvm_object_utils(uart_reg_block)
 
@@ -148,7 +134,6 @@ class uart_reg_block extends uvm_reg_block;
     IEN   .configure(this); IEN   .build();
     ID    .configure(this); ID    .build();
 
-    //                      name   base  bytes/word endianness
     default_map = create_map("apb_map", 'h0, 4, UVM_LITTLE_ENDIAN);
     default_map.add_reg(CTRL,   'h00, "RW");
     default_map.add_reg(BAUD,   'h04, "RW");
@@ -158,9 +143,8 @@ class uart_reg_block extends uvm_reg_block;
     default_map.add_reg(IEN,    'h14, "RW");
     default_map.add_reg(ID,     'h18, "RO");
 
-    // Keep the built-in register sequences away from registers with side
-    // effects (they would start transmissions or pop received bytes) and from
-    // values the DUT refuses on purpose.
+    // Keep built-in register sequences off registers with side effects and off
+    // values the DUT refuses.
     uvm_resource_db#(bit)::set({"REG::", TXDATA.get_full_name()}, "NO_REG_TESTS", 1, this);
     uvm_resource_db#(bit)::set({"REG::", RXDATA.get_full_name()}, "NO_REG_TESTS", 1, this);
     uvm_resource_db#(bit)::set({"REG::", BAUD.get_full_name()},   "NO_REG_BIT_BASH_TEST", 1, this);

@@ -1,10 +1,4 @@
-// =============================================================================
-// uart_apb_top.sv  -  the UART as an SoC peripheral: APB registers + UART core
-// -----------------------------------------------------------------------------
-// Software sees only the APB port, the irq line and the two serial pins.
-// Inside: uart_apb_regs (registers, holding buffers, interrupt) drives the
-// unchanged uart_top core (transmitter + receiver).
-// =============================================================================
+// uart_apb_top.sv - UART peripheral: APB register block + uart_top core.
 module uart_apb_top (
   input  logic        pclk,
   input  logic        presetn,
@@ -23,7 +17,6 @@ module uart_apb_top (
   input  logic        rx
 );
 
-  // wires between the register block and the core
   logic [15:0] clks_per_bit;
   logic [3:0]  data_bits;
   logic        parity_en, parity_odd, stop_bits_2;

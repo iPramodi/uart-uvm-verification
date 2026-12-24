@@ -1,13 +1,9 @@
-// =============================================================================
 // I2C bus agent  -  everything on the two wires: a target device, a rival
 //                   controller, and the monitor that decodes and measures the bus
-// =============================================================================
 
-// -----------------------------------------------------------------------------
 // Target driver: a device that acknowledges its addresses, takes written bytes,
 // sends bytes when read, and stretches the clock. Reactive: it follows SCL/SDA
 // and takes one i2c_tgt_item per byte.
-// -----------------------------------------------------------------------------
 class i2c_tgt_driver extends uvm_driver #(i2c_tgt_item);
   `uvm_component_utils(i2c_tgt_driver)
 
@@ -126,12 +122,10 @@ class i2c_tgt_driver extends uvm_driver #(i2c_tgt_item);
   endtask
 endclass
 
-// -----------------------------------------------------------------------------
 // Rival driver: a second controller that starts a transfer at the same time as
 // the DUT. It follows the arbitration rules: when it sends 1 and sees 0 it backs
 // off. If it wins, the DUT has to go quiet, and the rival clocks the rest of its
 // address byte (plus one data byte if it is reading) and sends a STOP.
-// -----------------------------------------------------------------------------
 class i2c_riv_driver extends uvm_driver #(i2c_riv_item);
   `uvm_component_utils(i2c_riv_driver)
 
@@ -235,10 +229,8 @@ class i2c_riv_driver extends uvm_driver #(i2c_riv_item);
   endtask
 endclass
 
-// -----------------------------------------------------------------------------
 // Bus monitor: decodes START, bytes and STOP, and checks the bus timing in units
 // of the phase length q (skipped while the rival is pulling the lines as well).
-// -----------------------------------------------------------------------------
 class i2c_bus_monitor extends uvm_monitor;
   `uvm_component_utils(i2c_bus_monitor)
 

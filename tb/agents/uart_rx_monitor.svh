@@ -1,12 +1,6 @@
-// =============================================================================
-// uart_rx_monitor  -  watches the whole RX path, never drives anything
-// -----------------------------------------------------------------------------
-//   1. line_thread : decodes frames on the `rx` pin -> ap_in
-//                    ("what was sent to the DUT", including any errors)
-//                    It applies the same rules as a correct receiver:
-//                    mid-bit sampling, glitch rejection, first stop bit only.
-//   2. out_thread  : every rx_valid pulse -> ap_out ("what the DUT reported")
-// =============================================================================
+// uart_rx_monitor - RX path monitor
+//   line_thread: decodes frames on rx like a correct receiver -> ap_in
+//   out_thread : each rx_valid pulse -> ap_out
 class uart_rx_monitor extends uvm_monitor;
   `uvm_component_utils(uart_rx_monitor)
 
@@ -34,11 +28,9 @@ class uart_rx_monitor extends uvm_monitor;
     join
   endtask
 
-  // ---------------------------------------------------------------------------
-  // The rx driver changes the line on falling edges, so we sample on rising.
-  // Rising edge 0 is the first one that sees the start bit low. Bit k is read at
-  // the middle of where the SENDER put it (it may run slightly fast or slow;
-  // vif.rx_ppt says by how much), so this is an ideal receiver.
+  // Samples on rising edges (the driver changes rx on falling edges). Edge 0 is the
+  // first one that sees the start bit low; bit k is read at the middle of where the
+  // sender put it, using vif.rx_ppt.
   task line_thread();
     forever begin
       uart_item t;
@@ -63,7 +55,7 @@ class uart_rx_monitor extends uvm_monitor;
 
       wait_until(bit_middle(0, cpb, ppt), now);
       if (vif.rx !== 1'b0) begin
-        t.glitch = 1'b1;          // not a real frame: the DUT must ignore it
+        t.glitch = 1'b1;
         t.err    = ERR_GLITCH;
         `uvm_info("RXMON", {"line   ", t.convert2string()}, UVM_HIGH)
         ap_in.write(t);
@@ -88,7 +80,6 @@ class uart_rx_monitor extends uvm_monitor;
       wait_until(bit_middle(ks, cpb, ppt), now);
       t.frame_err = (vif.rx !== 1'b1);      // only the first stop bit counts
 
-      // Record which error the frame carried, for coverage.
       t.err = t.frame_err  ? ERR_FRAME  :
               t.parity_err ? ERR_PARITY : ERR_NONE;
 
@@ -97,7 +88,6 @@ class uart_rx_monitor extends uvm_monitor;
     end
   endtask
 
-  // Rising edge (counted from edge 0) in the middle of bit k.
   function int unsigned bit_middle(int k, int cpb, int ppt);
     return (uart_rx_driver::edge_at(k, cpb, ppt) + uart_rx_driver::edge_at(k + 1, cpb, ppt)) / 2;
   endfunction
@@ -109,7 +99,6 @@ class uart_rx_monitor extends uvm_monitor;
     end
   endtask
 
-  // ---------------------------------------------------------------------------
   task out_thread();
     forever begin
       @(negedge vif.clk);
