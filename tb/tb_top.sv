@@ -15,6 +15,12 @@ module tb_top;
 
   uart_if vif (.clk(clk));
 
+  // uart_pkg also holds the APB classes, and some simulators (Questa) want at
+  // least one apb_if to exist for their virtual handles. This one stays in
+  // reset and is never used here; the real one is in tb_top_apb.
+  apb_if apb_unused (.pclk(clk));
+  initial apb_unused.presetn = 1'b0;
+
   uart_top dut (
     .clk           (clk),
     .rst_n         (vif.rst_n),
