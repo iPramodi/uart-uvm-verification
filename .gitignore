@@ -5,3 +5,6 @@ sim/smoke_out/
 sim/logs_*.log
 *.vcd
 __pycache__/
+formal/uart/
+formal/uart_*/
+formal/sby.log

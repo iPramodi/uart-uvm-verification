@@ -161,7 +161,7 @@ mut(DATA, RX, "shreg    <= {rx_sync, shreg[7:1]};", "shreg    <= {~rx_sync, shre
     "RX: received data bits inverted")
 mut(DATA, RX, "shreg    <= {rx_sync, shreg[7:1]};", "shreg    <= {rx_meta, shreg[7:1]};", "stmt",
     "RX: data sampled from the first synchronizer flop (1 clock early)")
-mut(DATA, RX, "return s >> (4'd8 - n);", "return s >> (4'd7 - n);", "stmt",
+mut(DATA, RX, "align_data = s >> (4'd8 - n);", "align_data = s >> (4'd7 - n);", "stmt",
     "RX: data aligned off by one bit")
 mut(DATA, RX, "rx_data       <= align_data(shreg, nbits_q);", "rx_data       <= shreg;", "stmt",
     "RX: data not right-aligned for 5/6/7-bit frames")

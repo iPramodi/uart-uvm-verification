@@ -1,0 +1,82 @@
+id,category,description,result,property,clock,seconds
+M01,Baud / bit timing,TX: every bit is one clock too long (off-by-one in bit_done),caught,a_line,7,2.9
+M02,Baud / bit timing,TX: every bit is one clock too short,caught,a_line,6,3.0
+M03,Baud / bit timing,TX: == replaced by >= in bit_done (counter never passes the limit),proved harmless,,,2.4
+M04,Baud / bit timing,TX: captured baud divider is one too big (wrong baud rate),caught,a_line,7,2.9
+M05,Baud / bit timing,TX: first data bit is one clock short (counter restarts at 1 after the start bit),caught,a_line,10,3.2
+M06,Baud / bit timing,"TX: counter stuck in START, transmitter hangs on the first byte",caught,a_line,7,2.9
+M07,Baud / bit timing,TX: stop-bit counter counts by 2 (stop bit far too short or far too long),caught,a_ready,35,23.0
+M08,Handshake (valid/ready),"TX: tx_ready stuck at 1, bytes offered mid-frame are silently dropped",caught,a_ready,3,2.7
+M09,Handshake (valid/ready),TX: tx_ready also high during the stop bit (accepts bytes too early),caught,a_ready,27,8.4
+M10,Handshake (valid/ready),TX: redundant check of tx_ready in IDLE (it is always 1 there),proved harmless,,,2.3
+M11,Parity,"TX: parity computed over all 8 bits, even for 5/6/7-bit frames",caught,a_line,27,7.4
+M12,Parity,TX: parity mask one bit too wide (includes the first unsent bit),caught,a_line,27,7.8
+M13,Parity,"TX: odd parity ignored, always sends even parity",caught,a_line,27,8.0
+M14,Parity,TX: parity bit inverted (even<->odd swapped),caught,a_line,27,8.0
+M15,Parity,TX: parity skips data bit 7,caught,a_line,39,32.5
+M16,Parity,TX: parity bit stuck at 0,caught,a_line,27,7.6
+M17,Parity,TX: parity bit driven inverted on the line,caught,a_line,27,7.8
+M18,Data path / bit order,TX: byte loaded shifted by one (bit 0 lost),caught,a_line,7,2.6
+M19,Data path / bit order,TX: first data bit taken from the MSB,caught,a_line,7,2.7
+M20,Data path / bit order,TX: shift register never shifts,caught,a_line,15,3.4
+M21,Data path / bit order,TX: each data bit repeats the previous one,caught,a_line,11,3.0
+M22,Data path / bit order,TX: data bit counter steps by 2 (frame length wrong),caught,a_line,19,4.0
+M23,FSM / control flow,TX: sends one data bit too few,caught,a_line,23,5.4
+M24,FSM / control flow,TX: data bit counter starts at 1 (one bit short),caught,a_line,23,5.5
+M25,FSM / control flow,"TX (no parity): skips the stop bit, goes straight back to IDLE",caught,a_ready,27,7.5
+M26,FSM / control flow,TX (parity on): skips the stop bit after the parity bit,caught,a_ready,31,12.6
+M27,FSM / control flow,TX: parity bit sent when disabled and omitted when enabled,caught,a_line,27,8.3
+M28,FSM / control flow,TX: unreachable default branch goes to START,proved harmless,,,2.2
+M29,Stop bits / framing,TX: stop bit driven low,caught,a_line,28,8.5
+M30,Stop bits / framing,TX: 1 and 2 stop bits swapped,caught,a_ready,31,12.7
+M31,Stop bits / framing,TX: second stop bit never sent,caught,a_ready,31,12.1
+M32,Stop bits / framing,TX: start bit not driven low,caught,a_line,3,2.6
+M33,Reset values,TX: tx resets low instead of idling high,caught,a_line,2,2.5
+M34,Reset values,TX: leaves reset in START (sends a junk frame),caught,a_ready,2,2.5
+M35,Reset values,TX: reset value of the captured divider is 0 (overwritten before use),proved harmless,,,2.2
+M36,Config capture / wiring,"TX: data_bits ignored, always sends 8 data bits",caught,a_line,27,7.7
+M37,Config capture / wiring,TX: parity_en ignored,caught,a_line,27,7.4
+M38,Config capture / wiring,TX: stop_bits_2 ignored,caught,a_ready,31,12.2
+M39,RX sync / start detect,"RX: one-flop synchronizer (metastability risk, not visible in RTL sim)",caught,a_valid,29,9.5
+M40,RX sync / start detect,RX: start detect on a low LEVEL instead of a falling EDGE,caught,a_data,56,293.8
+M41,RX sync / start detect,RX: start detect on the rising edge,caught,a_valid,30,10.0
+M42,RX sync / start detect,RX: start-bit glitch filter removed (glitches accepted as frames),caught,a_valid,30,11.3
+M43,RX sync / start detect,"RX: on a glitch, carries on receiving instead of going back to IDLE",caught,a_valid,12,3.3
+M44,RX sync / start detect,RX: synchronizer resets to 0 (fake start edge right after reset),caught,a_valid,30,11.8
+M45,Baud / bit timing,RX: every sample one clock later than intended (drifts across the frame),caught,a_valid,30,10.2
+M46,Baud / bit timing,RX: == replaced by >= in sample_now,proved harmless,,,2.7
+M47,Baud / bit timing,RX: first sample one clock after mid-bit,caught,a_valid,30,10.6
+M48,Baud / bit timing,RX: samples at a quarter of the bit instead of the middle,caught,a_data,32,15.4
+M49,Baud / bit timing,RX: samples at the END of each bit instead of the middle,caught,a_valid,30,10.4
+M50,Baud / bit timing,RX: baud divider one too small (fast receiver),caught,a_valid,24,8.1
+M51,Baud / bit timing,RX: one clock too many between samples (slow receiver),caught,a_valid,30,15.8
+M52,Data path / bit order,RX: bits shifted in from the wrong end (MSB-first),caught,a_data,30,13.6
+M53,Data path / bit order,RX: received data bits inverted,caught,a_data,30,15.6
+M54,Data path / bit order,RX: data sampled from the first synchronizer flop (1 clock early),caught,a_data,30,20.4
+M55,Data path / bit order,RX: data aligned off by one bit,caught,a_data,30,21.1
+M56,Data path / bit order,RX: data not right-aligned for 5/6/7-bit frames,caught,a_data,30,22.7
+M57,Data path / bit order,RX: shift register not cleared at the start edge,proved harmless,,,5.2
+M58,FSM / control flow,RX: receives one data bit too few,caught,a_data,26,15.1
+M59,FSM / control flow,RX: data bit counter starts at 1,caught,a_valid,26,16.3
+M60,FSM / control flow,RX: parity bit skipped (treated as the stop bit),caught,a_valid,30,23.1
+M61,FSM / control flow,"RX: after the parity bit goes to IDLE, frame never reported",caught,a_valid,34,45.0
+M62,FSM / control flow,RX: unreachable default branch goes to START,proved harmless,,,5.5
+M63,Parity,RX: received parity bit ignored (stuck 0),caught,a_parity_err,34,41.8
+M64,Parity,RX: parity checked on the unaligned shift register,not found,,,322.9
+M65,Parity,RX: odd parity setting ignored by the checker,caught,a_parity_err,34,39.6
+M66,Parity,"RX: checker uses the live parity_odd pin, not the captured copy",caught,a_parity_err,34,37.1
+M67,Parity,RX: parity error can fire even when parity is disabled,caught,a_parity_err,30,25.8
+M68,RX outputs / error flags,RX: frame error never reported,caught,a_frame_err,30,24.6
+M69,RX outputs / error flags,RX: stop bit checked one clock later (on the first sync flop),caught,a_frame_err,30,13.5
+M70,RX outputs / error flags,RX: frames with a bad stop bit are dropped instead of flagged,caught,a_valid,30,14.2
+M71,RX outputs / error flags,RX: rx_valid never cleared (stays high after the first frame),caught,a_valid,31,21.8
+M72,RX outputs / error flags,RX: rx_valid resets to 1 (one bogus pulse as reset ends),caught,a_reset,2,4.5
+M73,Config capture / wiring,"RX: data_bits ignored, always receives 8 bits",caught,a_valid,30,16.7
+M74,Config capture / wiring,RX: always expects a parity bit,caught,a_valid,30,12.0
+M75,Config capture / wiring,RX: always checks even parity,caught,a_parity_err,34,19.9
+M76,Config capture / wiring,TOP: TX parity_odd tied to 0,caught,a_line,27,9.1
+M77,Config capture / wiring,TOP: TX data_bits tied to 8,caught,a_line,27,9.7
+M78,Config capture / wiring,TOP: TX stop_bits_2 tied to 1,caught,a_ready,45,71.0
+M79,Config capture / wiring,TOP: RX parity_en tied to 0,caught,a_data,30,11.1
+M80,Config capture / wiring,TOP: RX input wired to the TX output (internal loopback),caught,a_valid,30,11.9
+M81,Handshake (valid/ready),TOP: bytes with bit 7 set are never accepted,caught,a_line,3,2.7

@@ -1,0 +1,48 @@
+# SymbiYosys tasks. Run them with ./run_formal.sh, or: sby -f uart.sby <task>
+#   core      TX and RX checkers on uart_top, all inputs free
+#   loopback  tx wired to rx: every byte comes back exactly once, unchanged
+#   regs      APB register block
+#   hunt      core, bounded, without the helper invariants: used by
+#             run_mutants.py to look for a real counterexample to a planted bug
+# *_prove = proof for all time (k-induction), *_cover = the interesting cases
+# are reachable, so the proofs are not passing on an empty set of traces.
+[tasks]
+core_prove      core      prove
+core_cover      core      cover
+loopback_prove  loopback  prove
+loopback_cover  loopback  cover
+regs_prove      regs      prove
+regs_cover      regs      cover
+hunt            core
+
+[options]
+prove: mode prove
+prove: depth 5
+cover: mode cover
+cover: depth 80
+hunt:  mode bmc
+hunt:  depth 60
+
+[engines]
+smtbmc yices
+
+[script]
+loopback:   read -define LOOPBACK
+cover:      read -define SHORT
+hunt:       read -define SHORT
+~regs: read -formal -sv uart_tx.sv uart_rx.sv uart_top.sv
+~regs: read -formal -sv uart_tx_props.sv uart_rx_props.sv uart_top_fv.sv
+~regs: prep -top uart_top_fv -flatten
+regs:  read -formal -sv uart_apb_regs.sv uart_apb_regs_fv.sv
+regs:  prep -top uart_apb_regs_fv -flatten
+hunt:  chformal -assert -remove c:*a_inv_*
+
+[files]
+../rtl/uart_tx.sv
+../rtl/uart_rx.sv
+../rtl/uart_top.sv
+../rtl/uart_apb_regs.sv
+uart_tx_props.sv
+uart_rx_props.sv
+uart_top_fv.sv
+uart_apb_regs_fv.sv

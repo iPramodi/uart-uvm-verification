@@ -1,7 +1,8 @@
 # =============================================================================
 # CI for the UART UVM testbench
-#   every push / pull request : RTL lint + smoke regression (3 tests, 1 seed)
-#   every night + manual run  : full regression (10 tests x 3 seeds) and the
+#   every push / pull request : RTL lint + formal proofs + smoke regression
+#                               (3 tests, 1 seed)
+#   every night + manual run  : the same with the full regression (11 tests x 3 seeds) and the
 #                               dashboard published to GitHub Pages
 # Everything is open source: Verilator + the Accellera IEEE 1800.2 UVM library.
 # =============================================================================
@@ -40,6 +41,26 @@ jobs:
           verilator --lint-only -Wall -Wno-WIDTHEXPAND -Wno-UNUSEDSIGNAL \
             rtl/uart_tx.sv rtl/uart_rx.sv rtl/uart_top.sv \
             rtl/uart_apb_regs.sv rtl/uart_apb_top.sv --top-module uart_apb_top
+
+  formal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install SymbiYosys and the yices solver
+        run: pip install yowasp-yosys yices-solver
+      - name: Run the proofs and covers
+        run: formal/run_formal.sh
+      - name: Keep the logs and waveforms if something failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: formal-${{ github.run_number }}
+          path: |
+            formal/sby.log
+            formal/uart_*/
 
   regress:
     runs-on: ubuntu-latest
