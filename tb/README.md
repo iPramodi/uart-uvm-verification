@@ -159,11 +159,11 @@ falling edge.
 
 | Test | Result | Frames checked (seed 1) | Coverage |
 |---|---|---|---|
-| uart_smoke_test | PASS | 10 TX + 10 RX | 43 % (one format only, as expected) |
-| uart_random_test | PASS × 3 | ~460 TX + ~470 RX | 76-79 % |
-| uart_error_test | PASS × 3 | ~260 TX + ~190 RX + ~60 glitches | 88 % |
-| uart_full_test | PASS × 3 | ~1000 TX + ~850 RX + ~180 glitches | **100 %** |
-| uart_reset_test | PASS × 3 | 240 TX + ~180 RX + ~60 glitches, each right after a reset | 88 %, and 100 % of its own covergroup |
+| uart_smoke_test | PASS × 3 | 10 TX + 10 RX | 47-49 % (one format only, as expected) |
+| uart_random_test | PASS × 3 | ~410 TX + ~410 RX | 88 % |
+| uart_error_test | PASS × 3 | ~280 TX + ~220 RX + ~80 glitches | 98 % |
+| uart_full_test | PASS × 3 | ~970 TX + ~810 RX + ~160 glitches | **100 %** |
+| uart_reset_test | PASS × 3 | 240 TX + ~180 RX + ~60 glitches, each right after a reset | 90 %, and 100 % of its own covergroup |
 
 **The testbench catches real bugs.** Three bugs were planted in copies of the DUT; each made
 `uart_error_test` fail with a clear scoreboard message. (The much larger 81-bug campaign is in
@@ -178,7 +178,7 @@ falling edge.
 
 **UART totals, both levels (seeds 1-3, `python3 sim/regress.py`): 33/33 runs pass**, all 7 covergroups at
 100 %, all 12 UART testplan items closed. `apb_uart_full_test` alone checks ~1,800 UART frames and
-~100,000 APB transfers per seed, in polling and interrupt mode. The latest nightly dashboard is
+35,000 to 55,000 APB transfers per seed, in polling and interrupt mode. The latest nightly dashboard is
 live at [ipramodi.github.io/uart-uvm-verification](https://ipramodi.github.io/uart-uvm-verification/).
 
 Five bugs were planted in copies of the register block; `apb_uart_full_test` caught every one:

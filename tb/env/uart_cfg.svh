@@ -23,12 +23,14 @@ class uart_cfg extends uvm_object;
   // Speed buckets (a tunable choice): mostly short bit times so simulations are quick,
   // but enough slow ones to prove the counters work with big dividers.
   // Raise the top end (e.g. 434 = 115200 baud @ 50 MHz) for "real" speeds.
+  // The weights are percentages. A range needs :/ so that its values share the
+  // weight; with := every single value in the range would get all of it.
   constraint c_speed {
-    clks_per_bit dist { 4         := 10,   // the DUT's minimum
-                        [5:7]     := 15,
-                        [8:32]    := 45,
-                        [33:256]  := 25,
-                        [257:1024]:= 5 };  // real-world-like dividers
+    clks_per_bit dist { 4          := 10,   // the DUT's minimum
+                        [5:7]      :/ 15,
+                        [8:32]     :/ 45,
+                        [33:256]   :/ 25,
+                        [257:1024] :/ 5 };  // real-world-like dividers
   }
 
   `uvm_object_utils_begin(uart_cfg)

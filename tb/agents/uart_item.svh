@@ -16,8 +16,8 @@ class uart_item extends uvm_sequence_item;
   rand int          baud_ppt;      // RX path: error for BAUD_SKEW, per mille
 
   constraint c_delays {
-    tx_delay_clks dist { 0 := 50, [1:5] := 30, [6:40] := 20 };
-    rx_idle_bits  dist { 0 := 50, 1 := 30, [2:4] := 20 };
+    tx_delay_clks dist { 0 := 50, [1:5] :/ 30, [6:40] :/ 20 };
+    rx_idle_bits  dist { 0 := 50, 1 := 30, [2:4] :/ 20 };
   }
 
   constraint c_baud {
@@ -27,7 +27,7 @@ class uart_item extends uvm_sequence_item;
 
   // Corner data values are interesting, so give them extra weight.
   constraint c_data {
-    data dist { 8'h00 := 5, 8'hFF := 5, 8'h55 := 3, 8'hAA := 3, [8'h01:8'hFE] := 84 };
+    data dist { 8'h00 := 5, 8'hFF := 5, 8'h55 := 3, 8'hAA := 3, [8'h01:8'hFE] :/ 84 };
   }
 
   // ---- observed fields (filled in by monitors) -----------------------------

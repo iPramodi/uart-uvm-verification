@@ -43,12 +43,14 @@ class uart_cfg extends uvm_object;
   // Speed buckets (a tunable choice): mostly short bit times so simulations are quick,
   // but enough slow ones to prove the counters work with big dividers.
   // Raise the top end (e.g. 434 = 115200 baud @ 50 MHz) for "real" speeds.
+  // The weights are percentages. A range needs :/ so that its values share the
+  // weight; with := every single value in the range would get all of it.
   constraint c_speed {
-    clks_per_bit dist { 4         := 10,   // the DUT's minimum
-                        [5:7]     := 15,
-                        [8:32]    := 45,
-                        [33:256]  := 25,
-                        [257:1024]:= 5 };  // real-world-like dividers
+    clks_per_bit dist { 4          := 10,   // the DUT's minimum
+                        [5:7]      :/ 15,
+                        [8:32]     :/ 45,
+                        [33:256]   :/ 25,
+                        [257:1024] :/ 5 };  // real-world-like dividers
   }
 
   `uvm_object_utils_begin(uart_cfg)
@@ -119,8 +121,8 @@ class uart_item extends uvm_sequence_item;
   rand int          baud_ppt;      // RX path: error for BAUD_SKEW, per mille
 
   constraint c_delays {
-    tx_delay_clks dist { 0 := 50, [1:5] := 30, [6:40] := 20 };
-    rx_idle_bits  dist { 0 := 50, 1 := 30, [2:4] := 20 };
+    tx_delay_clks dist { 0 := 50, [1:5] :/ 30, [6:40] :/ 20 };
+    rx_idle_bits  dist { 0 := 50, 1 := 30, [2:4] :/ 20 };
   }
 
   constraint c_baud {
@@ -130,7 +132,7 @@ class uart_item extends uvm_sequence_item;
 
   // Corner data values are interesting, so give them extra weight.
   constraint c_data {
-    data dist { 8'h00 := 5, 8'hFF := 5, 8'h55 := 3, 8'hAA := 3, [8'h01:8'hFE] := 84 };
+    data dist { 8'h00 := 5, 8'hFF := 5, 8'h55 := 3, 8'hAA := 3, [8'h01:8'hFE] :/ 84 };
   }
 
   // ---- observed fields (filled in by monitors) -----------------------------
