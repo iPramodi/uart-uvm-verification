@@ -8,7 +8,8 @@
 A UART controller with an **APB3 register interface and interrupts**, verified with a
 class-based **UVM (IEEE 1800.2)** environment that runs on the open-source **Verilator** simulator.
 An **SPI** and an **I2C** controller, each with a UVM bench of its own, extend it to the other two
-common serial protocols.
+common serial protocols. All 20 tests also pass on Synopsys **VCS**, Siemens **Questa** and Cadence
+**Xcelium** ([results](eda_playground/README.md#results)).
 
 * **Two benches:** block level (the UART core, pin by pin) and SoC level (the UART behind its
   APB registers). The block-level agents, scoreboard and coverage are reused unchanged one level up.
