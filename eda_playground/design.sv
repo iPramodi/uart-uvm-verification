@@ -281,7 +281,7 @@ module uart_rx (
   // so after N bits they sit in shreg[7 -: N]. Shift down by (8 - N).
   // ---------------------------------------------------------------------------
   function automatic logic [7:0] align_data(input logic [7:0] s, input logic [3:0] n);
-    return s >> (4'd8 - n);
+    align_data = s >> (4'd8 - n);
   endfunction
 
   // ---------------------------------------------------------------------------

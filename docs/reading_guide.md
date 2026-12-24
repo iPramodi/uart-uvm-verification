@@ -65,7 +65,7 @@ data from the stimulus to the final PASS/FAIL.
 | 13 | `env/uart_env.svh` | Builds and connects everything above | `build_phase` (create) vs `connect_phase` (wire up). |
 | 14 | `seq/uart_seq_lib.svh` | Recipes that make items | `start_item` / `randomize() with {...}` / `finish_item`. |
 | 15 | `tests/uart_base_test.svh` | The loop: pick config → apply → traffic → wait idle | Objections (`raise_objection` / `drop_objection`) decide when the test ends. |
-| 16 | `tests/uart_tests.svh` | The four tests | Override one or two hooks of the base test. |
+| 16 | `tests/uart_tests.svh` | The five tests | Override one or two hooks of the base test. |
 | 17 | `uart_pkg.sv` | Includes every class in compile order | Why order matters: a class must be defined before it's used. |
 
 **Follow one byte through the bench** (the best exercise for understanding it):
@@ -101,9 +101,11 @@ Only start this once Part 2 makes sense.
 * `sim/run_verilator.sh`: build once, run one test with one seed.
 * `sim/regress.py`: all tests × several seeds, then the HTML dashboard.
 * `plan/testplan.toml`: the verification plan the dashboard reports against.
-* `.github/workflows/regression.yml`: GitHub runs lint + a smoke regression on every push, and
+* `.github/workflows/regression.yml`: GitHub runs lint, the formal proofs and a smoke regression on every push, and
   the full regression every night.
 * `mutation/`: plants 81 bugs, one at a time, to measure how many the testbench catches.
+* `formal/`: proofs instead of simulation. Read `formal/README.md` first, then `uart_tx_props.sv`:
+  it is the transmitter's specification written as a small model plus two assertions.
 
 ---
 

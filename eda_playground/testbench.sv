@@ -45,6 +45,11 @@ interface uart_if (input logic clk);
   int          rx_ppt;
   int          rx_baud_mode;
 
+  // Testbench-only: rising clock edges seen since reset was last released. Lets
+  // the rx monitor record how soon after reset each frame began.
+  int          clks_since_reset;
+  always_ff @(posedge clk) clks_since_reset <= (rst_n === 1'b1) ? clks_since_reset + 1 : 0;
+
   // Blocks until reset has been applied and released.
   task automatic wait_reset_done();
     wait (rst_n === 1'b0);
@@ -284,6 +289,7 @@ class uart_item extends uvm_sequence_item;
   bit         parity_err;     // parity bit on the line was wrong / DUT flag
   bit         frame_err;      // a checked stop bit was low / DUT flag
   bit         glitch;         // start bit was not low at mid-bit (not a frame)
+  int         reset_gap;      // RX path: clocks from the end of reset to the start edge
   // snapshot of the DUT config at the start of this frame
   bit [15:0]  clks_per_bit;
   bit [3:0]   data_bits;
@@ -302,6 +308,7 @@ class uart_item extends uvm_sequence_item;
     `uvm_field_int (parity_err,    UVM_DEFAULT)
     `uvm_field_int (frame_err,     UVM_DEFAULT)
     `uvm_field_int (glitch,        UVM_DEFAULT)
+    `uvm_field_int (reset_gap,     UVM_DEFAULT | UVM_DEC)
     `uvm_field_int (clks_per_bit,  UVM_DEFAULT | UVM_DEC)
     `uvm_field_int (data_bits,     UVM_DEFAULT | UVM_DEC)
     `uvm_field_int (parity_en,     UVM_DEFAULT)
@@ -749,6 +756,7 @@ class uart_rx_monitor extends uvm_monitor;
       t = uart_item::type_id::create("rx_in");
       t.dir = DIR_RX;
       t.snapshot_cfg(vif);
+      t.reset_gap = vif.clks_since_reset;
       cpb   = t.clks_per_bit;
       nbits = t.data_bits;
       ppt   = vif.rx_ppt;
@@ -1150,6 +1158,46 @@ class uart_coverage extends uvm_component;
 
 endclass
 // ---- end env/uart_coverage.svh ----
+// ---- begin env/uart_reset_coverage.svh ----
+// =============================================================================
+// uart_reset_coverage  -  did a frame really start right after reset?
+// -----------------------------------------------------------------------------
+// Fed with the frames seen on the rx line. Only uart_reset_test creates it: the
+// other tests reset once and then wait before they send anything.
+// =============================================================================
+typedef enum {GAP_FIRST_HALF_BIT, GAP_SECOND_HALF_BIT, GAP_LATER} uart_reset_gap_e;
+
+class uart_reset_coverage extends uvm_subscriber #(uart_item);
+  `uvm_component_utils(uart_reset_coverage)
+
+  covergroup cg_reset with function sample(uart_item t, uart_reset_gap_e gap);
+    option.per_instance = 1;
+    cp_gap  : coverpoint gap { bins first_half  = {GAP_FIRST_HALF_BIT};
+                               bins second_half = {GAP_SECOND_HALF_BIT}; }
+    cp_err  : coverpoint t.err;                      // none / parity / frame / glitch
+    cp_baud : coverpoint t.baud iff (!t.glitch);     // exact / skewed / both limits
+    x_gap_err  : cross cp_gap, cp_err;
+    x_gap_baud : cross cp_gap, cp_baud;
+  endgroup
+
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+    cg_reset = new();
+  endfunction
+
+  function void write(uart_item t);
+    uart_reset_gap_e gap = (t.reset_gap <  t.clks_per_bit / 2) ? GAP_FIRST_HALF_BIT  :
+                           (t.reset_gap <= t.clks_per_bit)     ? GAP_SECOND_HALF_BIT : GAP_LATER;
+    cg_reset.sample(t, gap);
+  endfunction
+
+  function void report_phase(uvm_phase phase);
+    `uvm_info("COV_RST", $sformatf("\n  first frame after reset             : %6.2f %%",
+                                   cg_reset.get_inst_coverage()), UVM_NONE)
+  endfunction
+
+endclass
+// ---- end env/uart_reset_coverage.svh ----
 // ---- begin env/uart_env.svh ----
 // =============================================================================
 // uart_env  -  builds the two agents, the scoreboard and coverage, and wires
@@ -1424,13 +1472,25 @@ class uart_reg_ctrl extends uvm_reg;
   endfunction
 endclass
 
+// BAUD.DIV with its legal range. Some Verilator builds ignore a constraint when
+// the field is randomized through its register, so post_randomize() repairs the
+// value there. Where the constraint is honoured, that line never does anything.
+class uart_baud_field extends uvm_reg_field;
+  `uvm_object_utils(uart_baud_field)
+  constraint c_legal { value >= 4; }         // the DUT refuses smaller values
+  function new(string name = "uart_baud_field"); super.new(name); endfunction
+  function void post_randomize();
+    if (value < 4) value = value + 4;
+    super.post_randomize();                  // copies value to the desired value
+  endfunction
+endclass
+
 class uart_reg_baud extends uvm_reg;
   `uvm_object_utils(uart_reg_baud)
-  rand uvm_reg_field DIV;
-  constraint c_legal { DIV.value >= 4; }     // the DUT refuses smaller values
+  rand uart_baud_field DIV;
   function new(string name = "BAUD"); super.new(name, 32, UVM_NO_COVERAGE); endfunction
   virtual function void build();
-    DIV = uvm_reg_field::type_id::create("DIV");
+    DIV = uart_baud_field::type_id::create("DIV");
     DIV.configure(this, 16, 0, "RW", 0, 16'd16, 1, 1, 0);
   endfunction
 endclass
@@ -2033,6 +2093,32 @@ class uart_rx_corner_seq extends uart_base_seq;
   endtask
 endclass
 
+// ---- RX: one frame, no idle time before it (used right after reset) ------------
+// All error kinds and bit rates are equally likely. The slowest legal sender
+// matters most here: its stop bit begins exactly at the receiver's sample point,
+// so a receiver that locked on to the frame even one clock early reads it wrong.
+class uart_rx_first_frame_seq extends uart_base_seq;
+  `uvm_object_utils(uart_rx_first_frame_seq)
+  function new(string name = "uart_rx_first_frame_seq"); super.new(name); endfunction
+
+  task body();
+    bit par_on = vif.parity_en;
+    req = uart_item::type_id::create("req");
+    start_item(req);
+    // The default weights are for long runs; use flat ones for a single frame.
+    req.c_baud.constraint_mode(0);
+    if (!req.randomize() with {
+          rx_idle_bits == 0;
+          err  dist { ERR_NONE := 1, ERR_PARITY := 1, ERR_FRAME := 1, ERR_GLITCH := 1 };
+          baud dist { BAUD_EXACT := 1, BAUD_SKEW := 1, BAUD_SLOW_LIMIT := 2, BAUD_FAST_LIMIT := 1 };
+          baud_ppt inside {[-20:20]};
+          !par_on -> err != ERR_PARITY;
+        })
+      `uvm_error("RAND", "uart_item randomize failed")
+    finish_item(req);
+  endtask
+endclass
+
 // ---- RX: random frames with injected errors -----------------------------------
 // Error mix (a tunable choice): 40% clean, 20% each error kind. Parity errors are only
 // picked when the DUT has parity turned on.
@@ -2376,6 +2462,69 @@ class uart_full_test extends uart_base_test;
       begin tx_cor.start(env.tx_agt.sqr); tx_seq.start(env.tx_agt.sqr); end
       begin rx_cor.start(env.rx_agt.sqr); rx_err.start(env.rx_agt.sqr); end
     join
+  endtask
+endclass
+
+// -----------------------------------------------------------------------------
+// uart_reset_test : resets in the middle of the test, each followed at once by
+// traffic. The first rx frame starts within one bit time of reset ending, half
+// of the time within the first half bit, where a receiver that comes out of
+// reset thinking it has seen a start edge would still be busy with it.
+// The line is idle when reset hits; reset in the middle of a frame is covered by
+// the formal proofs (../formal).
+// -----------------------------------------------------------------------------
+class uart_reset_test extends uart_base_test;
+  `uvm_component_utils(uart_reset_test)
+
+  uart_reset_coverage rst_cov;
+  int unsigned        resets_per_cfg = 8;
+
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+    num_cfgs = 30;
+  endfunction
+
+  function void build_phase(uvm_phase phase);
+    super.build_phase(phase);
+    rst_cov = uart_reset_coverage::type_id::create("rst_cov", this);
+  endfunction
+
+  function void connect_phase(uvm_phase phase);
+    super.connect_phase(phase);
+    env.rx_agt.mon.ap_in.connect(rst_cov.analysis_export);
+  endfunction
+
+  // Short bit times are enough here; the window of interest is half a bit.
+  function void pick_cfg(int unsigned idx);
+    if (!cfg.randomize() with { clks_per_bit inside {[8:40]}; })
+      `uvm_fatal("RAND", "uart_cfg randomize failed")
+  endfunction
+
+  task pulse_reset();
+    @(negedge vif.clk);
+    vif.rst_n = 1'b0;
+    repeat ($urandom_range(4, 1)) @(negedge vif.clk);
+    vif.rst_n = 1'b1;
+  endtask
+
+  task traffic();
+    repeat (resets_per_cfg) begin
+      uart_rx_first_frame_seq rx_seq = uart_rx_first_frame_seq::type_id::create("rx_seq");
+      uart_tx_rand_seq        tx_seq = uart_tx_rand_seq::type_id::create("tx_seq");
+      int unsigned half = cfg.clks_per_bit / 2;
+      int unsigned gap  = $urandom_range(1) ? $urandom_range(half - 2)
+                                            : $urandom_range(cfg.clks_per_bit - 2, half);
+      if (!tx_seq.randomize() with { n_items == 1; }) `uvm_fatal("RAND", "seq")
+      pulse_reset();
+      fork
+        tx_seq.start(env.tx_agt.sqr);
+        begin
+          repeat (gap) @(negedge vif.clk);
+          rx_seq.start(env.rx_agt.sqr);
+        end
+      join
+      wait_idle();
+    end
   endtask
 endclass
 // ---- end tests/uart_tests.svh ----

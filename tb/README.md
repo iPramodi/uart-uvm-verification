@@ -86,7 +86,7 @@ Each monitor publishes two streams: what went **into** the path (`ap_in`) and wh
 | `uart_pkg.sv` | **Package** | Includes every class in compile order. |
 | `env/uart_cfg.svh` | **Config object** | One line format + speed (`clks_per_bit`, 5-8 data bits, parity none/even/odd, 1 or 2 stop bits). Randomized by tests with constraints, then put on the DUT pins with `apply()`. |
 | `agents/uart_item.svh` | **Sequence item** | One frame. Random fields are the stimulus (`data`, injected `err`, gaps); the other fields are filled by monitors with what was observed (error flags, config snapshot). |
-| `seq/uart_seq_lib.svh` | **Sequences** | Recipes that make items: random bytes, corner bytes (00, FF, 55, AA, 01, 80, 7F, FE) back to back, and RX frames with injected parity errors, framing errors and start-bit glitches. |
+| `seq/uart_seq_lib.svh` | **Sequences** | Recipes that make items: random bytes, corner bytes (00, FF, 55, AA, 01, 80, 7F, FE) back to back, RX frames with injected parity errors, framing errors and start-bit glitches, and a single frame with no idle time for use right after reset. |
 | `agents/uart_tx_driver.svh` | **Driver (TX)** | Takes items from the sequencer, does the `tx_valid`/`tx_ready` handshake. |
 | `agents/uart_rx_driver.svh` | **Driver (RX)** | Bit-bangs frames on `rx` in the current format, corrupts them on request, and can run slightly fast or slow (up to the receiver's tolerance limit) like a real far-end UART. |
 | `agents/uart_tx_monitor.svh` | **Monitor (TX)** | Records each accepted byte and decodes each frame on `tx` (mid-bit sampling, checks parity and both stop bits), and checks each frame lasts exactly (start + data + parity + stop bits) x clks_per_bit clocks. |
@@ -95,9 +95,10 @@ Each monitor publishes two streams: what went **into** the path (`ap_in`) and wh
 | `env/uart_ref_model.svh` | **Reference model** | Pure functions: "given this input frame, the DUT must output this". Written from the spec, not from the RTL. |
 | `env/uart_scoreboard.svh` | **Scoreboard** | Queues predictions and compares them in order with what the DUT did; at the end checks nothing was lost or invented. |
 | `env/uart_coverage.svh` | **Functional coverage** | 4 covergroups: frame format cross (2 paths × 4 widths × 3 parities × 2 stops = 48 bins), baud-divider buckets, data patterns per width, RX error kind × parity / stop bits. |
+| `env/uart_reset_coverage.svh` | **Reset coverage** | Created only by `uart_reset_test`: did a frame of every kind start within the first and second half bit after reset? |
 | `env/uart_env.svh` | **Environment** | Builds the agents, scoreboard and coverage and connects the analysis ports. |
 | `tests/uart_base_test.svh` | **Base test** | Loop: pick a config → apply it → run traffic → wait until idle. Prints PASS/FAIL. `+NUM_CFGS=<n>` changes the loop count. |
-| `tests/uart_tests.svh` | **Tests** | `uart_smoke_test` (8N1, 10 bytes each way), `uart_random_test` (20 random configs, clean + corner traffic), `uart_error_test` (errors and glitches), `uart_full_test` (48 configs: sweeps every format and baud bucket, then random; closes coverage). |
+| `tests/uart_tests.svh` | **Tests** | `uart_smoke_test` (8N1, 10 bytes each way), `uart_random_test` (20 random configs, clean + corner traffic), `uart_error_test` (errors and glitches), `uart_full_test` (48 configs: sweeps every format and baud bucket, then random; closes coverage), `uart_reset_test` (240 resets, each followed at once by a frame on `rx` and a byte on `tx`). |
 
 **Race-free timing rule:** the DUT changes on the rising edge, so the testbench drives on the
 falling edge and samples DUT outputs on the falling edge. The rx line monitor and the TX
@@ -150,7 +151,7 @@ falling edge.
 * `sim/regress.py` builds both benches, runs tests x seeds in parallel and writes
   `regress_out/index.html`: pass/fail per seed with links to the logs, coverage per covergroup,
   and the status of every testplan item. Also `results.json`, `summary.md` and a `badge.json`.
-* `.github/workflows/regression.yml`: lint + smoke regression on every push and pull request;
+* `.github/workflows/regression.yml`: lint, formal proofs and smoke regression on every push and pull request;
   the full regression every night, published to GitHub Pages.
 
 ## Results (Verilator 5.054, seeds 1-3)
@@ -161,6 +162,7 @@ falling edge.
 | uart_random_test | PASS × 3 | ~460 TX + ~470 RX | 76-79 % |
 | uart_error_test | PASS × 3 | ~260 TX + ~190 RX + ~60 glitches | 88 % |
 | uart_full_test | PASS × 3 | ~1000 TX + ~850 RX + ~180 glitches | **100 %** |
+| uart_reset_test | PASS × 3 | 240 TX + ~180 RX + ~60 glitches, each right after a reset | 88 %, and 100 % of its own covergroup |
 
 **The testbench catches real bugs.** Three bugs were planted in copies of the DUT; each made
 `uart_error_test` fail with a clear scoreboard message. (The much larger 81-bug campaign is in
@@ -173,8 +175,8 @@ falling edge.
 | RX treats a glitch as a start bit | `SB_RX DUT reported a frame that was never sent (glitch accepted?)` |
 
 
-**SoC-level bench (seeds 1-3, `python3 sim/regress.py`): 30/30 runs pass**, all 6 covergroups at
-100 %, all 11 testplan items closed. `apb_uart_full_test` alone checks ~1,800 UART frames and
+**SoC-level bench (seeds 1-3, `python3 sim/regress.py`): 33/33 runs pass**, all 7 covergroups at
+100 %, all 12 testplan items closed. `apb_uart_full_test` alone checks ~1,800 UART frames and
 ~100,000 APB transfers per seed, in polling and interrupt mode. The latest nightly dashboard is
 live at [ipramodi.github.io/uart-uvm-verification](https://ipramodi.github.io/uart-uvm-verification/).
 
@@ -196,8 +198,10 @@ Five bugs were planted in copies of the register block; `apb_uart_full_test` cau
 * Baud mismatch is covered: the RX driver sends some frames a few per mille fast or slow, and
   some at the exact limit the receiver can tolerate (computed from its documented sample point
   in `uart_rx.sv`). A receiver that samples even one clock off-centre fails those frames.
-* Not covered yet: break condition (rx held low), config change in the middle of a frame,
-  reset in the middle of a frame, a frame starting within half a bit of reset ending.
+* Not simulated by the block-level tests: break condition (rx held low), config change in the
+  middle of a frame, reset in the middle of a frame. The formal proofs in `../formal/` cover all
+  three.
 * Verilator notes: needs `-CFLAGS "-std=c++20 -fcoroutines"`, `+define+UVM_NO_DPI`, and `z3`
   on `PATH` for `randomize()`. It cannot report coverage per coverpoint, so the testbench uses
-  several small covergroups and reports each one.
+  several small covergroups and reports each one. It can also ignore a constraint that reaches into
+  another object, so `uart_baud_field` also enforces BAUD >= 4 in `post_randomize()`.

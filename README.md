@@ -1,6 +1,6 @@
 # UART controller + UVM verification environment
 
-![UVM regression](https://img.shields.io/badge/UVM%20regression-30%2F30%20passing-brightgreen)
+![UVM regression](https://img.shields.io/badge/UVM%20regression-33%2F33%20passing-brightgreen)
 ![coverage](https://img.shields.io/badge/functional%20coverage-100%25-brightgreen)
 
 **Live regression dashboard: [ipramodi.github.io/uart-uvm-verification](https://ipramodi.github.io/uart-uvm-verification/)** (rebuilt every night by CI)
@@ -16,16 +16,19 @@ class-based **UVM (IEEE 1800.2)** environment that runs on the open-source **Ver
 * **Checking:** reference-model scoreboards for both UART paths, a cycle-accurate register
   scoreboard that checks read data, PSLVERR and the irq pin on every APB transfer, and SVA for
   the UART and APB3 protocol rules.
-* **Coverage closure:** 6 covergroups at 100 %, mapped to an 11-item verification plan.
+* **Coverage closure:** 7 covergroups at 100 %, mapped to a 12-item verification plan.
+* **Formal verification:** SymbiYosys proofs, for all time and every divider, that the transmitter,
+  the receiver, a full loopback and the register block follow their specification (`formal/`).
 * **Proof the checks work:** planted register bugs and a mutation campaign (`mutation/`).
-* **CI:** GitHub Actions lints the RTL and runs a smoke regression on every push; a nightly
-  regression (10 tests x 3 seeds) publishes the dashboard.
+* **CI:** GitHub Actions lints the RTL, runs the formal proofs and a smoke regression on every push; a
+  nightly regression (11 tests x 3 seeds) publishes the dashboard.
 
 | Folder | What is in it |
 |---|---|
 | `rtl/` | UART transmitter, receiver, core top, APB register block, SoC-level top |
 | `tb/` | UVM testbench. **Start with [`tb/README.md`](tb/README.md)**: every file explained |
 | `plan/testplan.toml` | the verification plan |
+| `formal/` | SymbiYosys proofs. [`formal/README.md`](formal/README.md) explains what is proved and how |
 | `sim/` | `run_verilator.sh` (one test), `regress.py` (regression + dashboard) |
 | `docs/reading_guide.md` | **where to start reading**: which file to read in which order, and how to rebuild the project step by step |
 | `mutation/` | mutation testing: planted bugs that grade the testbench |
@@ -38,4 +41,7 @@ export UVM_HOME=$PWD/uvm-core/src
 cd sim
 ./run_verilator.sh apb_uart_full_test 1     # one test, one seed
 python3 regress.py                          # full regression -> regress_out/index.html
+
+pip install yowasp-yosys yices-solver
+../formal/run_formal.sh                     # every formal proof, about 1 minute
 ```
