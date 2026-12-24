@@ -1,0 +1,31 @@
+id,category,description,result,property,clock,seconds
+S01,Bit timing,every half-period is one clock too long,caught,a_sclk,4,3.4
+S02,Bit timing,half-period one clock short (except at divider 1),caught,a_sclk,4,3.3
+S03,Bit timing,divider compares only 6 bits (wrong above 64),caught,a_sclk,4,3.2
+S04,Bit timing,no minimum chip-select-high time,caught,a_busy,22,18.5
+S05,Clock mode / edges,samples and shifts on the wrong edges,caught,a_mosi,4,3.3
+S06,Clock mode / edges,always samples on the leading edge (CPHA ignored),caught,a_mosi,4,3.1
+S07,Clock mode / edges,SCLK always idles low (CPOL ignored),caught,a_sclk,3,2.9
+S08,Clock mode / edges,MOSI stuck when running at the fastest clock,caught,a_mosi,4,3.2
+S09,Clock mode / edges,CPHA=0: MOSI changes once more after the last bit,caught,a_mosi,11,4.7
+S10,Data path / bit order,LSB-first words are not mirrored before sending,caught,a_mosi,3,3.1
+S11,Data path / bit order,received LSB-first words are not mirrored back,caught,a_rx_data,12,3.9
+S12,Data path / bit order,received LSB-first word is one bit off,caught,a_rx_data,12,4.0
+S13,Data path / bit order,MSB-first alignment is only right for 8-bit words,caught,a_mosi,3,3.4
+S14,Data path / bit order,receive register not cleared: old bits above a short word,caught,a_rx_data,22,19.5
+S15,Data path / bit order,receives its own MOSI,caught,a_rx_data,12,4.5
+S16,FSM / control flow,every word is one bit short,caught,a_mosi,9,3.1
+S17,FSM / control flow,16-bit words lose their last bit,caught,a_mosi,33,132.4
+S18,FSM / control flow,chip select released after every word,caught,a_cs,12,4.0
+S19,FSM / control flow,chip select never released,caught,a_cs,12,4.2
+S20,FSM / control flow,chip selects 2 and 3 never used,caught,a_cs,3,2.9
+S21,FSM / control flow,two chip selects at once,caught,a_cs,3,2.7
+S22,Config capture,later words of a frame use the live CPHA pin,caught,a_mosi,13,4.0
+S23,Config capture,later words of a frame use the live bit-order pin,caught,a_mosi,13,4.3
+S24,Config capture,later words of a frame use the live length pin,caught,a_mosi,13,4.5
+S25,Config capture,received word uses the live bit-order pin,caught,a_rx_data,12,3.7
+S26,Handshake / responses,ready during the gap: words offered then are lost,caught,a_ready,12,4.1
+S27,Handshake / responses,only the last word of a frame is reported,caught,a_rx_valid,12,4.1
+S28,Handshake / responses,rx_valid stays high during the gap,caught,a_rx_valid,13,4.2
+S29,Reset values,chip select 0 low during reset,caught,a_cs,2,3.2
+S30,Reset values,busy during reset,caught,a_busy,2,3.0

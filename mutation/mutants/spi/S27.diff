@@ -1,7 +1,7 @@
 # S27 [Handshake / responses] only the last word of a frame is reported
 --- a/rtl/spi_controller.sv
 +++ b/rtl/spi_controller.sv
-@@ -158,7 +158,7 @@
+@@ -152,7 +152,7 @@
          HOLD: begin
            if (tick) begin
              rx_data  <= unalign(rx_sh, lsb_q, len_q);

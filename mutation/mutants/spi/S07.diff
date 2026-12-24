@@ -1,7 +1,7 @@
 # S07 [Clock mode / edges] SCLK always idles low (CPOL ignored)
 --- a/rtl/spi_controller.sv
 +++ b/rtl/spi_controller.sv
-@@ -118,7 +118,7 @@
+@@ -112,7 +112,7 @@
  
          IDLE, NEXT: begin
            div_cnt <= '0;

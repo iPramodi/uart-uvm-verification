@@ -1,7 +1,7 @@
 # S22 [Config capture] later words of a frame use the live CPHA pin
 --- a/rtl/spi_controller.sv
 +++ b/rtl/spi_controller.sv
-@@ -86,7 +86,7 @@
+@@ -80,7 +80,7 @@
    logic        a_cpha;
    logic [15:0] a_word;
    assign first  = (state == IDLE);

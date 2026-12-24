@@ -64,22 +64,16 @@ module spi_controller (
 
   // The shift register sends bit 15 first: MSB-first words are shifted up, LSB-first
   // words are bit-reversed.
-  function automatic logic [15:0] align(logic [15:0] d, logic lsb, logic [4:0] len);
-    logic [15:0] r;
-    if (lsb) for (int i = 0; i < 16; i++) r[i] = d[15 - i];
-    else     r = d << (5'd16 - len);
-    return r;
+  function automatic logic [15:0] align(input logic [15:0] d, input logic lsb, input logic [4:0] len);
+    if (lsb) for (int i = 0; i < 16; i++) align[i] = d[15 - i];
+    else     align = d << (5'd16 - len);
   endfunction
 
   // Received bits enter at bit 0; LSB-first words are bit-reversed and shifted down.
-  function automatic logic [15:0] unalign(logic [15:0] d, logic lsb, logic [4:0] len);
+  function automatic logic [15:0] unalign(input logic [15:0] d, input logic lsb, input logic [4:0] len);
     logic [15:0] r;
-    if (lsb) begin
-      for (int i = 0; i < 16; i++) r[i] = d[15 - i];
-      r = r >> (5'd16 - len);
-    end
-    else r = d;
-    return r;
+    for (int i = 0; i < 16; i++) r[i] = d[15 - i];
+    unalign = lsb ? r >> (5'd16 - len) : d;
   endfunction
 
   // First word of a frame uses the pins, later words the latched config.

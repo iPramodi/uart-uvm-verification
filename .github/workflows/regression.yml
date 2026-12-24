@@ -61,6 +61,7 @@ jobs:
           path: |
             formal/sby.log
             formal/uart_*/
+            formal/spi_i2c_*/
 
   regress:
     runs-on: ubuntu-latest

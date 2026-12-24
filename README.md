@@ -24,8 +24,8 @@ common serial protocols. All 20 tests also pass on Synopsys **VCS**, Siemens **Q
   scoreboard that checks read data, PSLVERR and the irq pin on every APB transfer, and SVA for
   the UART and APB3 protocol rules.
 * **Coverage closure:** 16 covergroups at 100 %, mapped to a 21-item verification plan.
-* **Formal verification:** SymbiYosys proofs of the UART, for all time and every divider, that the transmitter,
-  the receiver, a full loopback and the register block follow their specification (`formal/`).
+* **Formal verification:** SymbiYosys proofs, for all time and every divider, that the UART (transmitter, receiver,
+  loopback, registers), the SPI and the I2C controller follow their specification (`formal/`).
 * **Proof the checks work:** planted register bugs and mutation campaigns on all three controllers (`mutation/`).
 * **CI:** GitHub Actions lints the RTL, checks every bench with a second, stricter parser (slang), runs the
   formal proofs and a smoke regression on every push; a nightly regression (20 tests x 3 seeds) publishes

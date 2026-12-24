@@ -1,7 +1,7 @@
 # S29 [Reset values] chip select 0 low during reset
 --- a/rtl/spi_controller.sv
 +++ b/rtl/spi_controller.sv
-@@ -109,7 +109,7 @@
+@@ -103,7 +103,7 @@
        rx_valid <= 1'b0;
        sclk     <= 1'b0;
        mosi     <= 1'b0;

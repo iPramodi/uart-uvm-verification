@@ -1,7 +1,7 @@
 # S28 [Handshake / responses] rx_valid stays high during the gap
 --- a/rtl/spi_controller.sv
 +++ b/rtl/spi_controller.sv
-@@ -111,7 +111,7 @@
+@@ -105,7 +105,7 @@
        mosi     <= 1'b0;
        cs_n     <= 4'hF;
      end else begin

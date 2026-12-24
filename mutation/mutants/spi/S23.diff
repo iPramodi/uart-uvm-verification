@@ -1,7 +1,7 @@
 # S23 [Config capture] later words of a frame use the live bit-order pin
 --- a/rtl/spi_controller.sv
 +++ b/rtl/spi_controller.sv
-@@ -87,7 +87,7 @@
+@@ -81,7 +81,7 @@
    logic [15:0] a_word;
    assign first  = (state == IDLE);
    assign a_cpha = first ? cpha : cpha_q;

@@ -2,8 +2,8 @@
 # run_formal.sh - run the SymbiYosys proofs
 #   pip install yowasp-yosys yices-solver     # or install the OSS CAD Suite
 #   ./run_formal.sh                           # every proof and cover, ~1 minute
-#   ./run_formal.sh core_prove                # one task (names are in uart.sby)
-# Each task leaves a folder uart_<task>/ with the log and, for a failure or a
+#   ./run_formal.sh core_prove                # one task (names are in the .sby files)
+# Each task leaves a folder uart_<task>/ or spi_i2c_<task>/ with the log and, for a failure or a
 # cover, a waveform (engine_0/trace*.vcd).
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -22,13 +22,21 @@ fi
 command -v yices-smt2 >/dev/null || { echo "yices not found (pip install yices-solver)"; exit 1; }
 
 TASKS=("$@")
-[[ $# -gt 0 ]] || TASKS=(core_prove loopback_prove regs_prove core_cover loopback_cover regs_cover)
+[[ $# -gt 0 ]] || TASKS=(core_prove loopback_prove regs_prove core_cover loopback_cover regs_cover
+                         spi_prove spi_cover i2c_prove i2c_cover)
+UART=(); SERIAL=()
+for t in "${TASKS[@]}"; do
+  case $t in spi_*|i2c_*) SERIAL+=("$t") ;; *) UART+=("$t") ;; esac
+done
 
 rc=0
-"${SBY[@]}" -f uart.sby "${TASKS[@]}" > sby.log 2>&1 || rc=$?
+: > sby.log
+[[ ${#UART[@]}   -eq 0 ]] || "${SBY[@]}" -f uart.sby    "${UART[@]}"   >> sby.log 2>&1 || rc=$?
+[[ ${#SERIAL[@]} -eq 0 ]] || "${SBY[@]}" -f spi_i2c.sby "${SERIAL[@]}" >> sby.log 2>&1 || rc=$?
 grep -E 'ERROR|failed assertion|unreached|successful proof|DONE \(' sby.log || true
 echo
 for t in "${TASKS[@]}"; do
-  printf '%-16s %s\n' "$t" "$(cut -d' ' -f1 "uart_$t/status" 2>/dev/null || echo 'did not run')"
+  case $t in spi_*|i2c_*) d=spi_i2c_$t ;; *) d=uart_$t ;; esac
+  printf '%-16s %s\n' "$t" "$(cut -d' ' -f1 "$d/status" 2>/dev/null || echo 'did not run')"
 done
 exit $rc

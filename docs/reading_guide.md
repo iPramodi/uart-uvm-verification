@@ -118,7 +118,8 @@ interface, the items, the agents, the environment, the tests. New ideas compared
   the full regression every night.
 * `mutation/`: plants 81 bugs, one at a time, to measure how many the testbench catches.
 * `formal/`: proofs instead of simulation. Read `formal/README.md` first, then `uart_tx_props.sv`:
-  it is the transmitter's specification written as a small model plus two assertions.
+  it is the transmitter's specification written as a small model plus two assertions. `spi_fv.sv` and
+  `i2c_fv.sv` do the same for SPI and I2C.
 
 ---
 

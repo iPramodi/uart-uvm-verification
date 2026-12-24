@@ -1,7 +1,7 @@
 # S06 [Clock mode / edges] always samples on the leading edge (CPHA ignored)
 --- a/rtl/spi_controller.sv
 +++ b/rtl/spi_controller.sv
-@@ -90,7 +90,7 @@
+@@ -84,7 +84,7 @@
    assign a_word = first ? align(tx_data, lsb_first, word_len) : align(tx_data, lsb_q, len_q);
  
    logic sample_edge, last_edge;
