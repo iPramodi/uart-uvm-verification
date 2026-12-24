@@ -2329,6 +2329,16 @@ class i2c_apb_base_test extends i2c_base_test;
       rm.RSP.read(st, v);
       rm.STATUS.write(st, 32'h70);
     end
+    // the same for a CMD write around the clock on which a NACK ends the transfer
+    for (int d = 0; d < 16; d++) begin
+      rm.CMD.write(st, 12'h1E0);         // address 0x70: nobody there
+      repeat (9) @(posedge vif.scl);
+      repeat (d) @(posedge vif.clk);
+      rm.CMD.write(st, 12'h0A5);
+      wait_idle();
+      rm.RSP.read(st, v);
+      rm.STATUS.write(st, 32'h70);
+    end
   endtask
 endclass
 
