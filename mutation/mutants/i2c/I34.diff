@@ -1,7 +1,7 @@
 # I34 [Arbitration / bus busy] lost arbitration only noticed in the address byte
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -97,7 +97,11 @@
+@@ -106,7 +106,11 @@
    assign tick = run && (cnt == div_q - 16'd1);
  
    logic sending_one;

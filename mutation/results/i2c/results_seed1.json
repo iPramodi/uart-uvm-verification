@@ -14,7 +14,7 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.72
+   "wall_s": 0.47
   },
   {
    "mut": 0,
@@ -22,7 +22,7 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 3.74
+   "wall_s": 4.19
   },
   {
    "mut": 0,
@@ -30,7 +30,7 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 10.73
+   "wall_s": 9.56
   },
   {
    "mut": 0,
@@ -38,7 +38,7 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 2.18
+   "wall_s": 6.74
   },
   {
    "mut": 0,
@@ -46,7 +46,7 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 15.34
+   "wall_s": 16.02
   }
  ],
  "mutants": [
@@ -373,7 +373,7 @@
    "expected_equivalent": false,
    "killed": true,
    "killed_by": "i2c_smoke_test i2c_random_test i2c_arb_test i2c_reset_test i2c_full_test",
-   "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
+   "first_error": "SB_I2C: MISMATCH: expected STOP, bus shows START",
    "i2c_smoke_test": "FAIL",
    "i2c_random_test": "FAIL",
    "i2c_arb_test": "FAIL",
@@ -402,12 +402,12 @@
    "description": "lost arbitration never noticed in a byte",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "i2c_arb_test i2c_full_test",
-   "first_error": "SB_I2C: MISMATCH: byte 0x40 on the bus, expected 0x44",
+   "killed_by": "i2c_arb_test i2c_reset_test i2c_full_test",
+   "first_error": "SB_I2C: MISMATCH: byte 0x6c on the bus, expected 0x6d",
    "i2c_smoke_test": "PASS",
    "i2c_random_test": "PASS",
    "i2c_arb_test": "FAIL",
-   "i2c_reset_test": "PASS",
+   "i2c_reset_test": "FAIL",
    "i2c_full_test": "FAIL"
   },
   {
@@ -417,12 +417,12 @@
    "description": "lost arbitration never noticed during START",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "i2c_arb_test i2c_full_test",
+   "killed_by": "i2c_arb_test i2c_reset_test i2c_full_test",
    "first_error": "I2C_IF: the controller sent a START after somebody else already had",
    "i2c_smoke_test": "PASS",
    "i2c_random_test": "PASS",
    "i2c_arb_test": "FAIL",
-   "i2c_reset_test": "PASS",
+   "i2c_reset_test": "FAIL",
    "i2c_full_test": "FAIL"
   },
   {
@@ -432,12 +432,12 @@
    "description": "lost arbitration missed on the R/W bit",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "i2c_arb_test i2c_full_test",
+   "killed_by": "i2c_arb_test i2c_reset_test i2c_full_test",
    "first_error": "SB_I2C: MISMATCH: byte 0x6c on the bus, expected 0x6d",
    "i2c_smoke_test": "PASS",
    "i2c_random_test": "PASS",
    "i2c_arb_test": "FAIL",
-   "i2c_reset_test": "PASS",
+   "i2c_reset_test": "FAIL",
    "i2c_full_test": "FAIL"
   },
   {
@@ -462,12 +462,12 @@
    "description": "starts while another controller has the bus",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "i2c_arb_test i2c_full_test",
+   "killed_by": "i2c_arb_test i2c_reset_test i2c_full_test",
    "first_error": "SB_I2C: command taken while another controller has the bus",
    "i2c_smoke_test": "PASS",
    "i2c_random_test": "PASS",
    "i2c_arb_test": "FAIL",
-   "i2c_reset_test": "PASS",
+   "i2c_reset_test": "FAIL",
    "i2c_full_test": "FAIL"
   },
   {
@@ -477,12 +477,12 @@
    "description": "bus-busy flag also cleared by a data bit that is 1",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "i2c_arb_test i2c_full_test",
+   "killed_by": "i2c_arb_test i2c_reset_test i2c_full_test",
    "first_error": "SB_I2C: command taken while another controller has the bus",
    "i2c_smoke_test": "PASS",
    "i2c_random_test": "PASS",
    "i2c_arb_test": "FAIL",
-   "i2c_reset_test": "PASS",
+   "i2c_reset_test": "FAIL",
    "i2c_full_test": "FAIL"
   },
   {
@@ -507,12 +507,12 @@
    "description": "lost arbitration also gives a response",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "i2c_arb_test i2c_full_test",
-   "first_error": "SB_I2C_RSP: response nobody expected: EV_RSP 0x24 ACK",
+   "killed_by": "i2c_arb_test i2c_reset_test i2c_full_test",
+   "first_error": "SB_I2C_RSP: response nobody expected: EV_RSP 0x00 NACK",
    "i2c_smoke_test": "PASS",
    "i2c_random_test": "PASS",
    "i2c_arb_test": "FAIL",
-   "i2c_reset_test": "PASS",
+   "i2c_reset_test": "FAIL",
    "i2c_full_test": "FAIL"
   },
   {
@@ -534,16 +534,16 @@
    "id": "I33",
    "category": "Reset values",
    "file": "i2c_controller.sv",
-   "description": "bus counted as busy after reset",
+   "description": "bus counted as free after reset (#13)",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "i2c_smoke_test i2c_random_test i2c_arb_test i2c_reset_test i2c_full_test",
-   "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
-   "i2c_smoke_test": "FAIL",
-   "i2c_random_test": "FAIL",
-   "i2c_arb_test": "FAIL",
+   "killed_by": "i2c_reset_test",
+   "first_error": "SB_I2C: command taken while another controller has the bus",
+   "i2c_smoke_test": "PASS",
+   "i2c_random_test": "PASS",
+   "i2c_arb_test": "PASS",
    "i2c_reset_test": "FAIL",
-   "i2c_full_test": "FAIL"
+   "i2c_full_test": "PASS"
   },
   {
    "id": "I34",
@@ -552,12 +552,57 @@
    "description": "lost arbitration only noticed in the address byte",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "i2c_arb_test i2c_full_test",
-   "first_error": "SB_I2C: MISMATCH: byte 0x40 on the bus, expected 0x44",
+   "killed_by": "i2c_arb_test i2c_reset_test i2c_full_test",
+   "first_error": "SB_I2C: MISMATCH: byte 0xc7 on the bus, expected 0xff",
    "i2c_smoke_test": "PASS",
    "i2c_random_test": "PASS",
    "i2c_arb_test": "FAIL",
-   "i2c_reset_test": "PASS",
+   "i2c_reset_test": "FAIL",
+   "i2c_full_test": "FAIL"
+  },
+  {
+   "id": "I35",
+   "category": "Arbitration / bus busy",
+   "file": "i2c_controller.sv",
+   "description": "quiet bus counted as free too soon",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "i2c_arb_test i2c_reset_test i2c_full_test",
+   "first_error": "SB_I2C: command taken while another controller has the bus",
+   "i2c_smoke_test": "PASS",
+   "i2c_random_test": "PASS",
+   "i2c_arb_test": "FAIL",
+   "i2c_reset_test": "FAIL",
+   "i2c_full_test": "FAIL"
+  },
+  {
+   "id": "I36",
+   "category": "Arbitration / bus busy",
+   "file": "i2c_controller.sv",
+   "description": "quiet time added up over several bits",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "i2c_arb_test i2c_reset_test i2c_full_test",
+   "first_error": "SB_I2C: command taken while another controller has the bus",
+   "i2c_smoke_test": "PASS",
+   "i2c_random_test": "PASS",
+   "i2c_arb_test": "FAIL",
+   "i2c_reset_test": "FAIL",
+   "i2c_full_test": "FAIL"
+  },
+  {
+   "id": "I37",
+   "category": "Arbitration / bus busy",
+   "file": "i2c_controller.sv",
+   "description": "bus never free again without a STOP",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "i2c_smoke_test i2c_random_test i2c_arb_test i2c_reset_test i2c_full_test",
+   "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
+   "i2c_smoke_test": "FAIL",
+   "i2c_random_test": "FAIL",
+   "i2c_arb_test": "FAIL",
+   "i2c_reset_test": "FAIL",
    "i2c_full_test": "FAIL"
   }
  ],
@@ -568,23 +613,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "I2CMON: START hold time is 18 clocks, allowed 16 to 16",
-   "wall_s": 0.77
-  },
-  {
-   "mut": 1,
-   "test": "i2c_reset_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "I2CMON: START hold time is 14 clocks, allowed 12 to 12",
-   "wall_s": 2.08
-  },
-  {
-   "mut": 2,
-   "test": "i2c_smoke_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "I2CMON: START hold time is 14 clocks, allowed 16 to 16",
-   "wall_s": 0.77
+   "wall_s": 0.42
   },
   {
    "mut": 1,
@@ -592,7 +621,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "I2CMON: START hold time is 12 clocks, allowed 10 to 10",
-   "wall_s": 5.75
+   "wall_s": 3.68
+  },
+  {
+   "mut": 2,
+   "test": "i2c_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "I2CMON: START hold time is 14 clocks, allowed 16 to 16",
+   "wall_s": 0.47
+  },
+  {
+   "mut": 1,
+   "test": "i2c_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "I2CMON: SCL low time is 24 clocks, allowed 22 to 22",
+   "wall_s": 7.04
   },
   {
    "mut": 2,
@@ -600,15 +645,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "I2CMON: START hold time is 8 clocks, allowed 10 to 10",
-   "wall_s": 6.14
-  },
-  {
-   "mut": 2,
-   "test": "i2c_reset_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "I2CMON: START hold time is 10 clocks, allowed 12 to 12",
-   "wall_s": 1.53
+   "wall_s": 3.22
   },
   {
    "mut": 1,
@@ -616,7 +653,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "I2CMON: SCL low time is 10 clocks, allowed 8 to 8",
-   "wall_s": 15.26
+   "wall_s": 11.56
+  },
+  {
+   "mut": 2,
+   "test": "i2c_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "I2CMON: SCL low time is 20 clocks, allowed 22 to 22",
+   "wall_s": 7.55
   },
   {
    "mut": 3,
@@ -624,7 +669,7 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.82
+   "wall_s": 0.52
   },
   {
    "mut": 2,
@@ -632,7 +677,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "I2CMON: SCL low time is 6 clocks, allowed 8 to 8",
-   "wall_s": 10.46
+   "wall_s": 8.65
   },
   {
    "mut": 3,
@@ -640,7 +685,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "I2CMON: START hold time is 16 clocks, allowed 10 to 10",
-   "wall_s": 3.32
+   "wall_s": 3.93
   },
   {
    "mut": 1,
@@ -648,7 +693,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "I2CMON: SCL low time is 10 clocks, allowed 8 to 8",
-   "wall_s": 19.95
+   "wall_s": 19.13
+  },
+  {
+   "mut": 3,
+   "test": "i2c_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "I2CMON: SCL low time is 16 clocks, allowed 22 to 22",
+   "wall_s": 6.14
+  },
+  {
+   "mut": 4,
+   "test": "i2c_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.37
   },
   {
    "mut": 2,
@@ -656,10 +717,34 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "I2CMON: SCL low time is 6 clocks, allowed 8 to 8",
-   "wall_s": 13.52
+   "wall_s": 16.37
+  },
+  {
+   "mut": 3,
+   "test": "i2c_arb_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "I2CMON: SCL high time is 18 clocks, allowed 8 to 12",
+   "wall_s": 12.36
+  },
+  {
+   "mut": 3,
+   "test": "i2c_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "I2CMON: SCL high time is 18 clocks, allowed 8 to 12",
+   "wall_s": 16.02
   },
   {
    "mut": 4,
+   "test": "i2c_arb_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C_RSP: response nobody expected: EV_RSP 0x20 NACK",
+   "wall_s": 41.43
+  },
+  {
+   "mut": 5,
    "test": "i2c_smoke_test",
    "seed": 1,
    "status": "PASS",
@@ -667,68 +752,28 @@
    "wall_s": 0.32
   },
   {
-   "mut": 3,
-   "test": "i2c_arb_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "I2CMON: SCL high time is 18 clocks, allowed 8 to 12",
-   "wall_s": 34.3
-  },
-  {
-   "mut": 3,
-   "test": "i2c_reset_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "I2CMON: START hold time is 16 clocks, allowed 12 to 12",
-   "wall_s": 31.3
-  },
-  {
-   "mut": 3,
-   "test": "i2c_full_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "I2CMON: SCL high time is 18 clocks, allowed 8 to 12",
-   "wall_s": 34.04
-  },
-  {
    "mut": 4,
    "test": "i2c_random_test",
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C_RSP: response nobody expected: EV_RSP 0x20 NACK",
-   "wall_s": 31.41
-  },
-  {
-   "mut": 5,
-   "test": "i2c_smoke_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.31
+   "wall_s": 44.18
   },
   {
    "mut": 4,
    "test": "i2c_reset_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_I2C_RSP: response nobody expected: EV_RSP 0x64 NACK",
-   "wall_s": 31.09
-  },
-  {
-   "mut": 4,
-   "test": "i2c_arb_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_I2C_ARB: no reason for it: arbitration lost at bit 3 of byte 0",
-   "wall_s": 33.0
+   "first_error": "SB_I2C_ARB: no reason for it: arbitration lost at bit 5 of byte 0",
+   "wall_s": 46.12
   },
   {
    "mut": 4,
    "test": "i2c_full_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_I2C_ARB: no reason for it: arbitration lost at bit 3 of byte 0",
-   "wall_s": 33.04
+   "first_error": "SB_I2C_RSP: response nobody expected: EV_RSP 0x20 NACK",
+   "wall_s": 48.38
   },
   {
    "mut": 5,
@@ -736,7 +781,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C_RSP: response nobody expected: EV_RSP 0x6d ACK",
-   "wall_s": 31.93
+   "wall_s": 44.08
   },
   {
    "mut": 6,
@@ -744,7 +789,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C: MISMATCH: byte 0xff on the bus, expected 0xa0",
-   "wall_s": 0.17
+   "wall_s": 0.37
+  },
+  {
+   "mut": 5,
+   "test": "i2c_arb_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C_RSP: response nobody expected: EV_RSP 0x6d ACK",
+   "wall_s": 44.28
   },
   {
    "mut": 6,
@@ -752,15 +805,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C: MISMATCH: byte 0xff on the bus, expected 0xf6",
-   "wall_s": 2.22
+   "wall_s": 2.97
   },
   {
-   "mut": 6,
-   "test": "i2c_arb_test",
+   "mut": 5,
+   "test": "i2c_reset_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_I2C_ARB: no reason for it: arbitration lost at bit 4 of byte 0",
-   "wall_s": 9.0
+   "first_error": "SB_I2C_RSP: response nobody expected: EV_RSP 0x02 ACK",
+   "wall_s": 44.76
   },
   {
    "mut": 6,
@@ -768,15 +821,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C: MISMATCH: byte 0x00 on the bus, expected 0x64",
-   "wall_s": 0.77
-  },
-  {
-   "mut": 5,
-   "test": "i2c_arb_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_I2C_RSP: response nobody expected: EV_RSP 0x24 ACK",
-   "wall_s": 35.79
+   "wall_s": 8.79
   },
   {
    "mut": 7,
@@ -784,15 +829,47 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C: the controller pulled SDA while the target was sending: EV_BYTE 0x04 ACK",
-   "wall_s": 0.67
+   "wall_s": 0.47
+  },
+  {
+   "mut": 6,
+   "test": "i2c_arb_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C_ARB: no reason for it: arbitration lost at bit 4 of byte 0",
+   "wall_s": 12.81
   },
   {
    "mut": 5,
+   "test": "i2c_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C_RSP: response nobody expected: EV_RSP 0x6d ACK",
+   "wall_s": 45.35
+  },
+  {
+   "mut": 7,
+   "test": "i2c_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C: the controller pulled SDA while the target was sending: EV_BYTE 0x92 NACK",
+   "wall_s": 3.48
+  },
+  {
+   "mut": 7,
+   "test": "i2c_arb_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C: the controller pulled SDA while the target was sending: EV_BYTE 0x10 NACK",
+   "wall_s": 10.8
+  },
+  {
+   "mut": 7,
    "test": "i2c_reset_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_I2C_RSP: response nobody expected: EV_RSP 0xa6 ACK",
-   "wall_s": 35.67
+   "first_error": "SB_I2C: the controller pulled SDA while the target was sending: EV_BYTE 0x01 NACK",
+   "wall_s": 9.19
   },
   {
    "mut": 6,
@@ -800,47 +877,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C_ARB: no reason for it: arbitration lost at bit 4 of byte 0",
-   "wall_s": 21.03
-  },
-  {
-   "mut": 7,
-   "test": "i2c_random_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_I2C: the controller pulled SDA while the target was sending: EV_BYTE 0x92 NACK",
-   "wall_s": 3.23
-  },
-  {
-   "mut": 7,
-   "test": "i2c_reset_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_I2C: the controller pulled SDA while the target was sending: EV_BYTE 0x24 NACK",
-   "wall_s": 1.52
-  },
-  {
-   "mut": 5,
-   "test": "i2c_full_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_I2C_RSP: response nobody expected: EV_RSP 0x24 ACK",
-   "wall_s": 40.19
-  },
-  {
-   "mut": 7,
-   "test": "i2c_arb_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_I2C: the controller pulled SDA while the target was sending: EV_BYTE 0x92 NACK",
-   "wall_s": 14.32
+   "wall_s": 20.49
   },
   {
    "mut": 7,
    "test": "i2c_full_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_I2C: the controller pulled SDA while the target was sending: EV_BYTE 0x92 NACK",
-   "wall_s": 22.38
+   "first_error": "SB_I2C: the controller pulled SDA while the target was sending: EV_BYTE 0x10 NACK",
+   "wall_s": 16.07
   },
   {
    "mut": 8,
@@ -848,7 +893,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C_ARB: no reason for it: arbitration lost at bit 0 of byte 0",
-   "wall_s": 90.0
+   "wall_s": 85.37
+  },
+  {
+   "mut": 8,
+   "test": "i2c_arb_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C_ARB: no reason for it: arbitration lost at bit 3 of byte 0",
+   "wall_s": 86.13
   },
   {
    "mut": 8,
@@ -856,7 +909,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C_ARB: no reason for it: arbitration lost at bit 3 of byte 0",
-   "wall_s": 90.0
+   "wall_s": 87.01
   },
   {
    "mut": 9,
@@ -868,11 +921,11 @@
   },
   {
    "mut": 8,
-   "test": "i2c_arb_test",
+   "test": "i2c_reset_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_I2C_ARB: no reason for it: arbitration lost at bit 3 of byte 0",
-   "wall_s": 90.01
+   "first_error": "SB_I2C_ARB: no reason for it: arbitration lost at bit 1 of byte 0",
+   "wall_s": 85.47
   },
   {
    "mut": 9,
@@ -880,39 +933,31 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C_RSP: MISMATCH: expected EV_RSP 0xff ACK, got EV_RSP 0xfe ACK",
-   "wall_s": 4.94
+   "wall_s": 4.56
   },
   {
    "mut": 9,
    "test": "i2c_reset_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_I2C_RSP: MISMATCH: expected EV_RSP 0x74 ACK, got EV_RSP 0xe9 ACK",
-   "wall_s": 1.73
-  },
-  {
-   "mut": 8,
-   "test": "i2c_reset_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_I2C_ARB: no reason for it: arbitration lost at bit 1 of byte 0",
-   "wall_s": 90.01
+   "first_error": "SB_I2C_RSP: MISMATCH: expected EV_RSP 0x99 ACK, got EV_RSP 0x33 ACK",
+   "wall_s": 6.74
   },
   {
    "mut": 9,
    "test": "i2c_arb_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_I2C_RSP: MISMATCH: expected EV_RSP 0xff ACK, got EV_RSP 0xfe ACK",
-   "wall_s": 11.34
+   "first_error": "SB_I2C_RSP: MISMATCH: expected EV_RSP 0x74 ACK, got EV_RSP 0xe9 ACK",
+   "wall_s": 10.87
   },
   {
    "mut": 9,
    "test": "i2c_full_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_I2C_RSP: MISMATCH: expected EV_RSP 0xff ACK, got EV_RSP 0xfe ACK",
-   "wall_s": 19.44
+   "first_error": "SB_I2C_RSP: MISMATCH: expected EV_RSP 0x74 ACK, got EV_RSP 0xe9 ACK",
+   "wall_s": 17.37
   },
   {
    "mut": 10,
@@ -920,7 +965,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C_RSP: response nobody expected: EV_RSP 0xa0 ACK",
-   "wall_s": 39.41
+   "wall_s": 42.96
   },
   {
    "mut": 10,
@@ -928,7 +973,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C_RSP: response nobody expected: EV_RSP 0xf6 ACK",
-   "wall_s": 40.36
+   "wall_s": 45.28
   },
   {
    "mut": 10,
@@ -936,7 +981,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C_RSP: response nobody expected: EV_RSP 0xf6 ACK",
-   "wall_s": 38.19
+   "wall_s": 41.02
   },
   {
    "mut": 8,
@@ -944,7 +989,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C_ARB: no reason for it: arbitration lost at bit 3 of byte 0",
-   "wall_s": 83.27
+   "wall_s": 86.11
   },
   {
    "mut": 10,
@@ -952,7 +997,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C_RSP: response nobody expected: EV_RSP 0x64 ACK",
-   "wall_s": 31.07
+   "wall_s": 42.44
   },
   {
    "mut": 10,
@@ -960,15 +1005,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C_RSP: response nobody expected: EV_RSP 0xf6 ACK",
-   "wall_s": 33.37
-  },
-  {
-   "mut": 11,
-   "test": "i2c_reset_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_I2C: unexpected on the bus: STOP",
-   "wall_s": 0.97
+   "wall_s": 45.38
   },
   {
    "mut": 11,
@@ -976,7 +1013,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C: unexpected on the bus: STOP",
-   "wall_s": 31.17
+   "wall_s": 45.27
+  },
+  {
+   "mut": 11,
+   "test": "i2c_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C: unexpected on the bus: STOP",
+   "wall_s": 38.16
   },
   {
    "mut": 12,
@@ -984,7 +1029,7 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.36
+   "wall_s": 0.32
   },
   {
    "mut": 12,
@@ -1000,23 +1045,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C_RSP: MISMATCH: expected EV_RSP 0xf6 NACK, got EV_RSP 0xf6 ACK",
-   "wall_s": 6.94
+   "wall_s": 6.04
+  },
+  {
+   "mut": 11,
+   "test": "i2c_arb_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C: unexpected on the bus: STOP",
+   "wall_s": 40.91
   },
   {
    "mut": 12,
    "test": "i2c_reset_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_I2C_RSP: MISMATCH: expected EV_RSP 0x20 NACK, got EV_RSP 0x20 ACK",
-   "wall_s": 0.97
-  },
-  {
-   "mut": 11,
-   "test": "i2c_random_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_I2C: unexpected on the bus: STOP",
-   "wall_s": 31.22
+   "first_error": "SB_I2C_RSP: MISMATCH: expected EV_RSP 0x84 NACK, got EV_RSP 0x84 ACK",
+   "wall_s": 7.67
   },
   {
    "mut": 13,
@@ -1024,7 +1069,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C_RSP: MISMATCH: expected EV_RSP 0xd0 ACK, got EV_RSP 0xd0 NACK",
-   "wall_s": 0.32
+   "wall_s": 0.52
+  },
+  {
+   "mut": 11,
+   "test": "i2c_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C: unexpected on the bus: STOP",
+   "wall_s": 41.33
   },
   {
    "mut": 13,
@@ -1032,7 +1085,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C_RSP: MISMATCH: expected EV_RSP 0xff ACK, got EV_RSP 0xff NACK",
-   "wall_s": 2.88
+   "wall_s": 3.48
+  },
+  {
+   "mut": 11,
+   "test": "i2c_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C: unexpected on the bus: STOP",
+   "wall_s": 41.89
   },
   {
    "mut": 12,
@@ -1040,39 +1101,31 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C_RSP: MISMATCH: expected EV_RSP 0xf6 NACK, got EV_RSP 0xf6 ACK",
-   "wall_s": 11.2
+   "wall_s": 14.05
   },
   {
    "mut": 13,
    "test": "i2c_reset_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_I2C_RSP: MISMATCH: expected EV_RSP 0x74 ACK, got EV_RSP 0x74 NACK",
-   "wall_s": 0.92
-  },
-  {
-   "mut": 11,
-   "test": "i2c_arb_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_I2C: unexpected on the bus: EV_BYTE 0x11 NACK",
-   "wall_s": 33.14
-  },
-  {
-   "mut": 11,
-   "test": "i2c_full_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_I2C: unexpected on the bus: EV_BYTE 0x11 NACK",
-   "wall_s": 33.84
+   "first_error": "SB_I2C_RSP: MISMATCH: expected EV_RSP 0x99 ACK, got EV_RSP 0x99 NACK",
+   "wall_s": 45.51
   },
   {
    "mut": 13,
    "test": "i2c_arb_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_I2C_RSP: MISMATCH: expected EV_RSP 0xff ACK, got EV_RSP 0xff NACK",
-   "wall_s": 33.8
+   "first_error": "SB_I2C_RSP: MISMATCH: expected EV_RSP 0x74 ACK, got EV_RSP 0x74 NACK",
+   "wall_s": 48.87
+  },
+  {
+   "mut": 13,
+   "test": "i2c_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C_RSP: MISMATCH: expected EV_RSP 0x74 ACK, got EV_RSP 0x74 NACK",
+   "wall_s": 44.3
   },
   {
    "mut": 14,
@@ -1080,15 +1133,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C: MISMATCH: controller drove ACK bit 0 after a read byte, expected 1",
-   "wall_s": 32.44
-  },
-  {
-   "mut": 13,
-   "test": "i2c_full_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_I2C_RSP: MISMATCH: expected EV_RSP 0xff ACK, got EV_RSP 0xff NACK",
-   "wall_s": 33.99
+   "wall_s": 43.55
   },
   {
    "mut": 14,
@@ -1096,7 +1141,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C: MISMATCH: controller drove ACK bit 0 after a read byte, expected 1",
-   "wall_s": 32.09
+   "wall_s": 43.14
   },
   {
    "mut": 15,
@@ -1112,31 +1157,31 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C: MISMATCH: controller drove ACK bit 1 after a read byte, expected 0",
-   "wall_s": 2.22
+   "wall_s": 2.77
   },
   {
-   "mut": 15,
+   "mut": 14,
    "test": "i2c_arb_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_I2C: MISMATCH: controller drove ACK bit 1 after a read byte, expected 0",
-   "wall_s": 6.68
+   "first_error": "SB_I2C: MISMATCH: controller drove ACK bit 0 after a read byte, expected 1",
+   "wall_s": 46.55
   },
   {
-   "mut": 15,
+   "mut": 14,
    "test": "i2c_reset_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_I2C: MISMATCH: controller drove ACK bit 1 after a read byte, expected 0",
-   "wall_s": 0.82
+   "first_error": "SB_I2C: MISMATCH: controller drove ACK bit 0 after a read byte, expected 1",
+   "wall_s": 45.3
   },
   {
-   "mut": 15,
+   "mut": 14,
    "test": "i2c_full_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_I2C: MISMATCH: controller drove ACK bit 1 after a read byte, expected 0",
-   "wall_s": 10.75
+   "first_error": "SB_I2C: MISMATCH: controller drove ACK bit 0 after a read byte, expected 1",
+   "wall_s": 44.69
   },
   {
    "mut": 16,
@@ -1147,20 +1192,28 @@
    "wall_s": 0.32
   },
   {
-   "mut": 14,
-   "test": "i2c_arb_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_I2C: MISMATCH: controller drove ACK bit 0 after a read byte, expected 1",
-   "wall_s": 33.09
-  },
-  {
    "mut": 16,
    "test": "i2c_random_test",
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C: the controller pulled SDA while the target was sending: EV_BYTE 0xf6 ACK",
-   "wall_s": 2.52
+   "wall_s": 2.57
+  },
+  {
+   "mut": 15,
+   "test": "i2c_arb_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C: MISMATCH: controller drove ACK bit 1 after a read byte, expected 0",
+   "wall_s": 8.15
+  },
+  {
+   "mut": 15,
+   "test": "i2c_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C: MISMATCH: controller drove ACK bit 1 after a read byte, expected 0",
+   "wall_s": 5.43
   },
   {
    "mut": 16,
@@ -1168,15 +1221,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C: the controller pulled SDA while the target was sending: EV_BYTE 0x64 ACK",
-   "wall_s": 1.02
+   "wall_s": 5.44
   },
   {
-   "mut": 14,
-   "test": "i2c_reset_test",
+   "mut": 16,
+   "test": "i2c_arb_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_I2C: MISMATCH: controller drove ACK bit 0 after a read byte, expected 1",
-   "wall_s": 31.98
+   "first_error": "SB_I2C: the controller pulled SDA while the target was sending: EV_BYTE 0xf6 ACK",
+   "wall_s": 6.19
   },
   {
    "mut": 17,
@@ -1187,20 +1240,12 @@
    "wall_s": 0.32
   },
   {
-   "mut": 14,
+   "mut": 15,
    "test": "i2c_full_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_I2C: MISMATCH: controller drove ACK bit 0 after a read byte, expected 1",
-   "wall_s": 32.88
-  },
-  {
-   "mut": 16,
-   "test": "i2c_arb_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_I2C: the controller pulled SDA while the target was sending: EV_BYTE 0xf6 ACK",
-   "wall_s": 6.79
+   "first_error": "SB_I2C: MISMATCH: controller drove ACK bit 1 after a read byte, expected 0",
+   "wall_s": 11.3
   },
   {
    "mut": 16,
@@ -1208,7 +1253,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C: the controller pulled SDA while the target was sending: EV_BYTE 0xf6 ACK",
-   "wall_s": 12.55
+   "wall_s": 10.79
   },
   {
    "mut": 17,
@@ -1216,7 +1261,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
-   "wall_s": 31.24
+   "wall_s": 39.19
   },
   {
    "mut": 18,
@@ -1228,19 +1273,11 @@
   },
   {
    "mut": 17,
-   "test": "i2c_reset_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
-   "wall_s": 29.48
-  },
-  {
-   "mut": 17,
    "test": "i2c_arb_test",
    "seed": 1,
    "status": "FAIL",
    "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
-   "wall_s": 33.24
+   "wall_s": 41.67
   },
   {
    "mut": 18,
@@ -1248,7 +1285,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "I2CMON: bus free time is 36 clocks, allowed 64 to 4294967295",
-   "wall_s": 2.53
+   "wall_s": 3.37
+  },
+  {
+   "mut": 17,
+   "test": "i2c_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
+   "wall_s": 44.74
   },
   {
    "mut": 18,
@@ -1256,7 +1301,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "I2CMON: bus free time is 17 clocks, allowed 26 to 4294967295",
-   "wall_s": 0.92
+   "wall_s": 5.99
   },
   {
    "mut": 19,
@@ -1264,7 +1309,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C: MISMATCH: expected repeated START, bus shows EV_BYTE 0xa1 ACK",
-   "wall_s": 0.32
+   "wall_s": 0.47
+  },
+  {
+   "mut": 18,
+   "test": "i2c_arb_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "I2CMON: bus free time is 11 clocks, allowed 14 to 4294967295",
+   "wall_s": 8.49
   },
   {
    "mut": 19,
@@ -1272,23 +1325,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C: MISMATCH: expected repeated START, bus shows EV_BYTE 0x3e NACK",
-   "wall_s": 2.13
-  },
-  {
-   "mut": 18,
-   "test": "i2c_arb_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "I2CMON: bus free time is 39 clocks, allowed 70 to 4294967295",
-   "wall_s": 6.73
-  },
-  {
-   "mut": 19,
-   "test": "i2c_reset_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_I2C: MISMATCH: expected repeated START, bus shows EV_BYTE 0x37 ACK",
-   "wall_s": 0.87
+   "wall_s": 2.33
   },
   {
    "mut": 17,
@@ -1296,7 +1333,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
-   "wall_s": 32.77
+   "wall_s": 46.25
+  },
+  {
+   "mut": 19,
+   "test": "i2c_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C: MISMATCH: expected repeated START, bus shows EV_BYTE 0x37 ACK",
+   "wall_s": 6.9
   },
   {
    "mut": 20,
@@ -1304,7 +1349,7 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.32
+   "wall_s": 0.47
   },
   {
    "mut": 19,
@@ -1312,7 +1357,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C: MISMATCH: expected repeated START, bus shows EV_BYTE 0x3e NACK",
-   "wall_s": 7.29
+   "wall_s": 10.85
   },
   {
    "mut": 20,
@@ -1320,23 +1365,23 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 2.58
+   "wall_s": 3.43
   },
   {
    "mut": 18,
    "test": "i2c_full_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "I2CMON: bus free time is 39 clocks, allowed 70 to 4294967295",
-   "wall_s": 11.6
+   "first_error": "I2CMON: bus free time is 11 clocks, allowed 14 to 4294967295",
+   "wall_s": 16.52
   },
   {
-   "mut": 20,
-   "test": "i2c_reset_test",
+   "mut": 19,
+   "test": "i2c_full_test",
    "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.97
+   "status": "FAIL",
+   "first_error": "SB_I2C: MISMATCH: expected repeated START, bus shows EV_BYTE 0x3e NACK",
+   "wall_s": 14.72
   },
   {
    "mut": 21,
@@ -1344,7 +1389,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "I2CMON: START hold time is 8 clocks, allowed 16 to 16",
-   "wall_s": 0.36
+   "wall_s": 0.47
+  },
+  {
+   "mut": 20,
+   "test": "i2c_reset_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 6.29
   },
   {
    "mut": 21,
@@ -1352,7 +1405,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "I2CMON: START hold time is 5 clocks, allowed 10 to 10",
-   "wall_s": 2.58
+   "wall_s": 3.88
   },
   {
    "mut": 20,
@@ -1360,31 +1413,23 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 7.54
-  },
-  {
-   "mut": 19,
-   "test": "i2c_full_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_I2C: MISMATCH: expected repeated START, bus shows EV_BYTE 0x3e NACK",
-   "wall_s": 12.82
+   "wall_s": 10.46
   },
   {
    "mut": 21,
    "test": "i2c_reset_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "I2CMON: START hold time is 6 clocks, allowed 12 to 12",
-   "wall_s": 0.92
+   "first_error": "I2CMON: START hold time is 13 clocks, allowed 26 to 26",
+   "wall_s": 7.84
   },
   {
-   "mut": 21,
-   "test": "i2c_arb_test",
+   "mut": 22,
+   "test": "i2c_smoke_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "I2CMON: START hold time is 4 clocks, allowed 8 to 8",
-   "wall_s": 7.43
+   "first_error": "SB_I2C: MISMATCH: expected STOP, bus shows START",
+   "wall_s": 0.47
   },
   {
    "mut": 20,
@@ -1392,31 +1437,31 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 12.6
+   "wall_s": 16.58
   },
   {
    "mut": 21,
-   "test": "i2c_full_test",
+   "test": "i2c_arb_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "I2CMON: START hold time is 4 clocks, allowed 8 to 8",
-   "wall_s": 11.9
-  },
-  {
-   "mut": 22,
-   "test": "i2c_smoke_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
-   "wall_s": 31.09
+   "first_error": "I2CMON: START hold time is 7 clocks, allowed 14 to 14",
+   "wall_s": 11.35
   },
   {
    "mut": 22,
    "test": "i2c_random_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
-   "wall_s": 31.33
+   "first_error": "SB_I2C: MISMATCH: expected STOP, bus shows START",
+   "wall_s": 3.93
+  },
+  {
+   "mut": 22,
+   "test": "i2c_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C: MISMATCH: expected STOP, bus shows START",
+   "wall_s": 7.79
   },
   {
    "mut": 23,
@@ -1424,7 +1469,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "I2CMON: STOP setup time is 8 clocks, allowed 16 to 20",
-   "wall_s": 0.32
+   "wall_s": 0.52
+  },
+  {
+   "mut": 21,
+   "test": "i2c_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "I2CMON: START hold time is 7 clocks, allowed 14 to 14",
+   "wall_s": 17.14
+  },
+  {
+   "mut": 22,
+   "test": "i2c_arb_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C: MISMATCH: expected STOP, bus shows START",
+   "wall_s": 9.81
   },
   {
    "mut": 23,
@@ -1432,47 +1493,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "I2CMON: STOP setup time is 5 clocks, allowed 10 to 14",
-   "wall_s": 2.42
-  },
-  {
-   "mut": 22,
-   "test": "i2c_arb_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
-   "wall_s": 32.99
-  },
-  {
-   "mut": 22,
-   "test": "i2c_reset_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
-   "wall_s": 31.79
-  },
-  {
-   "mut": 22,
-   "test": "i2c_full_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
-   "wall_s": 33.25
-  },
-  {
-   "mut": 24,
-   "test": "i2c_smoke_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.36
-  },
-  {
-   "mut": 24,
-   "test": "i2c_random_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 2.58
+   "wall_s": 3.68
   },
   {
    "mut": 23,
@@ -1480,26 +1501,10 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "I2CMON: STOP setup time is 11 clocks, allowed 22 to 26",
-   "wall_s": 30.84
+   "wall_s": 7.34
   },
   {
    "mut": 24,
-   "test": "i2c_reset_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.92
-  },
-  {
-   "mut": 24,
-   "test": "i2c_arb_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_I2C: MISMATCH: byte 0x40 on the bus, expected 0x44",
-   "wall_s": 5.03
-  },
-  {
-   "mut": 25,
    "test": "i2c_smoke_test",
    "seed": 1,
    "status": "PASS",
@@ -1507,36 +1512,84 @@
    "wall_s": 0.32
   },
   {
-   "mut": 25,
-   "test": "i2c_random_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 2.43
-  },
-  {
    "mut": 23,
    "test": "i2c_arb_test",
    "seed": 1,
    "status": "FAIL",
    "first_error": "I2CMON: STOP setup time is 4 clocks, allowed 8 to 12",
-   "wall_s": 38.28
+   "wall_s": 8.7
+  },
+  {
+   "mut": 24,
+   "test": "i2c_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 2.47
+  },
+  {
+   "mut": 22,
+   "test": "i2c_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C: MISMATCH: expected STOP, bus shows START",
+   "wall_s": 16.67
+  },
+  {
+   "mut": 24,
+   "test": "i2c_arb_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C: MISMATCH: byte 0x6c on the bus, expected 0x6d",
+   "wall_s": 4.98
+  },
+  {
+   "mut": 25,
+   "test": "i2c_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.31
+  },
+  {
+   "mut": 24,
+   "test": "i2c_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C: MISMATCH: byte 0x04 on the bus, expected 0x84",
+   "wall_s": 3.58
+  },
+  {
+   "mut": 25,
+   "test": "i2c_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 2.82
+  },
+  {
+   "mut": 23,
+   "test": "i2c_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "I2CMON: STOP setup time is 4 clocks, allowed 8 to 12",
+   "wall_s": 13.62
   },
   {
    "mut": 25,
    "test": "i2c_reset_test",
    "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.92
+   "status": "FAIL",
+   "first_error": "I2C_IF: the controller sent a START after somebody else already had",
+   "wall_s": 5.38
   },
   {
-   "mut": 24,
-   "test": "i2c_full_test",
+   "mut": 25,
+   "test": "i2c_arb_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_I2C: MISMATCH: byte 0x40 on the bus, expected 0x44",
-   "wall_s": 7.94
+   "first_error": "I2C_IF: the controller sent a START after somebody else already had",
+   "wall_s": 8.11
   },
   {
    "mut": 26,
@@ -1544,7 +1597,15 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.32
+   "wall_s": 0.67
+  },
+  {
+   "mut": 24,
+   "test": "i2c_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C: MISMATCH: byte 0x6c on the bus, expected 0x6d",
+   "wall_s": 11.76
   },
   {
    "mut": 26,
@@ -1552,31 +1613,15 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 2.63
-  },
-  {
-   "mut": 25,
-   "test": "i2c_arb_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "I2C_IF: the controller sent a START after somebody else already had",
-   "wall_s": 6.23
-  },
-  {
-   "mut": 23,
-   "test": "i2c_full_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "I2CMON: STOP setup time is 4 clocks, allowed 8 to 12",
-   "wall_s": 39.07
+   "wall_s": 3.03
   },
   {
    "mut": 26,
    "test": "i2c_reset_test",
    "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.92
+   "status": "FAIL",
+   "first_error": "SB_I2C: MISMATCH: byte 0x60 on the bus, expected 0x61",
+   "wall_s": 6.68
   },
   {
    "mut": 25,
@@ -1584,7 +1629,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "I2C_IF: the controller sent a START after somebody else already had",
-   "wall_s": 10.55
+   "wall_s": 14.21
   },
   {
    "mut": 26,
@@ -1592,7 +1637,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C: MISMATCH: byte 0x6c on the bus, expected 0x6d",
-   "wall_s": 6.88
+   "wall_s": 9.49
   },
   {
    "mut": 26,
@@ -1600,7 +1645,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C: MISMATCH: byte 0x6c on the bus, expected 0x6d",
-   "wall_s": 11.09
+   "wall_s": 13.86
   },
   {
    "mut": 27,
@@ -1608,7 +1653,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C_ARB: no reason for it: arbitration lost at bit 1 of byte 1",
-   "wall_s": 31.77
+   "wall_s": 42.62
   },
   {
    "mut": 27,
@@ -1616,7 +1661,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C_ARB: no reason for it: arbitration lost at bit 2 of byte 2",
-   "wall_s": 37.0
+   "wall_s": 44.08
   },
   {
    "mut": 28,
@@ -1624,15 +1669,15 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.58
+   "wall_s": 0.67
   },
   {
    "mut": 27,
    "test": "i2c_arb_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_I2C_ARB: no reason for it: arbitration lost at bit 2 of byte 2",
-   "wall_s": 41.67
+   "first_error": "SB_I2C_ARB: no reason for it: arbitration lost at bit 0 of byte 1",
+   "wall_s": 44.58
   },
   {
    "mut": 28,
@@ -1640,23 +1685,23 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 6.75
-  },
-  {
-   "mut": 28,
-   "test": "i2c_reset_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 2.04
+   "wall_s": 2.83
   },
   {
    "mut": 27,
    "test": "i2c_reset_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_I2C_ARB: no reason for it: arbitration lost at bit 6 of byte 1",
-   "wall_s": 43.13
+   "first_error": "SB_I2C_ARB: no reason for it: arbitration lost at bit 2 of byte 1",
+   "wall_s": 42.22
+  },
+  {
+   "mut": 28,
+   "test": "i2c_arb_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C: command taken while another controller has the bus",
+   "wall_s": 6.64
   },
   {
    "mut": 29,
@@ -1664,15 +1709,15 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.82
+   "wall_s": 0.47
   },
   {
    "mut": 28,
-   "test": "i2c_arb_test",
+   "test": "i2c_reset_test",
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C: command taken while another controller has the bus",
-   "wall_s": 11.34
+   "wall_s": 7.04
   },
   {
    "mut": 29,
@@ -1680,15 +1725,15 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 5.23
+   "wall_s": 2.77
   },
   {
    "mut": 29,
    "test": "i2c_reset_test",
    "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 1.77
+   "status": "FAIL",
+   "first_error": "SB_I2C: command taken while another controller has the bus",
+   "wall_s": 3.98
   },
   {
    "mut": 29,
@@ -1696,7 +1741,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C: command taken while another controller has the bus",
-   "wall_s": 7.91
+   "wall_s": 5.33
   },
   {
    "mut": 28,
@@ -1704,7 +1749,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C: command taken while another controller has the bus",
-   "wall_s": 16.63
+   "wall_s": 9.89
   },
   {
    "mut": 29,
@@ -1712,23 +1757,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_I2C: command taken while another controller has the bus",
-   "wall_s": 13.25
+   "wall_s": 9.34
   },
   {
    "mut": 27,
    "test": "i2c_full_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_I2C_ARB: no reason for it: arbitration lost at bit 2 of byte 2",
-   "wall_s": 50.0
-  },
-  {
-   "mut": 30,
-   "test": "i2c_smoke_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
-   "wall_s": 33.48
+   "first_error": "SB_I2C_ARB: no reason for it: arbitration lost at bit 0 of byte 1",
+   "wall_s": 36.79
   },
   {
    "mut": 30,
@@ -1736,7 +1773,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
-   "wall_s": 33.28
+   "wall_s": 34.52
+  },
+  {
+   "mut": 30,
+   "test": "i2c_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
+   "wall_s": 35.25
   },
   {
    "mut": 31,
@@ -1744,7 +1789,7 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.42
+   "wall_s": 0.39
   },
   {
    "mut": 31,
@@ -1752,7 +1797,15 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 4.25
+   "wall_s": 3.09
+  },
+  {
+   "mut": 31,
+   "test": "i2c_arb_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C_RSP: response nobody expected: EV_RSP 0x00 NACK",
+   "wall_s": 8.67
   },
   {
    "mut": 30,
@@ -1760,15 +1813,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
-   "wall_s": 36.6
+   "wall_s": 40.5
   },
   {
    "mut": 31,
    "test": "i2c_reset_test",
    "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 1.57
+   "status": "FAIL",
+   "first_error": "SB_I2C_RSP: response nobody expected: EV_RSP 0xbe ACK",
+   "wall_s": 8.94
+  },
+  {
+   "mut": 31,
+   "test": "i2c_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C_RSP: response nobody expected: EV_RSP 0x00 NACK",
+   "wall_s": 19.18
   },
   {
    "mut": 30,
@@ -1776,23 +1837,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
-   "wall_s": 34.37
-  },
-  {
-   "mut": 31,
-   "test": "i2c_arb_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_I2C_RSP: response nobody expected: EV_RSP 0x24 ACK",
-   "wall_s": 10.67
-  },
-  {
-   "mut": 31,
-   "test": "i2c_full_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_I2C_RSP: response nobody expected: EV_RSP 0x24 ACK",
-   "wall_s": 15.68
+   "wall_s": 51.01
   },
   {
    "mut": 30,
@@ -1800,7 +1845,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
-   "wall_s": 35.75
+   "wall_s": 57.94
   },
   {
    "mut": 32,
@@ -1808,7 +1853,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "I2C_IF: outputs are not idle during reset",
-   "wall_s": 31.1
+   "wall_s": 90.01
   },
   {
    "mut": 32,
@@ -1816,7 +1861,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "I2C_IF: outputs are not idle during reset",
-   "wall_s": 31.09
+   "wall_s": 90.0
   },
   {
    "mut": 32,
@@ -1824,39 +1869,39 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "I2C_IF: outputs are not idle during reset",
-   "wall_s": 34.56
-  },
-  {
-   "mut": 32,
-   "test": "i2c_reset_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "I2C_IF: outputs are not idle during reset",
-   "wall_s": 34.61
-  },
-  {
-   "mut": 32,
-   "test": "i2c_full_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "I2C_IF: outputs are not idle during reset",
-   "wall_s": 40.31
+   "wall_s": 90.87
   },
   {
    "mut": 33,
    "test": "i2c_smoke_test",
    "seed": 1,
-   "status": "FAIL",
-   "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
-   "wall_s": 42.07
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.47
   },
   {
    "mut": 33,
    "test": "i2c_random_test",
    "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 2.63
+  },
+  {
+   "mut": 33,
+   "test": "i2c_arb_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 7.48
+  },
+  {
+   "mut": 32,
+   "test": "i2c_reset_test",
+   "seed": 1,
    "status": "FAIL",
-   "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
-   "wall_s": 41.87
+   "first_error": "I2C_IF: outputs are not idle during reset",
+   "wall_s": 84.76
   },
   {
    "mut": 34,
@@ -1864,7 +1909,15 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.52
+   "wall_s": 0.32
+  },
+  {
+   "mut": 33,
+   "test": "i2c_full_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 11.74
   },
   {
    "mut": 34,
@@ -1872,55 +1925,167 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 3.07
-  },
-  {
-   "mut": 33,
-   "test": "i2c_arb_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
-   "wall_s": 43.44
+   "wall_s": 2.42
   },
   {
    "mut": 34,
    "test": "i2c_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C: MISMATCH: byte 0x04 on the bus, expected 0x84",
+   "wall_s": 4.63
+  },
+  {
+   "mut": 34,
+   "test": "i2c_arb_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C: MISMATCH: byte 0xc7 on the bus, expected 0xff",
+   "wall_s": 7.44
+  },
+  {
+   "mut": 35,
+   "test": "i2c_smoke_test",
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 1.67
+   "wall_s": 0.57
+  },
+  {
+   "mut": 35,
+   "test": "i2c_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 3.4
   },
   {
    "mut": 34,
+   "test": "i2c_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C: MISMATCH: byte 0xc7 on the bus, expected 0xff",
+   "wall_s": 16.06
+  },
+  {
+   "mut": 35,
    "test": "i2c_arb_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_I2C: MISMATCH: byte 0x40 on the bus, expected 0x44",
-   "wall_s": 8.79
+   "first_error": "SB_I2C: command taken while another controller has the bus",
+   "wall_s": 11.52
   },
   {
    "mut": 33,
    "test": "i2c_reset_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
-   "wall_s": 38.92
+   "first_error": "SB_I2C: command taken while another controller has the bus",
+   "wall_s": 44.51
   },
   {
-   "mut": 34,
+   "mut": 36,
+   "test": "i2c_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.41
+  },
+  {
+   "mut": 35,
+   "test": "i2c_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C: command taken while another controller has the bus",
+   "wall_s": 7.23
+  },
+  {
+   "mut": 36,
+   "test": "i2c_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 4.17
+  },
+  {
+   "mut": 36,
+   "test": "i2c_arb_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C: command taken while another controller has the bus",
+   "wall_s": 8.6
+  },
+  {
+   "mut": 36,
+   "test": "i2c_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C: command taken while another controller has the bus",
+   "wall_s": 7.02
+  },
+  {
+   "mut": 35,
    "test": "i2c_full_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_I2C: MISMATCH: byte 0x40 on the bus, expected 0x44",
-   "wall_s": 13.4
+   "first_error": "SB_I2C: command taken while another controller has the bus",
+   "wall_s": 19.36
   },
   {
-   "mut": 33,
+   "mut": 36,
+   "test": "i2c_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_I2C: command taken while another controller has the bus",
+   "wall_s": 14.89
+  },
+  {
+   "mut": 32,
+   "test": "i2c_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "I2C_IF: outputs are not idle during reset",
+   "wall_s": 89.77
+  },
+  {
+   "mut": 37,
+   "test": "i2c_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
+   "wall_s": 56.25
+  },
+  {
+   "mut": 37,
+   "test": "i2c_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
+   "wall_s": 55.64
+  },
+  {
+   "mut": 37,
+   "test": "i2c_arb_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
+   "wall_s": 52.66
+  },
+  {
+   "mut": 37,
+   "test": "i2c_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
+   "wall_s": 50.72
+  },
+  {
+   "mut": 37,
    "test": "i2c_full_test",
    "seed": 1,
    "status": "FAIL",
    "first_error": "PH_TIMEOUT: Explicit timeout of 60000000000 hit, indicating a probable testbench issue",
-   "wall_s": 40.67
+   "wall_s": 35.27
   }
  ]
 }

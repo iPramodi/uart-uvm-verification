@@ -1,7 +1,7 @@
 # I27 [Arbitration / bus busy] a 0 from the target looks like a lost arbitration
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -97,7 +97,7 @@
+@@ -106,7 +106,7 @@
    assign tick = run && (cnt == div_q - 16'd1);
  
    logic sending_one;

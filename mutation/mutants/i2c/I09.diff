@@ -1,7 +1,7 @@
 # I09 [Data path / bit order] response data shifted by one
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -191,7 +191,7 @@
+@@ -200,7 +200,7 @@
                bit_idx <= bit_idx + 4'd1;
                if (bit_idx == 4'd8) begin
                  rsp_valid <= 1'b1;

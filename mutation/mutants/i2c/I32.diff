@@ -1,7 +1,7 @@
 # I32 [Reset values] SCL pulled low during reset
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -115,7 +115,7 @@
+@@ -124,7 +124,7 @@
        rsp_data  <= '0;
        rsp_nack  <= 1'b0;
        arb_lost  <= 1'b0;

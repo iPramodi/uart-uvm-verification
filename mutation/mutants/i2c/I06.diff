@@ -1,7 +1,7 @@
 # I06 [Data path / bit order] shifts the wrong way
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -183,7 +183,7 @@
+@@ -192,7 +192,7 @@
                  state    <= IDLE;
                end
                if (bit_idx == 4'd8) got_nack <= !read_q && sda_s;

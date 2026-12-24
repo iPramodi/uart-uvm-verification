@@ -1,7 +1,7 @@
 # I05 [Clock stretching] clock stretching ignored in the ACK bit
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -93,7 +93,7 @@
+@@ -102,7 +102,7 @@
  
    // Phase timer. In phase 2 it waits for SCL to be high.
    logic run, tick;

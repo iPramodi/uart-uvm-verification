@@ -96,11 +96,13 @@ class i2c_riv_item extends uvm_sequence_item;
   rand bit          win;          // move on to the next bit where we send the 0 (or the 1)
   rand bit [7:0]    rest;         // the bits after that one
   rand int unsigned start_delay;  // clocks from the DUT's command to our START
+  rand bit          vanish;       // leave the bus without a STOP
 
   constraint c_skip  { skip dist { 0 := 80, 1 := 20 }; }
   constraint c_byte  { differ_byte dist { 0 := 10, 1 := 50, [2:8] :/ 40 }; }
   constraint c_pos   { differ_at inside {[0:7]}; }
   constraint c_win   { win dist { 1 := 70, 0 := 30 }; }
+  constraint c_gone  { vanish dist { 0 := 90, 1 := 10 }; }
   // early: before the DUT's own START can go out; late: join after it
   constraint c_delay { start_delay dist { [0:4] :/ 25, [5:12] :/ 15, 1000 := 60 }; }
 
@@ -111,6 +113,7 @@ class i2c_riv_item extends uvm_sequence_item;
     `uvm_field_int(win,         UVM_DEFAULT)
     `uvm_field_int(rest,        UVM_DEFAULT)
     `uvm_field_int(start_delay, UVM_DEFAULT | UVM_DEC)
+    `uvm_field_int(vanish,      UVM_DEFAULT)
   `uvm_object_utils_end
 
   function new(string name = "i2c_riv_item");
@@ -118,7 +121,7 @@ class i2c_riv_item extends uvm_sequence_item;
   endfunction
 endclass
 
-typedef enum {EV_CMD, EV_RSP, EV_START, EV_BYTE, EV_STOP, EV_LOST} i2c_ev_e;
+typedef enum {EV_CMD, EV_RSP, EV_START, EV_BYTE, EV_STOP, EV_FREE, EV_LOST} i2c_ev_e;
 
 class i2c_ev extends uvm_sequence_item;
 
@@ -148,6 +151,7 @@ class i2c_ev extends uvm_sequence_item;
       EV_CMD:   return $sformatf("CMD start=%0b read=%0b stop=%0b 0x%02h", start, read, stop, data);
       EV_START: return rs;
       EV_STOP:  return "STOP";
+      EV_FREE:  return "bus free without a STOP";
       EV_LOST:  return $sformatf("arbitration lost at bit %0d of byte %0d", lost_at, lost_byte);
       default:  return $sformatf("%s 0x%02h %s", kind.name(), data, ack);
     endcase

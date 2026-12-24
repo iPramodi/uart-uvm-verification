@@ -1,0 +1,12 @@
+# I37 [Arbitration / bus busy] bus never free again without a STOP
+--- a/rtl/i2c_controller.sv
++++ b/rtl/i2c_controller.sv
+@@ -92,7 +92,7 @@
+       scl_d  <= scl_s;
+       sda_d  <= sda_s;
+       quiet  <= (bus_busy && scl_s && sda_s) ? quiet + 1'b1 : '0;
+-      if (32'(quiet) == FREE_CLKS) bus_busy <= 1'b0;
++      if (1'b0) bus_busy <= 1'b0;
+       if (scl_s && scl_d && sda_d != sda_s) bus_busy <= sda_d;   // falling = START
+     end
+   end

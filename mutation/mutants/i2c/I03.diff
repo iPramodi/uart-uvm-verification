@@ -1,7 +1,7 @@
 # I03 [Config capture] clk_div ignored
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -140,7 +140,7 @@
+@@ -149,7 +149,7 @@
              stop_q  <= cmd_stop;
              bit_idx <= '0;
              if (state == IDLE) begin

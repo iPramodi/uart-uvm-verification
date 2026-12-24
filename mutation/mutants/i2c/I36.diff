@@ -1,0 +1,12 @@
+# I36 [Arbitration / bus busy] quiet time added up over several bits
+--- a/rtl/i2c_controller.sv
++++ b/rtl/i2c_controller.sv
+@@ -91,7 +91,7 @@
+       sda_ff <= {sda_ff[0], sda_in};
+       scl_d  <= scl_s;
+       sda_d  <= sda_s;
+-      quiet  <= (bus_busy && scl_s && sda_s) ? quiet + 1'b1 : '0;
++      quiet  <= (bus_busy && scl_s && sda_s) ? quiet + 1'b1 : quiet;
+       if (32'(quiet) == FREE_CLKS) bus_busy <= 1'b0;
+       if (scl_s && scl_d && sda_d != sda_s) bus_busy <= sda_d;   // falling = START
+     end

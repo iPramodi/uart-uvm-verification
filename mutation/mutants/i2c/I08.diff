@@ -1,7 +1,7 @@
 # I08 [Data path / bit order] sends the wrong bit of the byte
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -174,7 +174,7 @@
+@@ -183,7 +183,7 @@
            case (phase)
              3'd0: begin
                if (bit_idx == 4'd8) sda_low <= read_q && !nack_q;   // our ACK

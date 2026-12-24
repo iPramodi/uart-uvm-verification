@@ -1,7 +1,7 @@
 # I28 [Arbitration / bus busy] starts while another controller has the bus
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -88,7 +88,7 @@
+@@ -97,7 +97,7 @@
      end
    end
  

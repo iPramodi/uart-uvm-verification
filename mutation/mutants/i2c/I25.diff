@@ -1,7 +1,7 @@
 # I25 [Arbitration / bus busy] lost arbitration never noticed during START
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -154,7 +154,7 @@
+@@ -163,7 +163,7 @@
              3'd0: sda_low <= 1'b0;
              3'd1: scl_low <= 1'b0;
              3'd3: begin

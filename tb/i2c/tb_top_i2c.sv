@@ -11,7 +11,7 @@ module tb_top_i2c;
 
   i2c_if vif (.clk(clk));
 
-  i2c_controller dut (
+  i2c_controller #(.FREE_CLKS(I2C_FREE_CLKS)) dut (
     .clk       (clk),
     .rst_n     (vif.rst_n),
     .clk_div   (vif.clk_div),

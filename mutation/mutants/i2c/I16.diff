@@ -1,7 +1,7 @@
 # I16 [ACK / NACK] ACKs its own written bytes
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -173,7 +173,7 @@
+@@ -182,7 +182,7 @@
          BITS: if (tick) begin
            case (phase)
              3'd0: begin
