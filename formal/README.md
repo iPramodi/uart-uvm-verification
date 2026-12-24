@@ -6,7 +6,7 @@ either "proved" or "here is a waveform that breaks the rule". The tools are open
 
 ```bash
 pip install yowasp-yosys yices-solver     # or install the OSS CAD Suite
-./run_formal.sh                           # every proof and cover, about 1 minute
+./run_formal.sh                           # every proof and cover, about 2 minutes
 ./run_formal.sh loopback_prove            # just one task
 ```
 

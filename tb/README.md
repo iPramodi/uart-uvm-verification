@@ -37,11 +37,11 @@ cd sim                                     # from the repository root
 WAVES=1 REBUILD=1 ./run_verilator.sh uart_smoke_test   # dumps uart_tb.vcd for GTKWave
 ```
 
-Tests whose name starts with `apb_` are built and run on the SoC-level bench automatically.
+Tests whose name starts with `apb_`, `spi_apb_` or `i2c_apb_` are built and run on the matching SoC-level bench automatically.
 
 ```bash
 ./run_verilator.sh apb_uart_full_test 3    # UART behind APB: registers + traffic, 100 % coverage
-python3 regress.py                         # 20 tests x 3 seeds, writes regress_out/index.html
+python3 regress.py                         # 24 tests x 3 seeds, writes regress_out/index.html
 python3 regress.py --suite smoke --seeds 1 # the quick set CI runs on every push
 ```
 

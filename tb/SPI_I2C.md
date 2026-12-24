@@ -72,10 +72,29 @@ been high for `FREE_CLKS` clocks (default 5000, 50 us at 100 MHz as in SMBus; 30
 `i2c_reset_test` resets the controller while the rival carries on, and in some transfers the rival
 leaves without a STOP.
 
+## Behind APB registers: `spi_apb_top.sv`, `i2c_apb_top.sv`
+
+Both controllers also come with a register block (map in the header of each file) and an interrupt
+line. The bench is the one above with software in the place of the host driver: `spi_if` and `i2c_if`
+look at the wires between registers and controller, so the monitors, scoreboards, coverage and
+assertions are reused, and the APB agent comes from the UART bench.
+
+| File (`tb/spi/`, same names in `tb/i2c/`) | What it does |
+|---|---|
+| `spi_reg_model.svh` | The register model |
+| `spi_apb_env.svh` | Register scoreboard (read data, PSLVERR, irq on every transfer), 2 covergroups, environment |
+| `spi_apb_tests.svh` | The firmware sequence and two tests: `spi_apb_reg_test` (reset values, bit bash, random access, refused writes, an error case, a read on the clock on which new data arrives) and `spi_apb_full_test` (the same, then random traffic by polling and by interrupt) |
+
+**A dead I2C transfer.** Software may write the next command while a byte is still on the bus. If that
+byte gets a NACK or loses arbitration, the transfer is over, and the waiting command must not go out
+as the first byte of a new one. The register block throws it away and refuses new commands until
+software has cleared the flag. In `i2c_apb_full_test` this happens more than 100 times per run.
+
 ## Results (Verilator 5.054, seeds 1-3)
 
-All 27 runs pass (9 tests x 3 seeds), and `spi_full_test` and `i2c_full_test` bring all 8
+All 39 runs pass (13 tests x 3 seeds), and `spi_full_test` and `i2c_full_test` bring all 8
 covergroups to 100 %. `i2c_reset_test` does the same for the ninth: who was on the bus at the reset.
+The register covergroups (2 per controller) reach 100 % in `spi_apb_full_test` and `i2c_apb_full_test`.
 
 | Mutation testing (seed 1) | Bugs planted | Caught | Cannot be seen at the pins |
 |---|---|---|---|
@@ -109,4 +128,6 @@ while SCL is released only for START and STOP, and after a lost arbitration both
 * I2C: 7-bit addresses, controller only. The controller does not follow another controller that
   runs a faster clock (full clock synchronisation), and does not check arbitration on the ACK bit
   of a read. It cannot free a bus on which a target holds SDA low (nine extra clocks).
-* Neither controller has an APB register block yet; the benches drive their ports directly.
+* The register blocks hold one word each way. Software that is too slow loses a received word or
+  response, and only the overrun flag shows it.
+* The bit bash sequence skips CTRL and DIV, which refuse some values. Random writes with read back cover them.

@@ -89,5 +89,13 @@ for name in ("spi", "i2c"):
     bench = "\n\n".join(inline(tb / name / f) for f in (f"{name}_if.sv", f"{name}_pkg.sv", f"tb_top_{name}.sv"))
     write(f"{name}/testbench.sv", "`timescale 1ns/1ps\n" + bench + "\n")
 
+# the same controllers behind their APB registers
+for name in ("spi", "i2c"):
+    write(f"{name}_apb/design.sv", "`timescale 1ns/1ps\n" + "\n\n".join(
+        (rtl / f).read_text() for f in (f"{name}_controller.sv", f"{name}_apb_top.sv")))
+    bench = "\n\n".join(inline(tb / f) for f in (f"{name}/{name}_if.sv", "apb/apb_if.sv", f"{name}/{name}_pkg.sv",
+                                                f"{name}/{name}_apb_pkg.sv", f"{name}/tb_top_{name}_apb.sv"))
+    write(f"{name}_apb/testbench.sv", "`timescale 1ns/1ps\n" + bench + "\n")
+
 if too_big:
     sys.exit(f"over EDA Playground's limit of {MAX_CHARS} characters: {', '.join(too_big)}")

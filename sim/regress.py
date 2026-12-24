@@ -6,8 +6,8 @@
     python3 regress.py --tests uart_full_test,apb_uart_full_test --seeds 5
     python3 regress.py --report-only            # rebuild the dashboard from old logs
 
-Builds each testbench once (tb_top, tb_top_apb, tb_top_spi, tb_top_i2c, one
-after the other: a Verilator UVM build needs a lot of memory), runs every test x seed in
+Builds each testbench once (tb_top, tb_top_apb, tb_top_spi ... one after the
+other: a Verilator UVM build needs a lot of memory), runs every test x seed in
 parallel, then writes into --out (default regress_out/):
 
     index.html     the dashboard: pass/fail matrix, coverage per covergroup,
@@ -40,7 +40,7 @@ PLAN = ROOT / "plan" / "testplan.toml"
 
 SUITES = {
     "smoke": ["uart_smoke_test", "apb_reg_hw_reset_test", "apb_uart_smoke_test",
-              "spi_smoke_test", "i2c_smoke_test"],
+              "spi_smoke_test", "i2c_smoke_test", "spi_apb_reg_test", "i2c_apb_reg_test"],
     "nightly": [
         "uart_smoke_test", "uart_random_test", "uart_error_test", "uart_full_test",
         "uart_reset_test",
@@ -48,6 +48,7 @@ SUITES = {
         "apb_uart_smoke_test", "apb_uart_random_test", "apb_uart_full_test",
         "spi_smoke_test", "spi_random_test", "spi_reset_test", "spi_full_test",
         "i2c_smoke_test", "i2c_random_test", "i2c_arb_test", "i2c_reset_test", "i2c_full_test",
+        "spi_apb_reg_test", "spi_apb_full_test", "i2c_apb_reg_test", "i2c_apb_full_test",
     ],
 }
 
@@ -56,6 +57,8 @@ SUITES = {
 # test to build with, name on the dashboard
 BENCHES = {
     "apb_": ("tb_top_apb", "obj_apb", "apb_uart_smoke_test", "UART, APB + RAL"),
+    "spi_apb_": ("tb_top_spi_apb", "obj_spi_apb", "spi_apb_reg_test", "SPI, APB + RAL"),
+    "i2c_apb_": ("tb_top_i2c_apb", "obj_i2c_apb", "i2c_apb_reg_test", "I2C, APB + RAL"),
     "spi_": ("tb_top_spi", "obj_spi", "spi_smoke_test", "SPI"),
     "i2c_": ("tb_top_i2c", "obj_i2c", "i2c_smoke_test", "I2C"),
     "uart_": ("tb_top", "obj_dir", "uart_smoke_test", "UART, block"),

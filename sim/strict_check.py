@@ -21,6 +21,8 @@ BENCHES = {                      # top module -> its file list
     "tb_top_apb": "files.f",
     "tb_top_spi": "files_spi.f",
     "tb_top_i2c": "files_i2c.f",
+    "tb_top_spi_apb": "files_spi.f",
+    "tb_top_i2c_apb": "files_i2c.f",
 }
 
 
@@ -45,7 +47,7 @@ def main():
     bad = 0
     for top, files in BENCHES.items():
         ok = check(top, files, uvm)
-        print(f"{top:11s} {'ok' if ok else 'ERRORS'}", flush=True)
+        print(f"{top:15s} {'ok' if ok else 'ERRORS'}", flush=True)
         bad += not ok
     sys.exit(1 if bad else 0)
 

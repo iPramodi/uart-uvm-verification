@@ -1,7 +1,7 @@
 # CI for the UART, SPI and I2C UVM testbenches
 #   every push / pull request : RTL lint + formal proofs + strict language check +
 #                               smoke regression (5 tests, 1 seed)
-#   every night + manual run  : the same with the full regression (20 tests x 3 seeds) and the
+#   every night + manual run  : the same with the full regression (24 tests x 3 seeds) and the
 #                               dashboard published to GitHub Pages
 # Everything is open source: Verilator + the Accellera IEEE 1800.2 UVM library.
 name: regression
