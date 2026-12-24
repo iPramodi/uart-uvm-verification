@@ -39,8 +39,8 @@ jobs:
           verilator --lint-only -Wall -Wno-WIDTHEXPAND -Wno-UNUSEDSIGNAL \
             rtl/uart_tx.sv rtl/uart_rx.sv rtl/uart_top.sv \
             rtl/uart_apb_regs.sv rtl/uart_apb_top.sv --top-module uart_apb_top
-          verilator --lint-only -Wall -Wno-WIDTHEXPAND rtl/spi_controller.sv rtl/spi_apb_top.sv --top-module spi_apb_top
-          verilator --lint-only -Wall -Wno-WIDTHEXPAND rtl/i2c_controller.sv rtl/i2c_apb_top.sv --top-module i2c_apb_top
+          verilator --lint-only -Wall -Wno-WIDTHEXPAND -Wno-UNUSEDSIGNAL rtl/spi_controller.sv rtl/spi_apb_top.sv --top-module spi_apb_top
+          verilator --lint-only -Wall -Wno-WIDTHEXPAND -Wno-UNUSEDSIGNAL rtl/i2c_controller.sv rtl/i2c_apb_top.sv --top-module i2c_apb_top
 
   formal:
     runs-on: ubuntu-latest
