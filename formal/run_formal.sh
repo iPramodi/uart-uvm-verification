@@ -15,6 +15,10 @@ if command -v sby >/dev/null; then
   SBY=(sby)
 elif command -v yowasp-sby >/dev/null; then
   SBY=(yowasp-sby --yosys yowasp-yosys --smtbmc yowasp-yosys-smtbmc)
+  # The first run on a machine compiles yosys into a cache file. Do that here, once.
+  # Otherwise the proofs, which start in parallel, all write the file, and one that
+  # is already using it dies with a bus error.
+  yowasp-yosys -V >/dev/null
 else
   echo "SymbiYosys not found (pip install yowasp-yosys yices-solver)"; exit 1
 fi
