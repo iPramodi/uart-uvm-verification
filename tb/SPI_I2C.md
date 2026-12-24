@@ -83,7 +83,7 @@ assertions are reused, and the APB agent comes from the UART bench.
 |---|---|
 | `spi_reg_model.svh` | The register model |
 | `spi_apb_env.svh` | Register scoreboard (read data, PSLVERR, irq on every transfer), 2 covergroups, environment |
-| `spi_apb_tests.svh` | The firmware sequence and two tests: `spi_apb_reg_test` (reset values, bit bash, random access, refused writes, an error case, a read on the clock on which new data arrives) and `spi_apb_full_test` (the same, then random traffic by polling and by interrupt) |
+| `spi_apb_tests.svh` | The firmware sequence and two tests: `spi_apb_reg_test` (reset values, bit bash, random access, refused writes, an error case, a read on the clock on which new data arrives) and `spi_apb_full_test` (register checks, then random traffic by polling and by interrupt) |
 
 **A dead I2C transfer.** Software may write the next command while a byte is still on the bus. If that
 byte gets a NACK or loses arbitration, the transfer is over, and the waiting command must not go out

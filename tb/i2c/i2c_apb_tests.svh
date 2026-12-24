@@ -42,6 +42,10 @@ class i2c_fw_seq extends uvm_sequence #(uvm_sequence_item);
     if (v[4]) nacked = 1;
     if (v[5]) lost   = 1;
     if (v[1]) rm.RSP.read(st, d, .parent(this));
+    if (v[5:4] != 0 && $urandom_range(3) == 0) begin       // too early: flag still set
+      rm.CMD.write(st, 12'h055, .parent(this));
+      if (st == UVM_IS_OK) `uvm_error("FW", "CMD took a command before the error was cleared")
+    end
     if (v[6:4] != 0) rm.STATUS.write(st, v & 32'h70, .parent(this));
   endtask
 
@@ -256,7 +260,6 @@ class i2c_apb_full_test extends i2c_apb_base_test;
   task traffic();
     i2c_fw_seq fw = i2c_fw_seq::type_id::create("fw");
     reg_checks();
-    dead_transfer_check();
     fw.rm      = rm;
     fw.vif     = vif;
     fw.apb_vif = apb_vif;
