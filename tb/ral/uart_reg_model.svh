@@ -30,13 +30,25 @@ class uart_reg_ctrl extends uvm_reg;
   endfunction
 endclass
 
+// BAUD.DIV with its legal range. Some Verilator builds ignore a constraint when
+// the field is randomized through its register, so post_randomize() repairs the
+// value there. Where the constraint is honoured, that line never does anything.
+class uart_baud_field extends uvm_reg_field;
+  `uvm_object_utils(uart_baud_field)
+  constraint c_legal { value >= 4; }         // the DUT refuses smaller values
+  function new(string name = "uart_baud_field"); super.new(name); endfunction
+  function void post_randomize();
+    if (value < 4) value = value + 4;
+    super.post_randomize();                  // copies value to the desired value
+  endfunction
+endclass
+
 class uart_reg_baud extends uvm_reg;
   `uvm_object_utils(uart_reg_baud)
-  rand uvm_reg_field DIV;
-  constraint c_legal { DIV.value >= 4; }     // the DUT refuses smaller values
+  rand uart_baud_field DIV;
   function new(string name = "BAUD"); super.new(name, 32, UVM_NO_COVERAGE); endfunction
   virtual function void build();
-    DIV = uvm_reg_field::type_id::create("DIV");
+    DIV = uart_baud_field::type_id::create("DIV");
     DIV.configure(this, 16, 0, "RW", 0, 16'd16, 1, 1, 0);
   endfunction
 endclass
