@@ -1,7 +1,7 @@
 # S22 [Config capture] later words of a frame use the live CPHA pin
 --- a/rtl/spi_controller.sv
 +++ b/rtl/spi_controller.sv
-@@ -104,7 +104,7 @@
+@@ -86,7 +86,7 @@
    logic        a_cpha;
    logic [15:0] a_word;
    assign first  = (state == IDLE);
@@ -9,4 +9,4 @@
 +  assign a_cpha = cpha;
    assign a_word = first ? align(tx_data, lsb_first, word_len) : align(tx_data, lsb_q, len_q);
  
-   // edge_cnt[0]=0: the coming edge is a leading one (1st, 3rd, ...)
+   logic sample_edge, last_edge;

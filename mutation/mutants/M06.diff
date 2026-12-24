@@ -1,7 +1,7 @@
 # M06 [Baud / bit timing] TX: counter stuck in START, transmitter hangs on the first byte
 --- a/rtl/uart_tx.sv
 +++ b/rtl/uart_tx.sv
-@@ -119,7 +119,7 @@
+@@ -91,7 +91,7 @@
              tx       <= shreg[0];       // first data bit (LSB)
              state    <= DATA;
            end else begin

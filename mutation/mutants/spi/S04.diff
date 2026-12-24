@@ -1,10 +1,10 @@
 # S04 [Bit timing] no minimum chip-select-high time
 --- a/rtl/spi_controller.sv
 +++ b/rtl/spi_controller.sv
-@@ -192,7 +192,7 @@
+@@ -168,7 +168,7 @@
+           end
          end
  
-         // ----- minimum chip-select-high time -----
 -        GAP: if (tick) state <= IDLE;
 +        GAP: state <= IDLE;
  

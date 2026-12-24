@@ -1,42 +1,26 @@
 `timescale 1ns/1ps
-// =============================================================================
-// uart_tx.sv  -  UART transmitter
-// -----------------------------------------------------------------------------
-// Sends one frame per accepted byte:
+// uart_tx.sv - UART transmitter
 //
-//   idle(1) | start(0) | d0 d1 ... d(N-1) | [parity] | stop(1) [| stop(1)]
-//
-//   * Data goes out LSB first.
-//   * Every bit lasts exactly clks_per_bit clock cycles.
-//   * The byte is accepted on a clock edge where tx_valid && tx_ready are both 1
-//     (a standard valid/ready handshake). tx_ready is 1 only while idle.
-//
-// Config inputs (clks_per_bit, data_bits, parity_*, stop_bits_2) are sampled
-// when a byte is accepted, so changing them mid-frame does not break a frame.
-// =============================================================================
+// Frame: start (0), data LSB first, optional parity, 1 or 2 stop bits (1).
+// Every bit lasts clks_per_bit clocks. A byte is taken when tx_valid && tx_ready;
+// tx_ready is high only in IDLE. The config inputs are latched with the byte.
 module uart_tx (
   input  logic        clk,
   input  logic        rst_n,          // active-low asynchronous reset
 
-  // configuration
   input  logic [15:0] clks_per_bit,   // clock cycles per serial bit (>= 4)
   input  logic [3:0]  data_bits,      // 5..8
   input  logic        parity_en,      // 1 = send a parity bit
   input  logic        parity_odd,     // 0 = even parity, 1 = odd parity
   input  logic        stop_bits_2,    // 0 = 1 stop bit, 1 = 2 stop bits
 
-  // parallel side
   input  logic [7:0]  tx_data,
   input  logic        tx_valid,
   output logic        tx_ready,
 
-  // serial side
   output logic        tx              // idles high
 );
 
-  // ---------------------------------------------------------------------------
-  // State machine: which part of the frame are we sending?
-  // ---------------------------------------------------------------------------
   typedef enum logic [2:0] {
     IDLE,
     START,
@@ -47,40 +31,30 @@ module uart_tx (
 
   state_t      state;
 
-  logic [15:0] baud_cnt;     // counts clock cycles inside one bit
-  logic [2:0]  bit_idx;      // which data bit (0..7) or which stop bit (0..1)
-  logic [7:0]  shreg;        // shift register holding the byte being sent
-  logic        parity_bit;   // parity value computed when the byte is accepted
+  logic [15:0] baud_cnt;     // clock count inside the current bit
+  logic [2:0]  bit_idx;      // data bit index, or stop bit index
+  logic [7:0]  shreg;
+  logic        parity_bit;
 
-  // Config captured at the start of each frame (so it stays stable)
+  // config latched when the byte is accepted
   logic [15:0] cpb_q;
   logic [3:0]  nbits_q;
   logic        par_en_q;
   logic        stop2_q;
 
-  // True on the last clock cycle of the current bit
   logic bit_done;
   assign bit_done = (baud_cnt == cpb_q - 16'd1);
 
-  // We are ready for a new byte only when idle
   assign tx_ready = (state == IDLE);
 
-  // ---------------------------------------------------------------------------
-  // Parity of the incoming byte, using only the bits that will be sent.
-  // Even parity: parity bit makes the total number of 1s even.
-  // Odd parity : parity bit makes the total number of 1s odd.
-  // ---------------------------------------------------------------------------
+  // Parity over the data_bits bits that are actually sent.
   logic [7:0] data_masked;
   logic       parity_calc;
   always_comb begin
-    // keep only the lowest data_bits bits (e.g. data_bits=5 -> mask 0001_1111)
     data_masked = tx_data & ~(8'hFF << data_bits);
-    parity_calc = (^data_masked) ^ parity_odd;   // ^ = XOR of all bits
+    parity_calc = (^data_masked) ^ parity_odd;
   end
 
-  // ---------------------------------------------------------------------------
-  // Main sequential logic
-  // ---------------------------------------------------------------------------
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
       state      <= IDLE;
@@ -96,10 +70,9 @@ module uart_tx (
     end else begin
       case (state)
 
-        // ----- wait for a byte -----
         IDLE: begin
           tx <= 1'b1;
-          if (tx_valid) begin           // tx_ready is 1 here, so handshake done
+          if (tx_valid) begin
             shreg      <= tx_data;
             parity_bit <= parity_calc;
             cpb_q      <= clks_per_bit;
@@ -112,7 +85,6 @@ module uart_tx (
           end
         end
 
-        // ----- start bit (0) -----
         START: begin
           if (bit_done) begin
             baud_cnt <= '0;
@@ -124,12 +96,10 @@ module uart_tx (
           end
         end
 
-        // ----- data bits, LSB first -----
         DATA: begin
           if (bit_done) begin
             baud_cnt <= '0;
             if (bit_idx == nbits_q - 4'd1) begin
-              // last data bit finished
               bit_idx <= '0;
               if (par_en_q) begin
                 tx    <= parity_bit;
@@ -148,7 +118,6 @@ module uart_tx (
           end
         end
 
-        // ----- optional parity bit -----
         PARITY: begin
           if (bit_done) begin
             baud_cnt <= '0;
@@ -159,7 +128,6 @@ module uart_tx (
           end
         end
 
-        // ----- one or two stop bits (1) -----
         STOP: begin
           tx <= 1'b1;
           if (bit_done) begin
@@ -183,53 +151,33 @@ module uart_tx (
 endmodule
 
 
-// =============================================================================
-// uart_rx.sv  -  UART receiver
-// -----------------------------------------------------------------------------
-// How it works:
-//   1. The rx pin is passed through two flip-flops (a "synchronizer") because
-//      it comes from outside and is not aligned to our clock.
-//   2. In IDLE we wait for a falling edge (1 -> 0): that is the start bit.
-//   3. We wait half a bit (clks_per_bit/2) to reach the MIDDLE of the start bit
-//      and check it is still 0. If it went back to 1, it was a glitch: ignore.
-//   4. From there we wait one full bit time between samples, so every later
-//      sample also lands in the middle of its bit (safest point to sample).
-//   5. After the (first) stop bit is sampled we pulse rx_valid for one clock,
-//      together with rx_data, rx_parity_err and rx_frame_err.
+// uart_rx.sv - UART receiver
 //
-// Exact sample point (the testbench's baud-tolerance stimulus relies on it):
-// with the falling edge of the start bit at time 0, bit k (0 = start bit) is
-// read from the line at  w + k*clks_per_bit  clocks, where
-// w = clks_per_bit/2 - 1 rounded down. The 2-flop synchronizer delay is part of
-// that number. A sender whose bit time is off by a few percent is still read
-// correctly as long as every sample stays inside its bit.
+// rx goes through a 2-flop synchronizer. A falling edge starts a frame; the start
+// bit is re-checked at mid-bit to reject glitches, then each bit is sampled one
+// bit time later. rx_valid pulses for one clock after the first stop bit is
+// sampled (a second stop bit is just idle time).
 //
-// Only the first stop bit is checked. A second stop bit just looks like idle
-// time on the line, which is how most UARTs behave.
-// =============================================================================
+// Sample point, used by the testbench baud-tolerance stimulus: with the start
+// edge at time 0, bit k (0 = start) is read at w + k*clks_per_bit clocks,
+// w = clks_per_bit/2 - 1 (rounded down), synchronizer delay included.
 module uart_rx (
   input  logic        clk,
   input  logic        rst_n,          // active-low asynchronous reset
 
-  // configuration
   input  logic [15:0] clks_per_bit,   // clock cycles per serial bit (>= 4)
   input  logic [3:0]  data_bits,      // 5..8
   input  logic        parity_en,      // 1 = expect a parity bit
   input  logic        parity_odd,     // 0 = even parity, 1 = odd parity
 
-  // serial side
   input  logic        rx,             // idles high
 
-  // parallel side
   output logic [7:0]  rx_data,        // unused upper bits are 0
   output logic        rx_valid,       // 1-cycle pulse when a frame finishes
   output logic        rx_parity_err,  // valid together with rx_valid
   output logic        rx_frame_err    // stop bit was 0; valid with rx_valid
 );
 
-  // ---------------------------------------------------------------------------
-  // 2-flop synchronizer + previous value for edge detection
-  // ---------------------------------------------------------------------------
   logic rx_meta, rx_sync, rx_prev;
 
   always_ff @(posedge clk or negedge rst_n) begin
@@ -245,11 +193,8 @@ module uart_rx (
   end
 
   logic start_edge;
-  assign start_edge = rx_prev & ~rx_sync;   // was 1, now 0
+  assign start_edge = rx_prev & ~rx_sync;
 
-  // ---------------------------------------------------------------------------
-  // State machine
-  // ---------------------------------------------------------------------------
   typedef enum logic [2:0] {
     IDLE,
     START,
@@ -260,13 +205,13 @@ module uart_rx (
 
   state_t      state;
 
-  logic [15:0] baud_cnt;    // counts clock cycles until the next sample point
-  logic [15:0] wait_cycles; // how many cycles to wait for the current sample
-  logic [2:0]  bit_idx;     // which data bit we are receiving
-  logic [7:0]  shreg;       // bits collected so far
-  logic        parity_rx;   // parity bit as received
+  logic [15:0] baud_cnt;    // clocks until the next sample point
+  logic [15:0] wait_cycles;
+  logic [2:0]  bit_idx;
+  logic [7:0]  shreg;
+  logic        parity_rx;
 
-  // Config captured at the start edge
+  // config latched at the start edge
   logic [15:0] cpb_q;
   logic [3:0]  nbits_q;
   logic        par_en_q;
@@ -275,18 +220,11 @@ module uart_rx (
   logic sample_now;
   assign sample_now = (baud_cnt == wait_cycles - 16'd1);
 
-  // ---------------------------------------------------------------------------
-  // Helper: put the received bits into the right place.
-  // Bits arrive LSB first and we shift them in from the top (bit 7),
-  // so after N bits they sit in shreg[7 -: N]. Shift down by (8 - N).
-  // ---------------------------------------------------------------------------
+  // Bits are shifted in from bit 7, so after N bits they sit in shreg[7 -: N].
   function automatic logic [7:0] align_data(input logic [7:0] s, input logic [3:0] n);
     align_data = s >> (4'd8 - n);
   endfunction
 
-  // ---------------------------------------------------------------------------
-  // Main sequential logic
-  // ---------------------------------------------------------------------------
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
       state         <= IDLE;
@@ -308,17 +246,13 @@ module uart_rx (
 
       case (state)
 
-        // ----- wait for the start bit's falling edge -----
         IDLE: begin
           if (start_edge) begin
             cpb_q       <= clks_per_bit;
             nbits_q     <= data_bits;
             par_en_q    <= parity_en;
             par_odd_q   <= parity_odd;
-            // This IDLE cycle already counts as 1 cycle of the start bit,
-            // so wait (half a bit - 1) more to land in its middle.
-            // The 2 synchronizer cycles delay every bit equally, so they do
-            // not move the sample point relative to the frame.
+            // The edge cycle counts as one start-bit cycle, hence (half a bit - 1).
             wait_cycles <= (clks_per_bit >> 1) - 16'd1;
             baud_cnt    <= '0;
             shreg       <= '0;
@@ -326,7 +260,6 @@ module uart_rx (
           end
         end
 
-        // ----- middle of start bit: confirm it is still 0 -----
         START: begin
           if (sample_now) begin
             baud_cnt <= '0;
@@ -342,11 +275,10 @@ module uart_rx (
           end
         end
 
-        // ----- data bits, LSB first -----
         DATA: begin
           if (sample_now) begin
             baud_cnt <= '0;
-            shreg    <= {rx_sync, shreg[7:1]};   // shift in from the top
+            shreg    <= {rx_sync, shreg[7:1]};
             if (bit_idx == nbits_q - 4'd1) begin
               state <= par_en_q ? PARITY : STOP;
             end else begin
@@ -357,7 +289,6 @@ module uart_rx (
           end
         end
 
-        // ----- optional parity bit -----
         PARITY: begin
           if (sample_now) begin
             baud_cnt  <= '0;
@@ -368,14 +299,12 @@ module uart_rx (
           end
         end
 
-        // ----- first stop bit: should be 1 -----
         STOP: begin
           if (sample_now) begin
             baud_cnt      <= '0;
             rx_data       <= align_data(shreg, nbits_q);
             rx_valid      <= 1'b1;
             rx_frame_err  <= (rx_sync == 1'b0);
-            // Parity error if (data bits XOR parity bit XOR odd) is not 0
             rx_parity_err <= par_en_q &
                              ((^align_data(shreg, nbits_q)) ^ parity_rx ^ par_odd_q);
             state         <= IDLE;
@@ -392,34 +321,24 @@ module uart_rx (
 endmodule
 
 
-// =============================================================================
-// uart_top.sv  -  UART controller top level (the DUT for the UVM testbench)
-// -----------------------------------------------------------------------------
-// Just wires one transmitter and one receiver to shared configuration inputs.
-// TX and RX are independent: TX turns tx_data into a serial frame on `tx`,
-// RX turns a serial frame on `rx` into rx_data. For a loopback test, connect
-// tx to rx outside this module.
-//
-// Configuration should be held stable while frames are in flight.
-// =============================================================================
+// uart_top.sv - UART core: independent transmitter and receiver sharing one config.
+// Hold the config stable while frames are in flight.
 module uart_top (
   input  logic        clk,
   input  logic        rst_n,          // active-low asynchronous reset
 
-  // runtime configuration
   input  logic [15:0] clks_per_bit,   // baud divider: clk cycles per bit, >= 4
   input  logic [3:0]  data_bits,      // 5..8, sent LSB first
   input  logic        parity_en,      // 1 = parity bit after the data
   input  logic        parity_odd,     // 0 = even, 1 = odd
   input  logic        stop_bits_2,    // 0 = 1 stop bit, 1 = 2 stop bits
 
-  // TX parallel side (byte taken when tx_valid && tx_ready)
+  // byte taken when tx_valid && tx_ready
   input  logic [7:0]  tx_data,
   input  logic        tx_valid,
   output logic        tx_ready,
   output logic        tx,             // serial out, idles high
 
-  // RX side
   input  logic        rx,             // serial in, idles high
   output logic [7:0]  rx_data,        // unused upper bits = 0
   output logic        rx_valid,       // 1-cycle pulse when a frame finishes
@@ -441,7 +360,7 @@ module uart_top (
     .tx           (tx)
   );
 
-  // The receiver does not need stop_bits_2: it only checks the first stop bit.
+  // RX checks only the first stop bit, so it has no stop_bits_2 input.
   uart_rx u_rx (
     .clk           (clk),
     .rst_n         (rst_n),
@@ -459,18 +378,7 @@ module uart_top (
 endmodule
 
 
-// =============================================================================
-// uart_apb_regs.sv  -  APB3 slave + the UART's software-visible registers
-// -----------------------------------------------------------------------------
-// A CPU talks to the UART through these registers, the same way firmware talks
-// to a UART in a real SoC. This block turns APB reads and writes into the
-// configuration pins and the tx/rx handshakes of uart_top.
-//
-// APB3 in one paragraph: the master puts PADDR/PWRITE/PWDATA out and raises
-// PSEL (the SETUP cycle). One clock later it raises PENABLE (the ACCESS
-// cycle). The transfer finishes on the rising edge where PSEL, PENABLE and
-// PREADY are all 1. PRDATA and PSLVERR are only looked at on that edge.
-// This slave never needs wait states, so PREADY is always 1.
+// uart_apb_regs.sv - APB3 slave with the UART registers (no wait states, PREADY = 1).
 //
 // Register map (32-bit registers, byte addresses):
 //
@@ -496,20 +404,17 @@ endmodule
 //   0x14 IEN     RW  reset 0  interrupt enables
 //        [0] RX_AVAIL_IE  [1] TX_EMPTY_IE  [2] RX_OVR_IE
 //   0x18 ID      RO  0x5541_0100  ("UA", version 1.00)
-//   other addresses: PSLVERR on any access, PRDATA = 0.
+//   other addresses: PSLVERR on any access, PRDATA = 0. Writes to RO registers are ignored.
 //
 // irq = (RX_AVAIL & RX_AVAIL_IE) | (TX_EMPTY & TX_EMPTY_IE) | (RX_OVR & RX_OVR_IE)
 //
-// Writes to read-only registers are ignored (no error).
-// When two things happen on the same clock edge:
-//   * RXDATA is read and a new byte arrives -> the new byte is stored, no overrun
-//   * RX_OVR is cleared and a new overrun happens -> RX_OVR stays 1 (set wins)
-// =============================================================================
+// Same-edge cases:
+//   * RXDATA read + new byte    -> the new byte is stored, no overrun
+//   * RX_OVR clear + new overrun -> RX_OVR stays 1
 module uart_apb_regs (
   input  logic        pclk,
   input  logic        presetn,       // active-low asynchronous reset
 
-  // APB3 slave port
   input  logic        psel,
   input  logic        penable,
   input  logic        pwrite,
@@ -521,7 +426,7 @@ module uart_apb_regs (
 
   output logic        irq,
 
-  // to / from the UART core (uart_top)
+  // to / from uart_top
   output logic [15:0] clks_per_bit,
   output logic [3:0]  data_bits,
   output logic        parity_en,
@@ -536,7 +441,6 @@ module uart_apb_regs (
   input  logic        rx_frame_err
 );
 
-  // ---- addresses ------------------------------------------------------------
   localparam logic [7:0] A_CTRL   = 8'h00;
   localparam logic [7:0] A_BAUD   = 8'h04;
   localparam logic [7:0] A_STATUS = 8'h08;
@@ -546,7 +450,6 @@ module uart_apb_regs (
   localparam logic [7:0] A_ID     = 8'h18;
   localparam logic [31:0] ID_VALUE = 32'h5541_0100;
 
-  // ---- the registers ----------------------------------------------------------
   logic [4:0]  ctrl_q;        // {STOP2, PODD, PEN, WLS[1:0]}
   logic [15:0] baud_q;
   logic [2:0]  ien_q;
@@ -556,9 +459,6 @@ module uart_apb_regs (
   logic [7:0]  rx_byte_q;
   logic        rx_perr_q, rx_ferr_q, rx_ovr_q;
 
-  // ---- decode the current APB transfer ----------------------------------------
-  // "access" is high during the ACCESS cycle; the transfer completes on the next
-  // rising edge (PREADY is always 1).
   logic access, wr, rd, addr_ok;
   assign access = psel && penable;
   assign wr     = access &&  pwrite;
@@ -571,7 +471,7 @@ module uart_apb_regs (
     endcase
   end
 
-  // Refused writes: they get PSLVERR and change nothing.
+  // Refused writes get PSLVERR and change nothing.
   logic baud_bad, tx_busy;
   assign baud_bad = wr && paddr == A_BAUD   && pwdata[15:0] < 16'd4;
   assign tx_busy  = wr && paddr == A_TXDATA && tx_full_q;
@@ -579,7 +479,6 @@ module uart_apb_regs (
   assign pready  = 1'b1;
   assign pslverr = access && (!addr_ok || baud_bad || tx_busy);
 
-  // One-clock strobes for the write/read side effects.
   logic wr_ctrl, wr_baud, wr_status, wr_tx, wr_ien, rd_rx;
   assign wr_ctrl   = wr && paddr == A_CTRL;
   assign wr_baud   = wr && paddr == A_BAUD   && !baud_bad;
@@ -588,7 +487,7 @@ module uart_apb_regs (
   assign wr_ien    = wr && paddr == A_IEN;
   assign rd_rx     = rd && paddr == A_RXDATA;
 
-  // ---- read data (combinational, only looked at when the transfer completes) --
+  // Read data is combinational; it is only sampled when the transfer completes.
   logic [31:0] status_word;
   assign status_word = {27'd0, rx_ovr_q, rx_ferr_q, rx_perr_q, rx_avail_q, !tx_full_q};
 
@@ -602,12 +501,11 @@ module uart_apb_regs (
         A_RXDATA: prdata = {24'd0, rx_byte_q};
         A_IEN:    prdata = {29'd0, ien_q};
         A_ID:     prdata = ID_VALUE;
-        default:  prdata = 32'd0;   // TXDATA is write-only; unknown -> 0
+        default:  prdata = 32'd0;
       endcase
     end
   end
 
-  // ---- configuration registers ------------------------------------------------
   always_ff @(posedge pclk or negedge presetn) begin
     if (!presetn) begin
       ctrl_q <= 5'b0_0_0_11;       // 8 data bits, no parity, 1 stop bit
@@ -626,25 +524,23 @@ module uart_apb_regs (
   assign stop_bits_2  = ctrl_q[4];
   assign clks_per_bit = baud_q;
 
-  // ---- transmit holding register -------------------------------------------------
-  // A one-byte buffer between the CPU and the transmitter. The core takes the
-  // byte with the usual valid/ready handshake.
+  // One-byte transmit holding register.
   always_ff @(posedge pclk or negedge presetn) begin
     if (!presetn) begin
       tx_full_q <= 1'b0;
       tx_byte_q <= 8'd0;
-    end else if (wr_tx) begin            // only possible when not full
+    end else if (wr_tx) begin
       tx_full_q <= 1'b1;
       tx_byte_q <= pwdata[7:0];
     end else if (tx_full_q && tx_ready) begin
-      tx_full_q <= 1'b0;                 // the core took it this edge
+      tx_full_q <= 1'b0;
     end
   end
 
   assign tx_valid = tx_full_q;
   assign tx_data  = tx_byte_q;
 
-  // ---- receive holding register --------------------------------------------------
+  // Receive holding register. Software side first, hardware side last so it wins.
   always_ff @(posedge pclk or negedge presetn) begin
     if (!presetn) begin
       rx_avail_q <= 1'b0;
@@ -653,7 +549,6 @@ module uart_apb_regs (
       rx_ferr_q  <= 1'b0;
       rx_ovr_q   <= 1'b0;
     end else begin
-      // software side first ...
       if (rd_rx) begin
         rx_avail_q <= 1'b0;
         rx_perr_q  <= 1'b0;
@@ -661,7 +556,6 @@ module uart_apb_regs (
       end
       if (wr_status && pwdata[4]) rx_ovr_q <= 1'b0;   // write 1 to clear
 
-      // ... then the hardware side, so it wins on the same edge
       if (rx_valid) begin
         if (rx_avail_q && !rd_rx) begin
           rx_ovr_q <= 1'b1;                // still full: drop the new byte
@@ -675,19 +569,12 @@ module uart_apb_regs (
     end
   end
 
-  // ---- interrupt ------------------------------------------------------------------
   assign irq = (rx_avail_q && ien_q[0]) || (!tx_full_q && ien_q[1]) || (rx_ovr_q && ien_q[2]);
 
 endmodule
 
 
-// =============================================================================
-// uart_apb_top.sv  -  the UART as an SoC peripheral: APB registers + UART core
-// -----------------------------------------------------------------------------
-// Software sees only the APB port, the irq line and the two serial pins.
-// Inside: uart_apb_regs (registers, holding buffers, interrupt) drives the
-// unchanged uart_top core (transmitter + receiver).
-// =============================================================================
+// uart_apb_top.sv - UART peripheral: APB register block + uart_top core.
 module uart_apb_top (
   input  logic        pclk,
   input  logic        presetn,
@@ -706,7 +593,6 @@ module uart_apb_top (
   input  logic        rx
 );
 
-  // wires between the register block and the core
   logic [15:0] clks_per_bit;
   logic [3:0]  data_bits;
   logic        parity_en, parity_odd, stop_bits_2;

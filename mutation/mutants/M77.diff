@@ -1,7 +1,7 @@
 # M77 [Config capture / wiring] TOP: TX data_bits tied to 8
 --- a/rtl/uart_top.sv
 +++ b/rtl/uart_top.sv
-@@ -37,7 +37,7 @@
+@@ -27,7 +27,7 @@
      .clk          (clk),
      .rst_n        (rst_n),
      .clks_per_bit (clks_per_bit),

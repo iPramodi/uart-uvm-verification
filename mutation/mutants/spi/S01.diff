@@ -1,8 +1,8 @@
 # S01 [Bit timing] every half-period is one clock too long
 --- a/rtl/spi_controller.sv
 +++ b/rtl/spi_controller.sv
-@@ -71,7 +71,7 @@
-   logic [4:0]  len_q;        // cpol is not needed: SCLK toggles from its idle level
+@@ -57,7 +57,7 @@
+   logic [4:0]  len_q;
  
    logic tick;                // last clock cycle of the current half-period
 -  assign tick     = (div_cnt == div_q - 8'd1);

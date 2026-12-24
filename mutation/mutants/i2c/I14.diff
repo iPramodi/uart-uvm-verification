@@ -1,7 +1,7 @@
 # I14 [ACK / NACK] last read byte is ACKed instead of NACKed
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -202,7 +202,7 @@
+@@ -173,7 +173,7 @@
          BITS: if (tick) begin
            case (phase)
              3'd0: begin

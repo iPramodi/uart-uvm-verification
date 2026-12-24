@@ -1,7 +1,7 @@
 # M32 [Stop bits / framing] TX: start bit not driven low
 --- a/rtl/uart_tx.sv
 +++ b/rtl/uart_tx.sv
-@@ -106,7 +106,7 @@
+@@ -79,7 +79,7 @@
              par_en_q   <= parity_en;
              stop2_q    <= stop_bits_2;
              baud_cnt   <= '0;

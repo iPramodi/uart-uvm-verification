@@ -1,36 +1,27 @@
-// =============================================================================
-// uart_cfg  -  one UART line format + speed (what the DUT config pins hold)
-// -----------------------------------------------------------------------------
-// The test randomizes this object, then calls apply() to put it on the DUT's
-// config pins. Drivers and monitors do NOT read this object: they read the
-// config pins at the start of each frame, exactly like the DUT does, so a
-// mid-test reconfiguration is seen the same way by everyone.
-// =============================================================================
+// uart_cfg - one line format and speed. apply() drives the DUT config pins; drivers and
+// monitors read the pins at each frame start, like the DUT, not this object.
 class uart_cfg extends uvm_object;
 
-  rand bit [15:0] clks_per_bit;   // baud divider
+  rand bit [15:0] clks_per_bit;
   rand bit [3:0]  data_bits;      // 5..8
   rand bit        parity_en;
   rand bit        parity_odd;
   rand bit        stop_bits_2;
 
-  // Legal values only.
   constraint c_legal {
     data_bits inside {[5:8]};
     clks_per_bit >= 4;
   }
 
-  // Speed buckets (a tunable choice): mostly short bit times so simulations are quick,
-  // but enough slow ones to prove the counters work with big dividers.
-  // Raise the top end (e.g. 434 = 115200 baud @ 50 MHz) for "real" speeds.
-  // The weights are percentages. A range needs :/ so that its values share the
-  // weight; with := every single value in the range would get all of it.
+  // Mostly short bit times for speed, some large dividers to exercise the counters.
+  // Weights are percentages. A range needs :/ so its values share the weight;
+  // with := every value in the range would get all of it.
   constraint c_speed {
-    clks_per_bit dist { 4          := 10,   // the DUT's minimum
+    clks_per_bit dist { 4          := 10,   // DUT minimum
                         [5:7]      :/ 15,
                         [8:32]     :/ 45,
                         [33:256]   :/ 25,
-                        [257:1024] :/ 5 };  // real-world-like dividers
+                        [257:1024] :/ 5 };
   }
 
   `uvm_object_utils_begin(uart_cfg)
@@ -45,22 +36,20 @@ class uart_cfg extends uvm_object;
     super.new(name);
   endfunction
 
-  // Short form, e.g. "8E2 @ 16 clk/bit"
+  // e.g. "8E2 @ 16 clk/bit"
   function string format_str();
     string p = !parity_en ? "N" : (parity_odd ? "O" : "E");
     return $sformatf("%0d%s%0d @ %0d clk/bit", data_bits, p,
                      stop_bits_2 ? 2 : 1, clks_per_bit);
   endfunction
 
-  // Deterministic sweep used by the full tests: config idx (0..23) walks every
-  // data width x parity x stop bits combination and every baud bucket, so the
-  // format and baud covergroups close on purpose. Speed is still random inside
-  // the bucket.
+  // Sweep for the full tests: idx 0..23 walks every width x parity x stop and every
+  // baud bucket, so those covergroups close. Speed is random inside the bucket.
   function bit randomize_sweep(int unsigned idx);
     int unsigned nb  = 5 + idx % 4;
     int unsigned par = (idx / 4) % 3;     // 0 none, 1 even, 2 odd
     bit          st2 = (idx / 12) % 2;
-    int unsigned spd = idx % 6;           // walk through the baud buckets too
+    int unsigned spd = idx % 6;
     return this.randomize() with { data_bits == nb; parity_en == (par != 0);
                                    parity_odd == (par == 2); stop_bits_2 == st2;
                                    spd == 0 -> clks_per_bit == 4;
@@ -71,7 +60,7 @@ class uart_cfg extends uvm_object;
                                    spd == 5 -> clks_per_bit inside {[257:1024]}; };
   endfunction
 
-  // Drive the configuration pins. Call only when the line is idle.
+  // Call only when the line is idle.
   function void apply(virtual uart_if vif);
     vif.clks_per_bit = clks_per_bit;
     vif.data_bits    = data_bits;

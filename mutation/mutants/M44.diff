@@ -1,7 +1,7 @@
 # M44 [RX sync / start detect] RX: synchronizer resets to 0 (fake start edge right after reset)
 --- a/rtl/uart_rx.sv
 +++ b/rtl/uart_rx.sv
-@@ -50,7 +50,7 @@
+@@ -30,7 +30,7 @@
    always_ff @(posedge clk or negedge rst_n) begin
      if (!rst_n) begin
        rx_meta <= 1'b1;

@@ -1,12 +1,12 @@
 # I02 [Bit timing] every phase is one clock too short
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -118,7 +118,7 @@
-   // ---------------------------------------------------------------------------
+@@ -94,7 +94,7 @@
+   // Phase timer. In phase 2 it waits for SCL to be high.
    logic run, tick;
    assign run  = (phase != 3'd2) || scl_s;
 -  assign tick = run && (cnt == div_q - 16'd1);
 +  assign tick = run && (cnt == div_q - 16'd2);
  
-   // This controller is sending the current bit, and the bit is a 1
    logic sending_one;
+   assign sending_one = !read_q && bit_idx != 4'd8 && sh[7];

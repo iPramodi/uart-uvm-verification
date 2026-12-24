@@ -1,7 +1,7 @@
 # M19 [Data path / bit order] TX: first data bit taken from the MSB
 --- a/rtl/uart_tx.sv
 +++ b/rtl/uart_tx.sv
-@@ -116,7 +116,7 @@
+@@ -88,7 +88,7 @@
            if (bit_done) begin
              baud_cnt <= '0;
              bit_idx  <= '0;

@@ -1,56 +1,41 @@
-// part 1 of 2 of uart_pkg, made by sim/make_flat.py
+// part 1 of 1 of uart_pkg, made by sim/make_flat.py
 
   import uvm_pkg::*;
   `include "uvm_macros.svh"
 
-  // --- shared types -----------------------------------------------------------
-  // Kind of error the rx driver should put on the line (and that the monitor
-  // detects). ERR_GLITCH = a short low pulse that is NOT a real start bit.
+  // ERR_GLITCH: a short low pulse on rx that must not be taken as a start bit.
   typedef enum {ERR_NONE, ERR_PARITY, ERR_FRAME, ERR_GLITCH} uart_err_e;
-  typedef enum {DIR_TX, DIR_RX} uart_dir_e;      // which DUT path a frame used
+  typedef enum {DIR_TX, DIR_RX} uart_dir_e;
   typedef enum {PAR_NONE, PAR_EVEN, PAR_ODD} uart_par_e;
-  // Bit rate of the far-end UART compared to the DUT's (RX path stimulus):
-  //   BAUD_EXACT       same rate
-  //   BAUD_SKEW        a few per mille off, either way
-  //   BAUD_SLOW_LIMIT  as slow as the receiver can possibly tolerate
-  //   BAUD_FAST_LIMIT  as fast as the receiver can possibly tolerate
+  // RX stimulus bit rate vs the DUT: exact, a few per mille off, or at the
+  // slowest / fastest rate the receiver can tolerate.
   typedef enum {BAUD_EXACT, BAUD_SKEW, BAUD_SLOW_LIMIT, BAUD_FAST_LIMIT} uart_baud_e;
 
-  // --- configuration, transaction --------------------------------------------
 // ---- begin env/uart_cfg.svh ----
-// =============================================================================
-// uart_cfg  -  one UART line format + speed (what the DUT config pins hold)
-// -----------------------------------------------------------------------------
-// The test randomizes this object, then calls apply() to put it on the DUT's
-// config pins. Drivers and monitors do NOT read this object: they read the
-// config pins at the start of each frame, exactly like the DUT does, so a
-// mid-test reconfiguration is seen the same way by everyone.
-// =============================================================================
+// uart_cfg - one line format and speed. apply() drives the DUT config pins; drivers and
+// monitors read the pins at each frame start, like the DUT, not this object.
 class uart_cfg extends uvm_object;
 
-  rand bit [15:0] clks_per_bit;   // baud divider
+  rand bit [15:0] clks_per_bit;
   rand bit [3:0]  data_bits;      // 5..8
   rand bit        parity_en;
   rand bit        parity_odd;
   rand bit        stop_bits_2;
 
-  // Legal values only.
   constraint c_legal {
     data_bits inside {[5:8]};
     clks_per_bit >= 4;
   }
 
-  // Speed buckets (a tunable choice): mostly short bit times so simulations are quick,
-  // but enough slow ones to prove the counters work with big dividers.
-  // Raise the top end (e.g. 434 = 115200 baud @ 50 MHz) for "real" speeds.
-  // The weights are percentages. A range needs :/ so that its values share the
-  // weight; with := every single value in the range would get all of it.
+  // Mostly short bit times for speed, some large dividers to exercise the counters.
+  // Weights are percentages. A range needs :/ so its values share the weight;
+  // with := every value in the range would get all of it.
   constraint c_speed {
-    clks_per_bit dist { 4          := 10,   // the DUT's minimum
+    clks_per_bit dist { 4          := 10,   // DUT minimum
                         [5:7]      :/ 15,
                         [8:32]     :/ 45,
                         [33:256]   :/ 25,
-                        [257:1024] :/ 5 };  // real-world-like dividers
+                        [257:1024] :/ 5 };
   }
 
   `uvm_object_utils_begin(uart_cfg)
@@ -65,22 +50,20 @@ class uart_cfg extends uvm_object;
     super.new(name);
   endfunction
 
-  // Short form, e.g. "8E2 @ 16 clk/bit"
+  // e.g. "8E2 @ 16 clk/bit"
   function string format_str();
     string p = !parity_en ? "N" : (parity_odd ? "O" : "E");
     return $sformatf("%0d%s%0d @ %0d clk/bit", data_bits, p,
                      stop_bits_2 ? 2 : 1, clks_per_bit);
   endfunction
 
-  // Deterministic sweep used by the full tests: config idx (0..23) walks every
-  // data width x parity x stop bits combination and every baud bucket, so the
-  // format and baud covergroups close on purpose. Speed is still random inside
-  // the bucket.
+  // Sweep for the full tests: idx 0..23 walks every width x parity x stop and every
+  // baud bucket, so those covergroups close. Speed is random inside the bucket.
   function bit randomize_sweep(int unsigned idx);
     int unsigned nb  = 5 + idx % 4;
     int unsigned par = (idx / 4) % 3;     // 0 none, 1 even, 2 odd
     bit          st2 = (idx / 12) % 2;
-    int unsigned spd = idx % 6;           // walk through the baud buckets too
+    int unsigned spd = idx % 6;
     return this.randomize() with { data_bits == nb; parity_en == (par != 0);
                                    parity_odd == (par == 2); stop_bits_2 == st2;
                                    spd == 0 -> clks_per_bit == 4;
@@ -91,7 +74,7 @@ class uart_cfg extends uvm_object;
                                    spd == 5 -> clks_per_bit inside {[257:1024]}; };
   endfunction
 
-  // Drive the configuration pins. Call only when the line is idle.
+  // Call only when the line is idle.
   function void apply(virtual uart_if vif);
     vif.clks_per_bit = clks_per_bit;
     vif.data_bits    = data_bits;
@@ -103,22 +86,17 @@ class uart_cfg extends uvm_object;
 endclass
 // ---- end env/uart_cfg.svh ----
 // ---- begin agents/uart_item.svh ----
-// =============================================================================
-// uart_item  -  one UART frame (the "transaction")
-// -----------------------------------------------------------------------------
-// Sequences create these as STIMULUS (rand fields), monitors create them as
-// OBSERVATIONS (the "observed" fields). The same class is used for both so the
-// scoreboard and coverage can compare like with like.
-// =============================================================================
+// uart_item - one UART frame, used both as stimulus (rand fields) and as a
+// monitor observation, so scoreboard and coverage compare like with like.
 class uart_item extends uvm_sequence_item;
 
-  // ---- stimulus knobs (randomized by sequences) ----------------------------
-  rand bit [7:0]    data;          // all 8 bits random; DUT uses data_bits LSBs
-  rand uart_err_e   err;           // RX path only: error to inject on the line
-  rand int unsigned tx_delay_clks; // TX path: idle clocks before tx_valid
-  rand int unsigned rx_idle_bits;  // RX path: idle bit times before the start bit
-  rand uart_baud_e  baud;          // RX path: far-end bit rate vs the DUT's
-  rand int          baud_ppt;      // RX path: error for BAUD_SKEW, per mille
+  // stimulus
+  rand bit [7:0]    data;          // DUT uses the low data_bits bits
+  rand uart_err_e   err;           // RX only: error injected on the line
+  rand int unsigned tx_delay_clks; // TX: idle clocks before tx_valid
+  rand int unsigned rx_idle_bits;  // RX: idle bit times before the start bit
+  rand uart_baud_e  baud;          // RX: far-end bit rate vs the DUT's
+  rand int          baud_ppt;      // RX: skew for BAUD_SKEW, per mille
 
   constraint c_delays {
     tx_delay_clks dist { 0 := 50, [1:5] :/ 30, [6:40] :/ 20 };
@@ -130,18 +108,18 @@ class uart_item extends uvm_sequence_item;
     baud_ppt inside {[-20:20]};
   }
 
-  // Corner data values are interesting, so give them extra weight.
+  // Extra weight on corner data values.
   constraint c_data {
     data dist { 8'h00 := 5, 8'hFF := 5, 8'h55 := 3, 8'hAA := 3, [8'h01:8'hFE] :/ 84 };
   }
 
-  // ---- observed fields (filled in by monitors) -----------------------------
+  // observed (filled in by monitors)
   uart_dir_e  dir;
-  bit         parity_err;     // parity bit on the line was wrong / DUT flag
-  bit         frame_err;      // a checked stop bit was low / DUT flag
-  bit         glitch;         // start bit was not low at mid-bit (not a frame)
-  int         reset_gap;      // RX path: clocks from the end of reset to the start edge
-  // snapshot of the DUT config at the start of this frame
+  bit         parity_err;
+  bit         frame_err;
+  bit         glitch;         // start bit not low at mid-bit
+  int         reset_gap;      // RX: clocks from reset release to the start edge
+  // DUT config at the start of this frame
   bit [15:0]  clks_per_bit;
   bit [3:0]   data_bits;
   bit         parity_en;
@@ -171,7 +149,6 @@ class uart_item extends uvm_sequence_item;
     super.new(name);
   endfunction
 
-  // Copy the current DUT config pins into this item.
   function void snapshot_cfg(virtual uart_if vif);
     clks_per_bit = vif.clks_per_bit;
     data_bits    = vif.data_bits;
@@ -185,7 +162,6 @@ class uart_item extends uvm_sequence_item;
     return parity_odd ? PAR_ODD : PAR_EVEN;
   endfunction
 
-  // Only the low data_bits bits travel on the wire.
   function bit [7:0] masked_data();
     return data & ((8'h1 << data_bits) - 8'h1);
   endfunction
@@ -202,15 +178,9 @@ class uart_item extends uvm_sequence_item;
 endclass
 // ---- end agents/uart_item.svh ----
 
-  // --- TX path agent (host writes bytes, DUT sends them on `tx`) --------------
 // ---- begin agents/uart_tx_driver.svh ----
-// =============================================================================
-// uart_tx_driver  -  plays the "CPU/host" that hands bytes to the transmitter
-// -----------------------------------------------------------------------------
-// For each item: wait tx_delay_clks, raise tx_valid with tx_data, keep them
-// until the DUT has seen tx_ready=1 on a rising edge (the handshake), then
-// drop tx_valid. Everything is driven on the falling edge (see uart_if.sv).
-// =============================================================================
+// uart_tx_driver - host side of the TX path: waits tx_delay_clks, then holds
+// tx_valid/tx_data until the handshake. Drives on the falling edge.
 class uart_tx_driver extends uvm_driver #(uart_item);
   `uvm_component_utils(uart_tx_driver)
 
@@ -243,8 +213,7 @@ class uart_tx_driver extends uvm_driver #(uart_item);
     repeat (t.tx_delay_clks) @(negedge vif.clk);
     vif.tx_data  = t.data;
     vif.tx_valid = 1'b1;
-    // tx_ready only changes on rising edges, so reading it on the falling edge
-    // tells us whether the NEXT rising edge completes the handshake.
+    // tx_ready seen on this falling edge means the next rising edge takes the byte.
     do begin
       ready_seen = vif.tx_ready;
       @(negedge vif.clk);
@@ -256,22 +225,15 @@ class uart_tx_driver extends uvm_driver #(uart_item);
 endclass
 // ---- end agents/uart_tx_driver.svh ----
 // ---- begin agents/uart_tx_monitor.svh ----
-// =============================================================================
-// uart_tx_monitor  -  watches the whole TX path, never drives anything
-// -----------------------------------------------------------------------------
-// Two independent threads:
-//   1. accept_thread : every handshake (tx_valid && tx_ready) -> ap_in
-//                      ("what the DUT was asked to send")
-//   2. line_thread   : decodes frames on the serial `tx` pin -> ap_out
-//                      ("what the DUT actually sent")
-// The scoreboard compares the two streams.
-// =============================================================================
+// uart_tx_monitor - TX path monitor
+//   accept_thread: each tx_valid && tx_ready handshake -> ap_in, plus a frame-length check
+//   line_thread  : decodes frames on tx -> ap_out
 class uart_tx_monitor extends uvm_monitor;
   `uvm_component_utils(uart_tx_monitor)
 
   virtual uart_if vif;
-  uvm_analysis_port #(uart_item) ap_in;    // accepted bytes
-  uvm_analysis_port #(uart_item) ap_out;   // frames decoded from the tx pin
+  uvm_analysis_port #(uart_item) ap_in;
+  uvm_analysis_port #(uart_item) ap_out;
 
   function new(string name, uvm_component parent);
     super.new(name, parent);
@@ -293,17 +255,14 @@ class uart_tx_monitor extends uvm_monitor;
     join
   endtask
 
-  // ---------------------------------------------------------------------------
   task accept_thread();
-    // tx_valid/tx_data change on falling edges (driver), tx_ready changes only
-    // after a rising edge (DUT flop), so at the rising edge we read the values
-    // the DUT itself is looking at: no race with the driver.
+    // Rising-edge sampling: the driver changes tx_valid/tx_data on falling edges, so
+    // these are the values the DUT itself sees.
     bit at_edge = 0;      // already sitting on a rising edge (after a frame)
     forever begin
       if (!at_edge) @(posedge vif.clk);
       at_edge = 0;
       if (vif.rst_n && vif.tx_valid && vif.tx_ready) begin
-        // This rising edge takes the byte; the DUT latches the config too.
         uart_item t = uart_item::type_id::create("tx_in");
         int unsigned busy = 0, expect_busy;
         t.dir  = DIR_TX;
@@ -312,10 +271,8 @@ class uart_tx_monitor extends uvm_monitor;
         `uvm_info("TXMON", {"accepted ", t.convert2string()}, UVM_HIGH)
         ap_in.write(t);
 
-        // Frame length: the transmitter is busy (tx_ready low) for exactly
-        // start + data + parity + stop bits, each clks_per_bit clocks long.
-        // Catches a bit that is a clock short or long, or a wrong stop count,
-        // which mid-bit sampling on the tx pin cannot see.
+        // tx_ready must stay low for exactly (start + data + parity + stop) * cpb clocks.
+        // This catches bits a clock short or long and wrong stop counts.
         expect_busy = (1 + t.data_bits + t.parity_en + 1 + t.stop_bits_2) * t.clks_per_bit;
         do begin
           @(posedge vif.clk);
@@ -329,10 +286,8 @@ class uart_tx_monitor extends uvm_monitor;
     end
   endtask
 
-  // ---------------------------------------------------------------------------
-  // The DUT changes `tx` on rising edges, so we sample on falling edges.
-  // Sample point = middle of each bit: (cpb/2 - 1) falling edges after the
-  // edge where we first see the start bit, then every cpb falling edges.
+  // tx changes on rising edges, so sample on falling edges: first at cpb/2 - 1
+  // after the start edge, then every cpb.
   task line_thread();
     forever begin
       uart_item t;
@@ -340,7 +295,6 @@ class uart_tx_monitor extends uvm_monitor;
       bit [7:0]  d;
       bit        par_bit, exp_par;
 
-      // wait for idle-high, then for the falling start edge
       do @(negedge vif.clk); while (vif.tx !== 1'b1);
       do @(negedge vif.clk); while (vif.tx !== 1'b0);
 
@@ -364,7 +318,7 @@ class uart_tx_monitor extends uvm_monitor;
       if (t.parity_en) begin
         repeat (cpb) @(negedge vif.clk);
         par_bit      = vif.tx;
-        exp_par      = (^d) ^ t.parity_odd;   // even: XOR of data, odd: inverted
+        exp_par      = (^d) ^ t.parity_odd;
         t.parity_err = (par_bit != exp_par);
         `uvm_info("TXMON", $sformatf("parity bit on tx=%0b, correct=%0b", par_bit, exp_par), UVM_DEBUG)
       end
@@ -384,12 +338,7 @@ class uart_tx_monitor extends uvm_monitor;
 endclass
 // ---- end agents/uart_tx_monitor.svh ----
 // ---- begin agents/uart_tx_agent.svh ----
-// =============================================================================
-// uart_tx_agent  -  sequencer + driver + monitor for the TX path
-// -----------------------------------------------------------------------------
-// ACTIVE  : builds all three (drives tx_data/tx_valid).
-// PASSIVE : monitor only (e.g. when a real CPU model drives the DUT).
-// =============================================================================
+// uart_tx_agent - sequencer, driver and monitor for the TX path (passive: monitor only)
 class uart_tx_agent extends uvm_agent;
   `uvm_component_utils(uart_tx_agent)
 
@@ -418,28 +367,15 @@ class uart_tx_agent extends uvm_agent;
 endclass
 // ---- end agents/uart_tx_agent.svh ----
 
-  // --- RX path agent (we bit-bang `rx`, DUT reports bytes) --------------------
 // ---- begin agents/uart_rx_driver.svh ----
-// =============================================================================
-// uart_rx_driver  -  plays the "remote UART" that sends frames into `rx`
-// -----------------------------------------------------------------------------
-// Bit-bangs one frame per item, using the DUT config pins for the format:
-//   idle (rx_idle_bits) | start 0 | data LSB first | [parity] | stop 1 [| stop 1]
-// and can corrupt it on purpose (item.err):
-//   ERR_PARITY : flips the parity bit            (only if parity is enabled)
-//   ERR_FRAME  : drives the first stop bit low, then 1 bit of idle so the
-//                DUT sees a fresh 1->0 edge for the next start bit
-//   ERR_GLITCH : a low pulse of cpb/4 clocks, shorter than half a bit, which
-//                the DUT must ignore (no rx_valid)
-// and can send it at a slightly wrong bit rate (item.baud), like a real far-end
-// UART whose clock is not exactly ours. Bit k starts at
-//     edge(k) = round(k * cpb * (1000 + ppt) / 1000)   clocks
-// after the falling edge of the start bit. The two *_LIMIT modes pick the
-// largest error the receiver can survive, from its documented sample point
-// (see uart_rx.sv): a receiver that samples even one clock away from that
-// point reads the stop bit wrong and is caught.
-// The line changes on falling clock edges.
-// =============================================================================
+// uart_rx_driver - far-end UART: drives one frame per item on rx (falling edges)
+//
+// Errors (item.err): ERR_PARITY flips the parity bit, ERR_FRAME drives the first
+// stop bit low and adds one idle bit, ERR_GLITCH is a cpb/4 low pulse.
+// Bit rate (item.baud): bit k starts round(k * cpb * (1000 + ppt) / 1000) clocks
+// after the start edge. The *_LIMIT modes use the largest error the receiver can
+// survive at its documented sample point (uart_rx.sv), so a receiver sampling
+// even one clock off fails.
 class uart_rx_driver extends uvm_driver #(uart_item);
   `uvm_component_utils(uart_rx_driver)
 
@@ -467,33 +403,29 @@ class uart_rx_driver extends uvm_driver #(uart_item);
     end
   endtask
 
-  // hold the line at `val` for n clocks
   task hold(bit val, int unsigned n);
     vif.rx = val;
     repeat (n) @(negedge vif.clk);
   endtask
 
-  // Start of bit k, in clocks from the falling edge of the start bit.
+  // Start of bit k, in clocks after the start edge.
   static function int edge_at(int k, int cpb, int ppt);
     return (k * cpb * (1000 + ppt) + 500) / 1000;
   endfunction
 
-  // Where the receiver reads bit k (see uart_rx.sv): the line value of the
-  // clock cycle that starts  w + k*cpb  clocks after the edge.
+  // Receiver sample point of bit k (see uart_rx.sv).
   static function int sample_at(int k, int cpb);
     return (cpb / 2 - 1) + k * cpb;
   endfunction
 
-  // Slowest sender: the first stop bit (index ks) starts exactly at the
-  // receiver's sample point, so one clock earlier would read the parity/data bit.
+  // Slowest sender: the first stop bit (index ks) starts exactly at its sample point.
   static function int slow_limit_ppt(int cpb, int ks);
     int ppt = 0;
     while (ppt < 300 && edge_at(ks, cpb, ppt + 1) <= sample_at(ks, cpb)) ppt++;
     return ppt;
   endfunction
 
-  // Fastest sender: the first stop bit ends right after the sample point, so
-  // one clock later would read whatever follows it.
+  // Fastest sender: the first stop bit ends just after its sample point.
   static function int fast_limit_ppt(int cpb, int ks);
     int ppt = 0;
     while (ppt > -300 && edge_at(ks + 1, cpb, ppt - 1) > sample_at(ks, cpb)) ppt--;
@@ -515,7 +447,7 @@ class uart_rx_driver extends uvm_driver #(uart_item);
       vif.rx_ppt       = 0;
       vif.rx_baud_mode = BAUD_EXACT;
       hold(1'b0, (cpb/4 > 0) ? cpb/4 : 1);
-      hold(1'b1, cpb);                      // let the DUT reject it and settle
+      hold(1'b1, cpb);
       `uvm_info("RXDRV", "sent a start-bit glitch", UVM_HIGH)
       return;
     end
@@ -529,7 +461,7 @@ class uart_rx_driver extends uvm_driver #(uart_item);
     vif.rx_ppt       = ppt;
     vif.rx_baud_mode = t.baud;
 
-    // the frame, one entry per bit: start, data LSB first, [parity], stop(s)
+    // start, data LSB first, [parity], stop bit(s)
     bits.push_back(1'b0);
     for (int i = 0; i < nbits; i++) bits.push_back(t.data[i]);
     if (vif.parity_en) begin
@@ -537,8 +469,8 @@ class uart_rx_driver extends uvm_driver #(uart_item);
       if (t.err == ERR_PARITY) par = ~par;
       bits.push_back(par);
     end
-    bits.push_back((t.err == ERR_FRAME) ? 1'b0 : 1'b1);   // first stop bit
-    if (vif.stop_bits_2) bits.push_back(1'b1);            // second stop bit
+    bits.push_back((t.err == ERR_FRAME) ? 1'b0 : 1'b1);
+    if (vif.stop_bits_2) bits.push_back(1'b1);
 
     foreach (bits[k])
       hold(bits[k], edge_at(k + 1, cpb, ppt) - edge_at(k, cpb, ppt));
@@ -552,15 +484,9 @@ class uart_rx_driver extends uvm_driver #(uart_item);
 endclass
 // ---- end agents/uart_rx_driver.svh ----
 // ---- begin agents/uart_rx_monitor.svh ----
-// =============================================================================
-// uart_rx_monitor  -  watches the whole RX path, never drives anything
-// -----------------------------------------------------------------------------
-//   1. line_thread : decodes frames on the `rx` pin -> ap_in
-//                    ("what was sent to the DUT", including any errors)
-//                    It applies the same rules as a correct receiver:
-//                    mid-bit sampling, glitch rejection, first stop bit only.
-//   2. out_thread  : every rx_valid pulse -> ap_out ("what the DUT reported")
-// =============================================================================
+// uart_rx_monitor - RX path monitor
+//   line_thread: decodes frames on rx like a correct receiver -> ap_in
+//   out_thread : each rx_valid pulse -> ap_out
 class uart_rx_monitor extends uvm_monitor;
   `uvm_component_utils(uart_rx_monitor)
 
@@ -588,11 +514,9 @@ class uart_rx_monitor extends uvm_monitor;
     join
   endtask
 
-  // ---------------------------------------------------------------------------
-  // The rx driver changes the line on falling edges, so we sample on rising.
-  // Rising edge 0 is the first one that sees the start bit low. Bit k is read at
-  // the middle of where the SENDER put it (it may run slightly fast or slow;
-  // vif.rx_ppt says by how much), so this is an ideal receiver.
+  // Samples on rising edges (the driver changes rx on falling edges). Edge 0 is the
+  // first one that sees the start bit low; bit k is read at the middle of where the
+  // sender put it, using vif.rx_ppt.
   task line_thread();
     forever begin
       uart_item t;
@@ -617,7 +541,7 @@ class uart_rx_monitor extends uvm_monitor;
 
       wait_until(bit_middle(0, cpb, ppt), now);
       if (vif.rx !== 1'b0) begin
-        t.glitch = 1'b1;          // not a real frame: the DUT must ignore it
+        t.glitch = 1'b1;
         t.err    = ERR_GLITCH;
         `uvm_info("RXMON", {"line   ", t.convert2string()}, UVM_HIGH)
         ap_in.write(t);
@@ -642,7 +566,6 @@ class uart_rx_monitor extends uvm_monitor;
       wait_until(bit_middle(ks, cpb, ppt), now);
       t.frame_err = (vif.rx !== 1'b1);      // only the first stop bit counts
 
-      // Record which error the frame carried, for coverage.
       t.err = t.frame_err  ? ERR_FRAME  :
               t.parity_err ? ERR_PARITY : ERR_NONE;
 
@@ -651,7 +574,6 @@ class uart_rx_monitor extends uvm_monitor;
     end
   endtask
 
-  // Rising edge (counted from edge 0) in the middle of bit k.
   function int unsigned bit_middle(int k, int cpb, int ppt);
     return (uart_rx_driver::edge_at(k, cpb, ppt) + uart_rx_driver::edge_at(k + 1, cpb, ppt)) / 2;
   endfunction
@@ -663,7 +585,6 @@ class uart_rx_monitor extends uvm_monitor;
     end
   endtask
 
-  // ---------------------------------------------------------------------------
   task out_thread();
     forever begin
       @(negedge vif.clk);
@@ -683,12 +604,7 @@ class uart_rx_monitor extends uvm_monitor;
 endclass
 // ---- end agents/uart_rx_monitor.svh ----
 // ---- begin agents/uart_rx_agent.svh ----
-// =============================================================================
-// uart_rx_agent  -  sequencer + driver + monitor for the RX path
-// -----------------------------------------------------------------------------
-// ACTIVE  : builds all three (drives the rx line).
-// PASSIVE : monitor only (e.g. when a real remote UART drives rx).
-// =============================================================================
+// uart_rx_agent - sequencer, driver and monitor for the RX path (passive: monitor only)
 class uart_rx_agent extends uvm_agent;
   `uvm_component_utils(uart_rx_agent)
 
@@ -717,14 +633,8 @@ class uart_rx_agent extends uvm_agent;
 endclass
 // ---- end agents/uart_rx_agent.svh ----
 
-  // --- checking and coverage --------------------------------------------------
 // ---- begin env/uart_ref_model.svh ----
-// =============================================================================
-// uart_ref_model  -  "what SHOULD happen", written without looking at the RTL
-// -----------------------------------------------------------------------------
-// Pure functions, no timing. The scoreboard feeds it the inputs seen by the
-// monitors and compares its prediction with what the DUT really did.
-// =============================================================================
+// uart_ref_model - expected DUT output, written from the spec (no timing)
 class uart_ref_model extends uvm_object;
   `uvm_object_utils(uart_ref_model)
 
@@ -732,8 +642,7 @@ class uart_ref_model extends uvm_object;
     super.new(name);
   endfunction
 
-  // TX path: a byte accepted with config C must appear on `tx` as a frame with
-  // the low data_bits bits, a correct parity bit (if enabled) and high stop bits.
+  // TX: the frame carries the low data_bits bits with correct parity and stop bits.
   static function uart_item predict_tx(uart_item accepted);
     uart_item exp = uart_item::type_id::create("tx_exp");
     exp.copy(accepted);
@@ -743,11 +652,8 @@ class uart_ref_model extends uvm_object;
     return exp;
   endfunction
 
-  // RX path: a frame seen on `rx` must make the DUT pulse rx_valid with
-  //   rx_data       = the data bits (upper bits 0)
-  //   rx_parity_err = parity enabled AND parity bit wrong
-  //   rx_frame_err  = first stop bit low
-  // A glitch must produce nothing (returns null).
+  // RX: rx_data = the data bits, rx_parity_err = parity on and wrong,
+  // rx_frame_err = first stop bit low. A glitch must give no report (null).
   static function uart_item predict_rx(uart_item line);
     uart_item exp;
     if (line.glitch) return null;
@@ -762,16 +668,9 @@ class uart_ref_model extends uvm_object;
 endclass
 // ---- end env/uart_ref_model.svh ----
 // ---- begin env/uart_scoreboard.svh ----
-// =============================================================================
-// uart_scoreboard  -  checks the DUT, frame by frame, in order
-// -----------------------------------------------------------------------------
-// Four inputs (the `_imp_decl` macros let one class have several write()s):
-//   write_tx_in  : byte accepted on the parallel side -> predict, queue it
-//   write_tx_out : frame decoded from `tx`             -> compare with queue
-//   write_rx_in  : frame decoded from `rx`             -> predict, queue it
-//   write_rx_out : rx_valid pulse from the DUT         -> compare with queue
-// At the end (check_phase) both queues must be empty: nothing lost.
-// =============================================================================
+// uart_scoreboard - in-order compare of both UART paths
+//   tx_in / rx_in : predicted with uart_ref_model and queued
+//   tx_out / rx_out: compared with the queue head; queues must be empty at the end
 `uvm_analysis_imp_decl(_tx_in)
 `uvm_analysis_imp_decl(_tx_out)
 `uvm_analysis_imp_decl(_rx_in)
@@ -785,9 +684,9 @@ class uart_scoreboard extends uvm_scoreboard;
   uvm_analysis_imp_rx_in  #(uart_item, uart_scoreboard) rx_in_imp;
   uvm_analysis_imp_rx_out #(uart_item, uart_scoreboard) rx_out_imp;
 
-  uart_item tx_q[$];   // expected frames on tx
-  uart_item rx_q[$];   // expected rx_valid reports
-  uart_item rx_early_q[$];  // DUT reports that came before their frame was decoded
+  uart_item tx_q[$];
+  uart_item rx_q[$];
+  uart_item rx_early_q[$];  // DUT reports that arrived before the monitor decoded the frame
 
   int unsigned n_tx_ok, n_rx_ok, n_mismatch, n_glitch_ignored;
 
@@ -799,7 +698,6 @@ class uart_scoreboard extends uvm_scoreboard;
     rx_out_imp = new("rx_out_imp", this);
   endfunction
 
-  // ---- TX path ---------------------------------------------------------------
   function void write_tx_in(uart_item t);
     tx_q.push_back(uart_ref_model::predict_tx(t));
   endfunction
@@ -815,11 +713,9 @@ class uart_scoreboard extends uvm_scoreboard;
     if (compare("SB_TX", exp, act, 1'b1)) n_tx_ok++; else n_mismatch++;
   endfunction
 
-  // ---- RX path ---------------------------------------------------------------
-  // The DUT reads the stop bit a little before the monitor (which reads the
-  // middle of the bit as the sender placed it), so when the far end runs slow
-  // the DUT's report can arrive first. Such early reports wait in rx_early_q
-  // for their frame.
+  // With a slow far end the DUT samples the stop bit before the monitor (which
+  // reads the sender's bit centre), so its report can come first; it waits in
+  // rx_early_q.
   function void write_rx_in(uart_item t);
     uart_item exp = uart_ref_model::predict_rx(t);
     if (exp == null) begin                 // glitch: expect no report
@@ -840,14 +736,13 @@ class uart_scoreboard extends uvm_scoreboard;
   function void write_rx_out(uart_item act);
     uart_item exp;
     if (rx_q.size() == 0) begin
-      rx_early_q.push_back(act);           // its frame is still being decoded
+      rx_early_q.push_back(act);
       return;
     end
     exp = rx_q.pop_front();
     if (compare("SB_RX", exp, act, 1'b0)) n_rx_ok++; else n_mismatch++;
   endfunction
 
-  // ---- field-by-field compare -------------------------------------------------
   function bit compare(string id, uart_item exp, uart_item act, bit check_format);
     string why = "";
     if (exp.masked_data() != act.data) why = {why, " data"};
@@ -888,13 +783,7 @@ class uart_scoreboard extends uvm_scoreboard;
 endclass
 // ---- end env/uart_scoreboard.svh ----
 // ---- begin env/uart_coverage.svh ----
-// =============================================================================
-// uart_coverage  -  functional coverage: "which cases did we actually test?"
-// -----------------------------------------------------------------------------
-// Fed with the INPUT side of each path (bytes accepted for TX, frames seen on
-// the rx line), because that is the stimulus we want to measure.
-// Split into small covergroups so the report shows where the holes are.
-// =============================================================================
+// uart_coverage - stimulus coverage, sampled from the input side of both paths
 `uvm_analysis_imp_decl(_cov_tx)
 `uvm_analysis_imp_decl(_cov_rx)
 
@@ -906,7 +795,6 @@ class uart_coverage extends uvm_component;
   uvm_analysis_imp_cov_tx #(uart_item, uart_coverage) tx_imp;
   uvm_analysis_imp_cov_rx #(uart_item, uart_coverage) rx_imp;
 
-  // --- 1. frame format: every data width x parity x stop, on both paths ---------
   covergroup cg_format with function sample(uart_item t);
     option.per_instance = 1;
     cp_dir    : coverpoint t.dir;
@@ -916,13 +804,12 @@ class uart_coverage extends uvm_component;
     x_format  : cross cp_dir, cp_bits, cp_parity, cp_stop;      // 2*4*3*2 = 48
   endgroup
 
-  // --- 2. baud divider: minimum, fast, medium, slow, on both paths ---------------
   covergroup cg_baud with function sample(uart_item t);
     option.per_instance = 1;
     cp_dir : coverpoint t.dir;
     cp_cpb : coverpoint t.clks_per_bit {
       bins min_4   = {4};
-      bins odd_cpb = {5, 7, 9, 11, 13, 15};      // odd dividers: half-bit rounds down
+      bins odd_cpb = {5, 7, 9, 11, 13, 15};      // half-bit rounds down
       bins fast_5_7    = {[5:7]};
       bins mid_8_32    = {[8:32]};
       bins slow_33_256 = {[33:256]};
@@ -931,26 +818,23 @@ class uart_coverage extends uvm_component;
     x_dir_cpb : cross cp_dir, cp_cpb;
   endgroup
 
-  // --- 3. data values: corner patterns for every data width ---------------------
   covergroup cg_data with function sample(uart_item t, uart_data_cls_e cls);
     option.per_instance = 1;
     cp_dir  : coverpoint t.dir;
     cp_bits : coverpoint t.data_bits { bins b5 = {5}; bins b6 = {6}; bins b7 = {7}; bins b8 = {8}; }
-    cp_cls  : coverpoint cls;                    // all-0, all-1, 0101.., other
+    cp_cls  : coverpoint cls;
     cp_lsb  : coverpoint t.data[0];
     cp_msb8 : coverpoint t.data[7] iff (t.data_bits == 8);
     x_bits_cls : cross cp_dir, cp_bits, cp_cls;
   endgroup
 
-  // --- 4. RX error injection: every error kind, with every parity mode ----------
   covergroup cg_rx_err with function sample(uart_item t);
     option.per_instance = 1;
-    cp_err    : coverpoint t.err;                // none / parity / frame / glitch
-    cp_baud   : coverpoint t.baud iff (!t.glitch); // exact / skewed / both tolerance limits
+    cp_err    : coverpoint t.err;
+    cp_baud   : coverpoint t.baud iff (!t.glitch);
     cp_parity : coverpoint t.parity_mode();
     cp_stop   : coverpoint t.stop_bits_2 { bins one = {0}; bins two = {1}; }
     x_err_par : cross cp_err, cp_parity {
-      // a parity error cannot exist without a parity bit
       ignore_bins no_par = binsof(cp_err) intersect {ERR_PARITY} &&
                            binsof(cp_parity) intersect {PAR_NONE};
     }
@@ -1010,12 +894,7 @@ class uart_coverage extends uvm_component;
 endclass
 // ---- end env/uart_coverage.svh ----
 // ---- begin env/uart_reset_coverage.svh ----
-// =============================================================================
-// uart_reset_coverage  -  did a frame really start right after reset?
-// -----------------------------------------------------------------------------
-// Fed with the frames seen on the rx line. Only uart_reset_test creates it: the
-// other tests reset once and then wait before they send anything.
-// =============================================================================
+// uart_reset_coverage - frames on rx that start right after reset (uart_reset_test only)
 typedef enum {GAP_FIRST_HALF_BIT, GAP_SECOND_HALF_BIT, GAP_LATER} uart_reset_gap_e;
 
 class uart_reset_coverage extends uvm_subscriber #(uart_item);
@@ -1025,8 +904,8 @@ class uart_reset_coverage extends uvm_subscriber #(uart_item);
     option.per_instance = 1;
     cp_gap  : coverpoint gap { bins first_half  = {GAP_FIRST_HALF_BIT};
                                bins second_half = {GAP_SECOND_HALF_BIT}; }
-    cp_err  : coverpoint t.err;                      // none / parity / frame / glitch
-    cp_baud : coverpoint t.baud iff (!t.glitch);     // exact / skewed / both limits
+    cp_err  : coverpoint t.err;
+    cp_baud : coverpoint t.baud iff (!t.glitch);
     x_gap_err  : cross cp_gap, cp_err;
     x_gap_baud : cross cp_gap, cp_baud;
   endgroup
@@ -1050,10 +929,7 @@ class uart_reset_coverage extends uvm_subscriber #(uart_item);
 endclass
 // ---- end env/uart_reset_coverage.svh ----
 // ---- begin env/uart_env.svh ----
-// =============================================================================
-// uart_env  -  builds the two agents, the scoreboard and coverage, and wires
-//              the monitors' analysis ports to them
-// =============================================================================
+// uart_env - TX and RX agents, scoreboard and coverage
 class uart_env extends uvm_env;
   `uvm_component_utils(uart_env)
 
@@ -1087,21 +963,18 @@ class uart_env extends uvm_env;
 endclass
 // ---- end env/uart_env.svh ----
 
-  // --- APB agent (CPU side of the SoC-style bench) ------------------------------
 // ---- begin apb/apb_item.svh ----
-// =============================================================================
-// apb_item  -  one APB transfer (read or write)
-// =============================================================================
+// apb_item - one APB read or write
 class apb_item extends uvm_sequence_item;
 
-  rand bit        write;      // 1 = write, 0 = read
+  rand bit        write;
   rand bit [7:0]  addr;
-  rand bit [31:0] data;       // write data, or the read data after the transfer
+  rand bit [31:0] data;       // write data, or read data after the transfer
 
   // filled in by the driver / monitor
-  bit             slverr;     // the slave answered with PSLVERR
-  bit             irq;        // the irq pin when the transfer completed
-  realtime        t_done;     // the rising edge that completed the transfer
+  bit             slverr;
+  bit             irq;        // irq pin when the transfer completed
+  realtime        t_done;
 
   constraint c_aligned { addr[1:0] == 2'b00; }
 
@@ -1127,15 +1000,9 @@ class apb_item extends uvm_sequence_item;
 endclass
 // ---- end apb/apb_item.svh ----
 // ---- begin apb/apb_driver.svh ----
-// =============================================================================
-// apb_driver  -  APB3 master: turns apb_items into SETUP + ACCESS cycles
-// -----------------------------------------------------------------------------
-// Drives on falling edges, samples PREADY/PRDATA/PSLVERR on rising edges.
-// Back-to-back transfers go straight from ACCESS to the next SETUP; with no
-// item waiting the bus returns to IDLE (psel = 0).
-// For reads, the read data is written back into the same item, which is what
-// the register layer (uvm_reg) expects when provides_responses = 0.
-// =============================================================================
+// apb_driver - APB3 master. Back-to-back transfers go ACCESS -> SETUP; with no item
+// the bus goes IDLE. Read data is written back into the request item
+// (provides_responses = 0).
 class apb_driver extends uvm_driver #(apb_item);
   `uvm_component_utils(apb_driver)
 
@@ -1161,21 +1028,18 @@ class apb_driver extends uvm_driver #(apb_item);
     forever begin
       @(negedge vif.pclk);
       seq_item_port.try_next_item(req);
-      if (req == null) begin                  // nothing to do: IDLE
+      if (req == null) begin
         vif.psel    <= 1'b0;
         vif.penable <= 1'b0;
         continue;
       end
-      // SETUP
       vif.psel    <= 1'b1;
       vif.penable <= 1'b0;
       vif.pwrite  <= req.write;
       vif.paddr   <= req.addr;
       vif.pwdata  <= req.write ? req.data : 32'd0;
-      // ACCESS
       @(negedge vif.pclk);
       vif.penable <= 1'b1;
-      // wait for the rising edge with PREADY = 1
       do @(posedge vif.pclk); while (vif.pready !== 1'b1);
       if (!req.write) req.data = vif.prdata;
       req.slverr = vif.pslverr;
@@ -1183,20 +1047,15 @@ class apb_driver extends uvm_driver #(apb_item);
       req.t_done = $realtime;
       `uvm_info("APBDRV", req.convert2string(), UVM_HIGH)
       seq_item_port.item_done();
-      vif.penable <= 1'b0;   // takes effect right away: ACCESS is over
+      vif.penable <= 1'b0;
     end
   endtask
 
 endclass
 // ---- end apb/apb_driver.svh ----
 // ---- begin apb/apb_monitor.svh ----
-// =============================================================================
-// apb_monitor  -  publishes every completed APB transfer
-// -----------------------------------------------------------------------------
-// A transfer completes on the rising edge where psel && penable && pready.
-// At that edge we read the values the DUT is looking at (the flops update
-// after this point), so PRDATA/PSLVERR/irq describe the state BEFORE the edge.
-// =============================================================================
+// apb_monitor - one item per completed transfer (psel && penable && pready).
+// Sampled on that rising edge, so PRDATA/PSLVERR/irq show the state before the edge.
 class apb_monitor extends uvm_monitor;
   `uvm_component_utils(apb_monitor)
 
@@ -1235,9 +1094,7 @@ class apb_monitor extends uvm_monitor;
 endclass
 // ---- end apb/apb_monitor.svh ----
 // ---- begin apb/apb_agent.svh ----
-// =============================================================================
-// apb_agent  -  sequencer + driver + monitor for the APB bus (CPU side)
-// =============================================================================
+// apb_agent - sequencer, driver and monitor for the APB bus
 typedef uvm_sequencer #(apb_item) apb_sequencer;
 
 class apb_agent extends uvm_agent;
@@ -1267,14 +1124,14 @@ class apb_agent extends uvm_agent;
 
 endclass
 
-// A raw APB access, for things the register model cannot do on purpose
-// (unmapped addresses, illegal values). Used by the access test.
+// Raw APB access for what the register model cannot do (unmapped addresses,
+// illegal values).
 class apb_raw_seq extends uvm_sequence #(apb_item);
   `uvm_object_utils(apb_raw_seq)
   bit        write;
   bit [7:0]  addr;
   bit [31:0] data;
-  bit        slverr;   // result
+  bit        slverr;
   function new(string name = "apb_raw_seq"); super.new(name); endfunction
   task body();
     req = apb_item::type_id::create("req");
@@ -1289,22 +1146,10 @@ class apb_raw_seq extends uvm_sequence #(apb_item);
 endclass
 // ---- end apb/apb_agent.svh ----
 
-  // --- register model (RAL) and the APB-level env -------------------------------
 // ---- begin ral/uart_reg_model.svh ----
-// =============================================================================
-// uart_reg_model  -  UVM register model (RAL) of uart_apb_regs
-// -----------------------------------------------------------------------------
-// One class per register, one uvm_reg_field per bit field, and a block that
-// puts them in an address map. Tests and sequences then say
-//     regmodel.BAUD.write(status, 434);     regmodel.STATUS.read(status, v);
-// instead of hand-building bus transfers, and the model keeps a "mirror" of
-// what each register should hold so the built-in UVM register tests can check
-// reset values and every read/write bit for us.
-//
-// Field access codes (IEEE 1800.2 uvm_reg_field):  RW, RO, WO, W1C.
-// "volatile" = hardware can change the field on its own, so its mirror cannot
-// be trusted for a compare (the cycle-accurate check is in uart_reg_scoreboard).
-// =============================================================================
+// uart_reg_model - RAL model of uart_apb_regs.
+// volatile fields can change in hardware, so their mirror is not compared
+// (uart_reg_scoreboard does the cycle-accurate check).
 
 class uart_reg_ctrl extends uvm_reg;
   `uvm_object_utils(uart_reg_ctrl)
@@ -1315,7 +1160,6 @@ class uart_reg_ctrl extends uvm_reg;
     PEN   = uvm_reg_field::type_id::create("PEN");
     PODD  = uvm_reg_field::type_id::create("PODD");
     STOP2 = uvm_reg_field::type_id::create("STOP2");
-    //              parent size lsb access volatile reset has_reset is_rand indiv
     WLS  .configure(this, 2,   0, "RW",  0,       2'b11, 1,        1,      0);
     PEN  .configure(this, 1,   2, "RW",  0,       0,     1,        1,      0);
     PODD .configure(this, 1,   3, "RW",  0,       0,     1,        1,      0);
@@ -1323,16 +1167,15 @@ class uart_reg_ctrl extends uvm_reg;
   endfunction
 endclass
 
-// BAUD.DIV with its legal range. Some Verilator builds ignore a constraint when
-// the field is randomized through its register, so post_randomize() repairs the
-// value there. Where the constraint is honoured, that line never does anything.
+// Some Verilator builds ignore this constraint when randomizing through the
+// register; post_randomize() repairs the value in that case.
 class uart_baud_field extends uvm_reg_field;
   `uvm_object_utils(uart_baud_field)
-  constraint c_legal { value >= 4; }         // the DUT refuses smaller values
+  constraint c_legal { value >= 4; }         // DUT refuses smaller values
   function new(string name = "uart_baud_field"); super.new(name); endfunction
   function void post_randomize();
     if (value < 4) value = value + 4;
-    super.post_randomize();                  // copies value to the desired value
+    super.post_randomize();
   endfunction
 endclass
 
@@ -1408,7 +1251,6 @@ class uart_reg_id extends uvm_reg;
   endfunction
 endclass
 
-// -----------------------------------------------------------------------------
 class uart_reg_block extends uvm_reg_block;
   `uvm_object_utils(uart_reg_block)
 
@@ -1441,7 +1283,6 @@ class uart_reg_block extends uvm_reg_block;
     IEN   .configure(this); IEN   .build();
     ID    .configure(this); ID    .build();
 
-    //                      name   base  bytes/word endianness
     default_map = create_map("apb_map", 'h0, 4, UVM_LITTLE_ENDIAN);
     default_map.add_reg(CTRL,   'h00, "RW");
     default_map.add_reg(BAUD,   'h04, "RW");
@@ -1451,9 +1292,8 @@ class uart_reg_block extends uvm_reg_block;
     default_map.add_reg(IEN,    'h14, "RW");
     default_map.add_reg(ID,     'h18, "RO");
 
-    // Keep the built-in register sequences away from registers with side
-    // effects (they would start transmissions or pop received bytes) and from
-    // values the DUT refuses on purpose.
+    // Keep built-in register sequences off registers with side effects and off
+    // values the DUT refuses.
     uvm_resource_db#(bit)::set({"REG::", TXDATA.get_full_name()}, "NO_REG_TESTS", 1, this);
     uvm_resource_db#(bit)::set({"REG::", RXDATA.get_full_name()}, "NO_REG_TESTS", 1, this);
     uvm_resource_db#(bit)::set({"REG::", BAUD.get_full_name()},   "NO_REG_BIT_BASH_TEST", 1, this);
@@ -1465,21 +1305,14 @@ class uart_reg_block extends uvm_reg_block;
 endclass
 // ---- end ral/uart_reg_model.svh ----
 // ---- begin ral/reg2apb_adapter.svh ----
-// =============================================================================
-// reg2apb_adapter  -  translates register-model operations <-> APB items
-// -----------------------------------------------------------------------------
-// reg2bus: "write 0x1B to CTRL" -> apb_item{write=1, addr=0x00, data=0x1B}
-// bus2reg: a completed apb_item  -> uvm_reg_bus_op (used by the RAL frontdoor
-//          and by the uvm_reg_predictor that watches the APB monitor).
-// PSLVERR becomes status UVM_NOT_OK, so firmware code sees refused accesses.
-// =============================================================================
+// reg2apb_adapter - register operations <-> apb_item. PSLVERR maps to UVM_NOT_OK.
 class reg2apb_adapter extends uvm_reg_adapter;
   `uvm_object_utils(reg2apb_adapter)
 
   function new(string name = "reg2apb_adapter");
     super.new(name);
     supports_byte_enable = 0;
-    provides_responses   = 0;   // the driver writes read data into the request
+    provides_responses   = 0;   // driver writes read data into the request
   endfunction
 
   virtual function uvm_sequence_item reg2bus(const ref uvm_reg_bus_op rw);
@@ -1504,27 +1337,16 @@ class reg2apb_adapter extends uvm_reg_adapter;
 endclass
 // ---- end ral/reg2apb_adapter.svh ----
 // ---- begin env/uart_reg_scoreboard.svh ----
-// =============================================================================
-// uart_reg_scoreboard  -  cycle-accurate model of the register block
-// -----------------------------------------------------------------------------
-// Checks EVERY APB transfer: the read data, PSLVERR and the irq pin, against a
-// model of uart_apb_regs written from the register-map spec. Also checks that
-// each byte the core transmits is the byte software wrote to TXDATA.
+// uart_reg_scoreboard - cycle-accurate model of uart_apb_regs
 //
-// Inputs
-//   write_apb   : a completed APB transfer (apb_monitor), at rising edge P
-//   write_txacc : the core took a byte from TXDATA (uart_tx_monitor.ap_in),
-//                 at rising edge A: the holding register is empty after A
-//   write_rxrep : the core reported a byte (uart_rx_monitor.ap_out). It is
-//                 seen on the falling edge r while rx_valid is high, and the
-//                 register block stores it on the NEXT rising edge, r + T/2
-//
-// Ordering: monitors on the same clock edge run in an unknown order, so core
-// events are queued with the time at which they change the registers and are
-// applied just before the first APB transfer that completes LATER than that.
-// An APB transfer at edge P sees the registers as they were just before P,
-// exactly like the hardware.
-// =============================================================================
+// Checks read data, PSLVERR and irq on every APB transfer, and that each byte the
+// core sends is the byte written to TXDATA. Inputs:
+//   write_apb   completed APB transfer, at rising edge P
+//   write_txacc core took the TXDATA byte at rising edge A (holding reg empty after A)
+//   write_rxrep rx_valid seen on falling edge r; the register stores it at r + T/2
+// Monitors on one edge run in any order, so core events are queued with the time
+// they take effect and applied before the first APB transfer completing later.
+// A transfer at edge P sees the registers as they were just before P.
 `uvm_analysis_imp_decl(_apb)
 `uvm_analysis_imp_decl(_txacc)
 `uvm_analysis_imp_decl(_rxrep)
@@ -1539,26 +1361,24 @@ class uart_reg_scoreboard extends uvm_scoreboard;
   virtual uart_if vif;
   realtime half_period;
 
-  // ---- register-map constants (from the spec in uart_apb_regs.sv) ----------
+  // register map, from uart_apb_regs.sv
   localparam bit [7:0] A_CTRL = 8'h00, A_BAUD = 8'h04, A_STATUS = 8'h08, A_TXDATA = 8'h0C,
                        A_RXDATA = 8'h10, A_IEN = 8'h14, A_ID = 8'h18;
   localparam bit [31:0] ID_VALUE = 32'h5541_0100;
 
-  // ---- model state ------------------------------------------------------------
   bit [4:0]  ctrl;
   bit [15:0] baud;
   bit [2:0]  ien;
   bit        tx_full;
   bit        rx_avail, rx_perr, rx_ferr, rx_ovr;
   bit [7:0]  rx_byte;
-  bit [7:0]  tx_expect_q[$];       // bytes written to TXDATA, not yet sent
+  bit [7:0]  tx_expect_q[$];       // written to TXDATA, not yet sent
 
-  // core events waiting to be applied: time at which they change the registers
+  // queued core events and the time they take effect
   realtime   txacc_t[$];
   uart_item  rxrep_q[$];
   realtime   rxrep_t[$];
 
-  // ---- statistics (also read by uart_reg_coverage and the report) -----------
   int unsigned n_apb, n_err, n_tx_bytes, n_rx_bytes, n_overruns, n_slverr;
 
   function new(string name, uvm_component parent);
@@ -1575,7 +1395,7 @@ class uart_reg_scoreboard extends uvm_scoreboard;
       `uvm_fatal("NOVIF", "uart_reg_scoreboard: no 'vif'")
   endfunction
 
-  // Measure the clock once: needed to know when an rx report lands.
+  // Clock period, to time when an rx report lands.
   task run_phase(uvm_phase phase);
     realtime t0;
     @(posedge vif.clk); t0 = $realtime;
@@ -1595,7 +1415,6 @@ class uart_reg_scoreboard extends uvm_scoreboard;
     return (rx_avail && ien[0]) || (!tx_full && ien[1]) || (rx_ovr && ien[2]);
   endfunction
 
-  // ---- core events ------------------------------------------------------------
   function void write_txacc(uart_item t);
     if (tx_expect_q.size() == 0) begin
       `uvm_error("SB_REG", $sformatf("core sent byte 0x%02h that software never wrote to TXDATA", t.data))
@@ -1607,15 +1426,14 @@ class uart_reg_scoreboard extends uvm_scoreboard;
         n_err++;
       end else n_tx_bytes++;
     end
-    txacc_t.push_back($realtime);          // holding register empties at this edge
+    txacc_t.push_back($realtime);
   endfunction
 
   function void write_rxrep(uart_item t);
     rxrep_q.push_back(t);
-    rxrep_t.push_back($realtime + half_period);   // stored on the next rising edge
+    rxrep_t.push_back($realtime + half_period);
   endfunction
 
-  // Apply every queued core event that happened strictly before time `now`.
   function void catch_up(realtime now);
     while (txacc_t.size() && txacc_t[0] < now) begin
       void'(txacc_t.pop_front());
@@ -1625,7 +1443,7 @@ class uart_reg_scoreboard extends uvm_scoreboard;
       uart_item r = rxrep_q.pop_front();
       void'(rxrep_t.pop_front());
       if (rx_avail) begin
-        rx_ovr = 1;                        // RXDATA still full: byte lost
+        rx_ovr = 1;
         n_overruns++;
       end else begin
         rx_avail = 1;
@@ -1636,7 +1454,6 @@ class uart_reg_scoreboard extends uvm_scoreboard;
     end
   endfunction
 
-  // ---- one APB transfer -----------------------------------------------------------
   function void write_apb(apb_item t);
     bit        exp_err;
     bit [31:0] exp_rd;
@@ -1645,14 +1462,13 @@ class uart_reg_scoreboard extends uvm_scoreboard;
     catch_up(t.t_done);
     n_apb++;
 
-    // irq pin, as it was just before this edge
+    // irq as it was just before this edge
     if (t.irq !== expected_irq()) begin
       `uvm_error("SB_REG", $sformatf("irq=%0b, expected %0b (status=0x%02h ien=%03b) at %s",
                                      t.irq, expected_irq(), status_word(), ien, t.convert2string()))
       n_err++;
     end
 
-    // PSLVERR
     exp_err = !known ||
               (t.write && t.addr == A_BAUD   && t.data[15:0] < 4) ||
               (t.write && t.addr == A_TXDATA && tx_full);
@@ -1688,12 +1504,11 @@ class uart_reg_scoreboard extends uvm_scoreboard;
         A_IEN:    ien  = t.data[2:0];
         A_STATUS: if (t.data[4]) rx_ovr = 0;
         A_TXDATA: begin tx_full = 1; tx_expect_q.push_back(t.data[7:0]); end
-        default: ;                          // writes to read-only registers: ignored
+        default: ;
       endcase
     end
   endfunction
 
-  // ---- end of test ----------------------------------------------------------------
   function void check_phase(uvm_phase phase);
     if (tx_expect_q.size() != 0) begin
       `uvm_error("SB_REG", $sformatf("%0d byte(s) written to TXDATA were never transmitted",
@@ -1714,26 +1529,21 @@ class uart_reg_scoreboard extends uvm_scoreboard;
 endclass
 // ---- end env/uart_reg_scoreboard.svh ----
 // ---- begin env/uart_reg_coverage.svh ----
-// =============================================================================
-// uart_reg_coverage  -  functional coverage of the software (APB) side
-// -----------------------------------------------------------------------------
-//   cg_access : every register read and written, plus the error responses
-//   cg_status : every STATUS flag seen set by software, every irq source fired
-// =============================================================================
+// uart_reg_coverage - register accesses/responses, STATUS flags and irq sources
 typedef enum {R_CTRL, R_BAUD, R_STATUS, R_TXDATA, R_RXDATA, R_IEN, R_ID, R_UNMAPPED} uart_reg_e;
 typedef enum {E_OK, E_UNMAPPED, E_BAUD_LOW, E_TX_FULL} uart_apb_resp_e;
 
 class uart_reg_coverage extends uvm_subscriber #(apb_item);
   `uvm_component_utils(uart_reg_coverage)
 
-  bit [2:0] ien_shadow;     // last value written to IEN
+  bit [2:0] ien_shadow;
 
   covergroup cg_access with function sample(uart_reg_e r, bit wr, uart_apb_resp_e resp);
     option.per_instance = 1;
     cp_reg  : coverpoint r;
     cp_dir  : coverpoint wr { bins rd = {0}; bins wr = {1}; }
     cp_resp : coverpoint resp;
-    x_reg_dir : cross cp_reg, cp_dir;                 // 8 x 2 = 16
+    x_reg_dir : cross cp_reg, cp_dir;
   endgroup
 
   covergroup cg_status with function sample(bit [4:0] st, bit [2:0] ien, bit irq);
@@ -1743,7 +1553,7 @@ class uart_reg_coverage extends uvm_subscriber #(apb_item);
     cp_rx_perr  : coverpoint st[2] { bins set = {1}; }
     cp_rx_ferr  : coverpoint st[3] { bins set = {1}; }
     cp_rx_ovr   : coverpoint st[4] { bins set = {1}; }
-    // which interrupt source was active when software saw irq high
+    // active irq source when software saw irq high
     cp_irq_src  : coverpoint {st[4] & ien[2], st[0] & ien[1], st[1] & ien[0]} iff (irq) {
       bins rx_avail = {3'b001};
       bins tx_empty = {3'b010};
@@ -1791,23 +1601,12 @@ class uart_reg_coverage extends uvm_subscriber #(apb_item);
 endclass
 // ---- end env/uart_reg_coverage.svh ----
 // ---- begin env/uart_apb_env.svh ----
-// =============================================================================
-// uart_apb_env  -  the UART env reused one level up, plus the CPU side
-// -----------------------------------------------------------------------------
-// Extends uart_env, so the UART agents, scoreboard and coverage from the
-// block-level bench are reused unchanged ("vertical reuse"):
-//   * tx_agt is PASSIVE: software now feeds the transmitter through TXDATA, the
-//     monitor just watches the internal handshake and the tx pin
-//   * rx_agt stays ACTIVE: it plays the far-end UART on the rx pin
-// Added on top: the APB agent, the register model with its adapter and
-// predictor, the register scoreboard and the register coverage.
-// Tests select this env with a factory type override.
-// =============================================================================
+// uart_apb_env - uart_env plus the CPU side: APB agent, register model, adapter,
+// predictor, register scoreboard and coverage. tx_agt is passive (software feeds
+// TXDATA); rx_agt stays active as the far-end UART. Selected by a factory override.
 
-// A write that ends in PSLVERR never reached the register, so the mirror must
-// not follow it. The IEEE 1800.2 library already skips such accesses, UVM 1.2
-// does not (its predictor ignores the bus status), so drop them here and the
-// bench behaves the same with both.
+// A write refused with PSLVERR never reached the register, so the mirror must not
+// follow it. IEEE 1800.2 already skips these; UVM 1.2 does not, so drop them here.
 class uart_reg_predictor extends uvm_reg_predictor #(apb_item);
   `uvm_component_utils(uart_reg_predictor)
 
@@ -1820,7 +1619,6 @@ class uart_reg_predictor extends uvm_reg_predictor #(apb_item);
   endfunction
 endclass
 
-// -----------------------------------------------------------------------------
 class uart_apb_env extends uart_env;
   `uvm_component_utils(uart_apb_env)
 
@@ -1846,14 +1644,13 @@ class uart_apb_env extends uart_env;
     regmodel = uart_reg_block::type_id::create("regmodel");
     regmodel.configure(null, "");
     regmodel.build();          // also locks the model
-    regmodel.reset();          // mirror starts at the reset values
+    regmodel.reset();
   endfunction
 
   function void connect_phase(uvm_phase phase);
     super.connect_phase(phase);
-    // register model -> APB bus (frontdoor)
     regmodel.default_map.set_sequencer(apb_agt.sqr, adapter);
-    // explicit prediction: the mirror follows what the monitor sees on the bus
+    // mirror follows what the monitor sees on the bus
     regmodel.default_map.set_auto_predict(0);
     predictor.map     = regmodel.default_map;
     predictor.adapter = adapter;
@@ -1868,23 +1665,16 @@ class uart_apb_env extends uart_env;
 endclass
 // ---- end env/uart_apb_env.svh ----
 
-  // --- stimulus ---------------------------------------------------------------
 // ---- begin seq/uart_seq_lib.svh ----
-// =============================================================================
-// uart_seq_lib  -  stimulus. A sequence = a recipe that makes uart_items.
-// -----------------------------------------------------------------------------
-// TX sequences run on env.tx_agt.sqr, RX sequences on env.rx_agt.sqr.
-// Running one of each in a fork...join gives full-duplex traffic.
-// =============================================================================
+// uart_seq_lib - UART sequences. TX ones run on env.tx_agt.sqr, RX ones on env.rx_agt.sqr.
 
-// ---- common base: item count knob + access to the interface --------------------
 class uart_base_seq extends uvm_sequence #(uart_item);
   `uvm_object_utils(uart_base_seq)
 
   rand int unsigned n_items;
   constraint c_n { soft n_items inside {[5:20]}; }
 
-  virtual uart_if vif;   // to read the current config (e.g. is parity on?)
+  virtual uart_if vif;   // reads the current config (e.g. parity on?)
 
   function new(string name = "uart_base_seq");
     super.new(name);
@@ -1896,7 +1686,7 @@ class uart_base_seq extends uvm_sequence #(uart_item);
   endtask
 endclass
 
-// ---- TX: random bytes with random gaps ----------------------------------------
+// Random bytes with random gaps.
 class uart_tx_rand_seq extends uart_base_seq;
   `uvm_object_utils(uart_tx_rand_seq)
   function new(string name = "uart_tx_rand_seq"); super.new(name); endfunction
@@ -1912,7 +1702,7 @@ class uart_tx_rand_seq extends uart_base_seq;
   endtask
 endclass
 
-// ---- TX: corner bytes back to back (no gaps) ----------------------------------
+// Corner bytes back to back.
 class uart_tx_corner_seq extends uart_base_seq;
   `uvm_object_utils(uart_tx_corner_seq)
   function new(string name = "uart_tx_corner_seq"); super.new(name); endfunction
@@ -1929,7 +1719,7 @@ class uart_tx_corner_seq extends uart_base_seq;
   endtask
 endclass
 
-// ---- RX: clean random frames --------------------------------------------------
+// Clean random frames.
 class uart_rx_rand_seq extends uart_base_seq;
   `uvm_object_utils(uart_rx_rand_seq)
   function new(string name = "uart_rx_rand_seq"); super.new(name); endfunction
@@ -1945,7 +1735,7 @@ class uart_rx_rand_seq extends uart_base_seq;
   endtask
 endclass
 
-// ---- RX: corner bytes, no idle between frames ---------------------------------
+// Corner bytes, no idle between frames.
 class uart_rx_corner_seq extends uart_base_seq;
   `uvm_object_utils(uart_rx_corner_seq)
   function new(string name = "uart_rx_corner_seq"); super.new(name); endfunction
@@ -1962,10 +1752,9 @@ class uart_rx_corner_seq extends uart_base_seq;
   endtask
 endclass
 
-// ---- RX: one frame, no idle time before it (used right after reset) ------------
-// All error kinds and bit rates are equally likely. The slowest legal sender
-// matters most here: its stop bit begins exactly at the receiver's sample point,
-// so a receiver that locked on to the frame even one clock early reads it wrong.
+// One frame with no idle before it (used right after reset). Flat error and baud
+// weights; the slow limit matters most, since its stop bit starts exactly at the
+// sample point.
 class uart_rx_first_frame_seq extends uart_base_seq;
   `uvm_object_utils(uart_rx_first_frame_seq)
   function new(string name = "uart_rx_first_frame_seq"); super.new(name); endfunction
@@ -1974,7 +1763,6 @@ class uart_rx_first_frame_seq extends uart_base_seq;
     bit par_on = vif.parity_en;
     req = uart_item::type_id::create("req");
     start_item(req);
-    // The default weights are for long runs; use flat ones for a single frame.
     req.c_baud.constraint_mode(0);
     if (!req.randomize() with {
           rx_idle_bits == 0;
@@ -1988,9 +1776,8 @@ class uart_rx_first_frame_seq extends uart_base_seq;
   endtask
 endclass
 
-// ---- RX: random frames with injected errors -----------------------------------
-// Error mix (a tunable choice): 40% clean, 20% each error kind. Parity errors are only
-// picked when the DUT has parity turned on.
+// Random frames with injected errors: 40% clean, 20% each kind. Parity errors only
+// when parity is enabled.
 class uart_rx_err_seq extends uart_base_seq;
   `uvm_object_utils(uart_rx_err_seq)
 
@@ -2016,40 +1803,26 @@ class uart_rx_err_seq extends uart_base_seq;
 endclass
 // ---- end seq/uart_seq_lib.svh ----
 // ---- begin seq/uart_fw_seq.svh ----
-// =============================================================================
-// uart_fw_seq  -  "firmware": a CPU driver loop written with the register model
-// -----------------------------------------------------------------------------
-// This is what a UART driver in C would do, expressed with RAL calls:
+// uart_fw_seq - firmware-style driver loop using the register model:
 //
-//   while (work left) {
-//     if (irq mode) wait for the irq pin (or a short timeout)
-//     s = STATUS;                                   // one APB read
-//     if (s.RX_OVR)   STATUS = RX_OVR;              // write-1-to-clear
-//     if (s.RX_AVAIL) byte = RXDATA;                // pop a received byte
-//     if (bytes to send && s.TX_EMPTY) TXDATA = next byte;
-//   }
+//   loop: [irq mode: wait for irq or a timeout]
+//         s = STATUS; if RX_OVR: write 1 to clear; if RX_AVAIL: read RXDATA;
+//         if bytes left and TX_EMPTY: write TXDATA
 //
-// Knobs that make it misbehave on purpose, to reach corner cases:
-//   lazy_pct  : % of loops where the CPU "does something else" for a while
-//               (lets received bytes pile up -> RX overruns)
-//   pushy_pct : % of bytes that it writes to TXDATA once without looking at
-//               TX_EMPTY (the DUT must refuse with PSLVERR if it is still full;
-//               the byte is then retried politely)
-// The test sets `stop` once the far end has finished sending; the loop then
-// drains RXDATA and ends when nothing is left to send or read.
-// =============================================================================
+// lazy_pct : % of loops that stall for a while (causes RX overruns)
+// pushy_pct: % of bytes written without checking TX_EMPTY (expects PSLVERR if full)
+// The test sets `stop` when the far end is done; the loop then drains RXDATA.
 class uart_fw_seq extends uvm_sequence #(uvm_sequence_item);
   `uvm_object_utils(uart_fw_seq)
 
   uart_reg_block rm;
   virtual apb_if vif;
-  bit [7:0]      tx_bytes[$];      // bytes to send, in order
+  bit [7:0]      tx_bytes[$];
   bit            use_irq;
   int unsigned   lazy_pct  = 0;
   int unsigned   pushy_pct = 0;
-  bit            stop;             // set by the test
+  bit            stop;
 
-  // results
   bit [7:0]      rx_bytes[$];
   int unsigned   n_refused, n_ovr_cleared, n_loops;
 
@@ -2069,7 +1842,7 @@ class uart_fw_seq extends uvm_sequence #(uvm_sequence_item);
       n_loops++;
 
       if (use_irq) begin
-        want = {1'b1, tx_bytes.size() != 0, 1'b1};   // OVR, TX_EMPTY (only if needed), RX_AVAIL
+        want = {1'b1, tx_bytes.size() != 0, 1'b1};   // RX_OVR, TX_EMPTY (only if needed), RX_AVAIL
         if (want != ien) begin
           rm.IEN.write(st, want, .parent(this));
           ien = want;
@@ -2089,7 +1862,7 @@ class uart_fw_seq extends uvm_sequence #(uvm_sequence_item);
       last_tx_empty = v[0];
 
       if (v[4]) begin
-        rm.STATUS.write(st, 32'h10, .parent(this));   // clear RX_OVR
+        rm.STATUS.write(st, 32'h10, .parent(this));
         n_ovr_cleared++;
       end
 
@@ -2103,9 +1876,9 @@ class uart_fw_seq extends uvm_sequence #(uvm_sequence_item);
         rm.TXDATA.write(st, tx_bytes[0], .parent(this));
         if (st == UVM_IS_OK) begin
           void'(tx_bytes.pop_front());
-          pushy_now = ($urandom_range(99) < pushy_pct);   // decide for the next byte
+          pushy_now = ($urandom_range(99) < pushy_pct);
         end else begin
-          n_refused++;                                     // TXDATA was full
+          n_refused++;
           pushy_now = 0;                                   // retry when TX_EMPTY
         end
         last_tx_empty = 0;
@@ -2118,19 +1891,9 @@ class uart_fw_seq extends uvm_sequence #(uvm_sequence_item);
 endclass
 // ---- end seq/uart_fw_seq.svh ----
 
-  // --- tests ------------------------------------------------------------------
 // ---- begin tests/uart_base_test.svh ----
-// =============================================================================
-// uart_base_test  -  common skeleton for every test
-// -----------------------------------------------------------------------------
-// run_phase does:  for each of num_cfgs configurations:
-//                    pick_cfg()   -> choose a line format + speed
-//                    apply it to the DUT pins (line is idle at this point)
-//                    traffic()    -> start sequences (tests override this)
-//                    wait_idle()  -> let the last frames finish
-// Change the number of configurations from the command line: +NUM_CFGS=<n>
-// A test that runs longer than 200 ms of simulated time fails (hang guard).
-// =============================================================================
+// uart_base_test - for each of num_cfgs (+NUM_CFGS=<n>) configs: pick_cfg, apply,
+// traffic, wait_idle. Hooks are overridden by the tests.
 class uart_base_test extends uvm_test;
   `uvm_component_utils(uart_base_test)
 
@@ -2148,9 +1911,8 @@ class uart_base_test extends uvm_test;
     if (!uvm_config_db#(virtual uart_if)::get(this, "", "vif", vif))
       `uvm_fatal("NOVIF", "test: no virtual interface 'vif' in config_db")
     void'($value$plusargs("NUM_CFGS=%d", num_cfgs));
-    // Safety net: if the DUT hangs (for example tx_ready never comes back),
-    // stop with a UVM_FATAL instead of simulating forever. The longest test
-    // needs about 30 ms of simulated time. +UVM_TIMEOUT=<time>,YES overrides it.
+    // Hang guard: fail after 200 ms of sim time (longest test ~30 ms).
+    // Override with +UVM_TIMEOUT=<time>,YES.
     if (!$test$plusargs("UVM_TIMEOUT")) uvm_top.set_timeout(200ms);
     env = uart_env::type_id::create("env", this);
     cfg = uart_cfg::type_id::create("cfg");
@@ -2160,8 +1922,6 @@ class uart_base_test extends uvm_test;
     uvm_top.print_topology();
   endfunction
 
-  // ---- hooks for derived tests ------------------------------------------------
-  // Default: fully random legal configuration.
   virtual function void pick_cfg(int unsigned idx);
     if (!cfg.randomize()) `uvm_fatal("RAND", "uart_cfg randomize failed")
   endfunction
@@ -2169,17 +1929,15 @@ class uart_base_test extends uvm_test;
   virtual task traffic();
   endtask
 
-  // Runs once after reset, before the configuration loop.
+  // Runs once after reset, before the config loop.
   virtual task pre_run();
   endtask
 
-  // Put the configuration into the DUT. Block-level bench: drive the config
-  // pins. The APB bench overrides this to program the registers instead.
+  // The APB bench overrides this to program the registers.
   virtual task apply_cfg();
     cfg.apply(vif);
   endtask
 
-  // ---- the main loop ---------------------------------------------------------
   task run_phase(uvm_phase phase);
     phase.raise_objection(this);
     vif.wait_reset_done();
@@ -2195,8 +1953,7 @@ class uart_base_test extends uvm_test;
     phase.drop_objection(this);
   endtask
 
-  // Wait until TX is ready again and both lines have been idle for a while,
-  // so no frame is in flight when the next configuration is applied.
+  // Wait until both lines have been idle for a while before the next config.
   task wait_idle();
     int unsigned quiet = 0;
     int unsigned need  = 3 * cfg.clks_per_bit + 10;
@@ -2207,7 +1964,6 @@ class uart_base_test extends uvm_test;
     end
   endtask
 
-  // ---- one clear PASS/FAIL line at the end -----------------------------------
   function void report_phase(uvm_phase phase);
     uvm_report_server rs = uvm_report_server::get_server();
     int errs = rs.get_severity_count(UVM_ERROR) + rs.get_severity_count(UVM_FATAL);
@@ -2217,3 +1973,443 @@ class uart_base_test extends uvm_test;
 
 endclass
 // ---- end tests/uart_base_test.svh ----
+// ---- begin tests/uart_tests.svh ----
+// uart_tests - block-level tests (+UVM_TESTNAME=<name>)
+
+// uart_smoke_test: 8N1 at 16 clocks/bit, 10 clean bytes each way.
+class uart_smoke_test extends uart_base_test;
+  `uvm_component_utils(uart_smoke_test)
+  function new(string name, uvm_component parent); super.new(name, parent); endfunction
+
+  function void pick_cfg(int unsigned idx);
+    if (!cfg.randomize() with { clks_per_bit == 16; data_bits == 8;
+                                parity_en == 0; stop_bits_2 == 0; })
+      `uvm_fatal("RAND", "uart_cfg randomize failed")
+  endfunction
+
+  task traffic();
+    uart_tx_rand_seq tx_seq = uart_tx_rand_seq::type_id::create("tx_seq");
+    uart_rx_rand_seq rx_seq = uart_rx_rand_seq::type_id::create("rx_seq");
+    if (!tx_seq.randomize() with { n_items == 10; }) `uvm_fatal("RAND", "seq")
+    if (!rx_seq.randomize() with { n_items == 10; }) `uvm_fatal("RAND", "seq")
+    fork
+      tx_seq.start(env.tx_agt.sqr);
+      rx_seq.start(env.rx_agt.sqr);
+    join
+  endtask
+endclass
+
+// uart_random_test: 20 random configs, random + corner traffic.
+class uart_random_test extends uart_base_test;
+  `uvm_component_utils(uart_random_test)
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+    num_cfgs = 20;
+  endfunction
+
+  task traffic();
+    uart_tx_rand_seq   tx_seq = uart_tx_rand_seq::type_id::create("tx_seq");
+    uart_rx_rand_seq   rx_seq = uart_rx_rand_seq::type_id::create("rx_seq");
+    uart_tx_corner_seq tx_cor = uart_tx_corner_seq::type_id::create("tx_cor");
+    uart_rx_corner_seq rx_cor = uart_rx_corner_seq::type_id::create("rx_cor");
+    if (!tx_seq.randomize()) `uvm_fatal("RAND", "seq")
+    if (!rx_seq.randomize()) `uvm_fatal("RAND", "seq")
+    fork
+      begin tx_seq.start(env.tx_agt.sqr); tx_cor.start(env.tx_agt.sqr); end
+      begin rx_seq.start(env.rx_agt.sqr); rx_cor.start(env.rx_agt.sqr); end
+    join
+  endtask
+endclass
+
+// uart_error_test: RX parity/framing errors and glitches while TX runs.
+class uart_error_test extends uart_base_test;
+  `uvm_component_utils(uart_error_test)
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+    num_cfgs = 20;
+  endfunction
+
+  function void pick_cfg(int unsigned idx);
+    if (!cfg.randomize() with { parity_en dist {1 := 75, 0 := 25}; })
+      `uvm_fatal("RAND", "uart_cfg randomize failed")
+  endfunction
+
+  task traffic();
+    uart_tx_rand_seq tx_seq = uart_tx_rand_seq::type_id::create("tx_seq");
+    uart_rx_err_seq  rx_seq = uart_rx_err_seq::type_id::create("rx_seq");
+    if (!tx_seq.randomize()) `uvm_fatal("RAND", "seq")
+    if (!rx_seq.randomize()) `uvm_fatal("RAND", "seq")
+    fork
+      tx_seq.start(env.tx_agt.sqr);
+      rx_seq.start(env.rx_agt.sqr);
+    join
+  endtask
+endclass
+
+// uart_full_test: configs 0-23 sweep every format and baud bucket (closes the
+// crosses), 24-47 are random. Random, corner and error traffic on each.
+class uart_full_test extends uart_base_test;
+  `uvm_component_utils(uart_full_test)
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+    num_cfgs = 48;
+  endfunction
+
+  function void pick_cfg(int unsigned idx);
+    if (idx < 24) begin
+      if (!cfg.randomize_sweep(idx)) `uvm_fatal("RAND", "uart_cfg randomize failed")
+    end
+    else super.pick_cfg(idx);
+  endfunction
+
+  task traffic();
+    uart_tx_rand_seq   tx_seq = uart_tx_rand_seq::type_id::create("tx_seq");
+    uart_tx_corner_seq tx_cor = uart_tx_corner_seq::type_id::create("tx_cor");
+    uart_rx_corner_seq rx_cor = uart_rx_corner_seq::type_id::create("rx_cor");
+    uart_rx_err_seq    rx_err = uart_rx_err_seq::type_id::create("rx_err");
+    if (!tx_seq.randomize()) `uvm_fatal("RAND", "seq")
+    if (!rx_err.randomize()) `uvm_fatal("RAND", "seq")
+    fork
+      begin tx_cor.start(env.tx_agt.sqr); tx_seq.start(env.tx_agt.sqr); end
+      begin rx_cor.start(env.rx_agt.sqr); rx_err.start(env.rx_agt.sqr); end
+    join
+  endtask
+endclass
+
+// uart_reset_test: resets with traffic right after each one; the first rx frame
+// starts within a bit time of reset ending (half the time within half a bit).
+// Reset during a frame is covered by the formal proofs.
+class uart_reset_test extends uart_base_test;
+  `uvm_component_utils(uart_reset_test)
+
+  uart_reset_coverage rst_cov;
+  int unsigned        resets_per_cfg = 8;
+
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+    num_cfgs = 30;
+  endfunction
+
+  function void build_phase(uvm_phase phase);
+    super.build_phase(phase);
+    rst_cov = uart_reset_coverage::type_id::create("rst_cov", this);
+  endfunction
+
+  function void connect_phase(uvm_phase phase);
+    super.connect_phase(phase);
+    env.rx_agt.mon.ap_in.connect(rst_cov.analysis_export);
+  endfunction
+
+  function void pick_cfg(int unsigned idx);
+    if (!cfg.randomize() with { clks_per_bit inside {[8:40]}; })
+      `uvm_fatal("RAND", "uart_cfg randomize failed")
+  endfunction
+
+  task pulse_reset();
+    @(negedge vif.clk);
+    vif.rst_n = 1'b0;
+    repeat ($urandom_range(4, 1)) @(negedge vif.clk);
+    vif.rst_n = 1'b1;
+  endtask
+
+  task traffic();
+    repeat (resets_per_cfg) begin
+      uart_rx_first_frame_seq rx_seq = uart_rx_first_frame_seq::type_id::create("rx_seq");
+      uart_tx_rand_seq        tx_seq = uart_tx_rand_seq::type_id::create("tx_seq");
+      int unsigned half = cfg.clks_per_bit / 2;
+      int unsigned gap  = $urandom_range(1) ? $urandom_range(half - 2)
+                                            : $urandom_range(cfg.clks_per_bit - 2, half);
+      if (!tx_seq.randomize() with { n_items == 1; }) `uvm_fatal("RAND", "seq")
+      pulse_reset();
+      fork
+        tx_seq.start(env.tx_agt.sqr);
+        begin
+          repeat (gap) @(negedge vif.clk);
+          rx_seq.start(env.rx_agt.sqr);
+        end
+      join
+      wait_idle();
+    end
+  endtask
+endclass
+// ---- end tests/uart_tests.svh ----
+// ---- begin tests/uart_apb_tests.svh ----
+// uart_apb_tests - tests for tb_top_apb
+//   apb_reg_hw_reset_test / apb_reg_bit_bash_test: UVM built-in register sequences
+//   apb_reg_access_test: random register traffic, error responses, W1C, overrun, irq
+//   apb_uart_smoke/random/full_test: firmware drives the UART through the registers
+
+class apb_base_test extends uart_base_test;
+  `uvm_component_utils(apb_base_test)
+
+  uart_apb_env   aenv;
+  uart_reg_block rm;
+  virtual apb_if apb_vif;
+
+  int unsigned irq_pct   = 0;     // % of configs that run interrupt-driven
+  int unsigned lazy_pct  = 0;
+  int unsigned pushy_pct = 0;
+
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+  endfunction
+
+  function void build_phase(uvm_phase phase);
+    // APB env, and a passive TX agent (software feeds the transmitter).
+    // Must be set before super.build_phase creates env.
+    uart_env::type_id::set_type_override(uart_apb_env::get_type());
+    uvm_config_db#(uvm_active_passive_enum)::set(this, "env.tx_agt", "is_active", UVM_PASSIVE);
+    super.build_phase(phase);
+    if (!uvm_config_db#(virtual apb_if)::get(this, "", "apb_vif", apb_vif))
+      `uvm_fatal("NOVIF", "test: no 'apb_vif' in config_db")
+  endfunction
+
+  function void connect_phase(uvm_phase phase);
+    super.connect_phase(phase);
+    if (!$cast(aenv, env)) `uvm_fatal("ENV", "env is not a uart_apb_env (factory override failed)")
+    rm = aenv.regmodel;
+  endfunction
+
+  function void check_ok(uvm_status_e st, string what);
+    if (st != UVM_IS_OK) `uvm_error("TEST", {what, ": unexpected PSLVERR"})
+  endfunction
+
+  task apply_cfg();
+    uvm_status_e st;
+    rm.CTRL.write(st, {cfg.stop_bits_2, cfg.parity_odd, cfg.parity_en, 2'(cfg.data_bits - 5)});
+    check_ok(st, "CTRL write");
+    rm.BAUD.write(st, cfg.clks_per_bit);
+    check_ok(st, "BAUD write");
+  endtask
+
+  // Corner values first, then random bytes.
+  function void make_tx_bytes(uart_fw_seq fw, int unsigned n_random);
+    bit [7:0] corners[] = '{8'h00, 8'hFF, 8'h55, 8'hAA, 8'h01, 8'h80, 8'h7F, 8'hFE};
+    foreach (corners[i]) fw.tx_bytes.push_back(corners[i]);
+    repeat (n_random) fw.tx_bytes.push_back(8'($urandom));
+  endfunction
+
+  task run_duplex(uart_fw_seq fw, uvm_sequence_base rx_seqs[$]);
+    fw.rm  = rm;
+    fw.vif = apb_vif;
+    fork
+      begin
+        foreach (rx_seqs[i]) rx_seqs[i].start(env.rx_agt.sqr);
+        repeat (4 * cfg.clks_per_bit + 10) @(posedge vif.clk);
+        fw.stop = 1;
+      end
+      fw.start(null);
+    join
+  endtask
+
+  task raw(bit wr, bit [7:0] addr, bit [31:0] data, bit exp_err, output bit [31:0] rdata);
+    apb_raw_seq s = apb_raw_seq::type_id::create("raw");
+    s.write = wr; s.addr = addr; s.data = data;
+    s.start(aenv.apb_agt.sqr);
+    rdata = s.data;
+    if (s.slverr != exp_err)
+      `uvm_error("TEST", $sformatf("%s 0x%02h: PSLVERR=%0b, expected %0b", wr ? "write" : "read",
+                                   addr, s.slverr, exp_err))
+  endtask
+
+  // All register rules: random R/W with mirror checks, error responses, read-only
+  // writes, W1C, overrun and every interrupt source.
+  task reg_access_checks();
+    uvm_status_e   st;
+    uvm_reg_data_t v;
+    bit [31:0]     rd;
+    uvm_reg        rw_regs[$];
+    bit [7:0]      bad_addrs[] = '{8'h1C, 8'h20, 8'h40, 8'h80, 8'hFC};
+
+    rm.ID.mirror(st, UVM_CHECK);
+
+    rw_regs = '{rm.CTRL, rm.BAUD, rm.IEN};
+    repeat (200) begin
+      uvm_reg r = rw_regs[$urandom_range(rw_regs.size() - 1)];
+      if ($urandom_range(1)) begin
+        if (!r.randomize()) `uvm_error("RAND", {"randomize ", r.get_name()})
+        r.update(st);
+        check_ok(st, {r.get_name(), " update"});
+      end else begin
+        r.mirror(st, UVM_CHECK);
+      end
+    end
+    rm.IEN.write(st, 0);
+
+    // BAUD < 4 is refused and leaves the register unchanged
+    rm.BAUD.write(st, 100);
+    for (int i = 0; i < 4; i++) begin
+      rm.BAUD.write(st, i);
+      if (st != UVM_NOT_OK) `uvm_error("TEST", $sformatf("BAUD=%0d was accepted", i))
+    end
+    rm.BAUD.mirror(st, UVM_CHECK);
+
+    // unmapped addresses error out; RO writes ignored; TXDATA reads 0
+    foreach (bad_addrs[i]) begin
+      raw(1, bad_addrs[i], 32'hDEAD_BEEF, 1, rd);
+      raw(0, bad_addrs[i], 0,             1, rd);
+    end
+    raw(1, 8'h18, 32'h0, 0, rd);
+    rm.ID.mirror(st, UVM_CHECK);
+    raw(1, 8'h10, 32'hFF, 0, rd);
+    raw(0, 8'h0C, 0, 0, rd);
+    if (rd != 0) `uvm_error("TEST", "TXDATA read was not 0")
+
+    // TXDATA refuses a byte while the holding register is full
+    cfg.clks_per_bit = 32; cfg.data_bits = 8; cfg.parity_en = 0; cfg.parity_odd = 0; cfg.stop_bits_2 = 0;
+    apply_cfg();
+    rm.TXDATA.write(st, 8'hA1); check_ok(st, "TXDATA #1");   // core takes it at once
+    rm.TXDATA.write(st, 8'hB2); check_ok(st, "TXDATA #2");   // waits in the holding register
+    rm.TXDATA.write(st, 8'hC3);
+    if (st != UVM_NOT_OK) `uvm_error("TEST", "TXDATA #3 accepted while full")
+    wait_idle();
+
+    // overrun, interrupts, W1C
+    rm.IEN.write(st, 3'b101);          // RX_AVAIL and RX_OVR
+    begin
+      uart_rx_rand_seq s = uart_rx_rand_seq::type_id::create("rx3");
+      if (!s.randomize() with { n_items == 3; }) `uvm_fatal("RAND", "seq")
+      s.start(env.rx_agt.sqr);         // 3 bytes, nobody reads -> 2 lost
+    end
+    repeat (4 * cfg.clks_per_bit) @(posedge vif.clk);
+    if (apb_vif.irq !== 1'b1) `uvm_error("TEST", "no interrupt after overrun")
+    rm.STATUS.read(st, v);
+    if (v[4:1] != 4'b1001) `uvm_error("TEST", $sformatf("STATUS=0x%02h, expected RX_OVR and RX_AVAIL", v))
+    rm.STATUS.write(st, 32'h0F);       // RO bits ignore writes
+    rm.RXDATA.read(st, v);             // RX_AVAIL drops, RX_OVR stays
+    rm.STATUS.read(st, v);
+    if (v[4:1] != 4'b1000) `uvm_error("TEST", $sformatf("STATUS=0x%02h after pop, expected RX_OVR only", v))
+    if (apb_vif.irq !== 1'b1) `uvm_error("TEST", "RX_OVR interrupt not high")
+    rm.STATUS.write(st, 32'h10);
+    rm.STATUS.read(st, v);
+    if (v[4:1] != 0) `uvm_error("TEST", $sformatf("STATUS=0x%02h after clear+pop", v))
+    if (apb_vif.irq !== 1'b0) `uvm_error("TEST", "interrupt still high")
+    rm.IEN.write(st, 3'b010);          // TX_EMPTY interrupt fires at once
+    repeat (2) @(posedge vif.clk);
+    if (apb_vif.irq !== 1'b1) `uvm_error("TEST", "no TX_EMPTY interrupt")
+    rm.STATUS.read(st, v);
+    rm.IEN.write(st, 0);
+  endtask
+
+  task traffic();
+    uart_fw_seq        fw  = uart_fw_seq::type_id::create("fw");
+    uart_rx_corner_seq cor = uart_rx_corner_seq::type_id::create("rx_cor");
+    uart_rx_err_seq    err = uart_rx_err_seq::type_id::create("rx_err");
+    uvm_sequence_base  rx_seqs[$];
+    fw.use_irq   = ($urandom_range(99) < irq_pct);
+    fw.lazy_pct  = lazy_pct;
+    fw.pushy_pct = pushy_pct;
+    make_tx_bytes(fw, $urandom_range(20, 5));
+    if (!err.randomize()) `uvm_fatal("RAND", "seq")
+    rx_seqs.push_back(cor);
+    rx_seqs.push_back(err);
+    `uvm_info("TEST", $sformatf("firmware mode: %s", fw.use_irq ? "interrupt" : "polling"), UVM_LOW)
+    run_duplex(fw, rx_seqs);
+  endtask
+
+endclass
+
+// Register-only tests: no config loop.
+class apb_reg_test_base extends apb_base_test;
+  `uvm_component_utils(apb_reg_test_base)
+  function new(string name, uvm_component parent); super.new(name, parent); endfunction
+
+  virtual task reg_body();
+  endtask
+
+  task run_phase(uvm_phase phase);
+    phase.raise_objection(this);
+    vif.wait_reset_done();
+    repeat (5) @(posedge vif.clk);
+    reg_body();
+    repeat (20) @(posedge vif.clk);
+    phase.drop_objection(this);
+  endtask
+endclass
+
+class apb_reg_hw_reset_test extends apb_reg_test_base;
+  `uvm_component_utils(apb_reg_hw_reset_test)
+  function new(string name, uvm_component parent); super.new(name, parent); endfunction
+  task reg_body();
+    uvm_reg_hw_reset_seq seq = uvm_reg_hw_reset_seq::type_id::create("hw_reset_seq");
+    seq.model = rm;
+    seq.start(null);
+  endtask
+endclass
+
+class apb_reg_bit_bash_test extends apb_reg_test_base;
+  `uvm_component_utils(apb_reg_bit_bash_test)
+  function new(string name, uvm_component parent); super.new(name, parent); endfunction
+  task reg_body();
+    uvm_reg_bit_bash_seq seq = uvm_reg_bit_bash_seq::type_id::create("bit_bash_seq");
+    seq.model = rm;
+    seq.start(null);
+  endtask
+endclass
+
+class apb_reg_access_test extends apb_reg_test_base;
+  `uvm_component_utils(apb_reg_access_test)
+  function new(string name, uvm_component parent); super.new(name, parent); endfunction
+
+  task reg_body();
+    reg_access_checks();
+  endtask
+endclass
+
+class apb_uart_smoke_test extends apb_base_test;
+  `uvm_component_utils(apb_uart_smoke_test)
+  function new(string name, uvm_component parent); super.new(name, parent); endfunction
+
+  function void pick_cfg(int unsigned idx);
+    if (!cfg.randomize() with { clks_per_bit == 16; data_bits == 8;
+                                parity_en == 0; stop_bits_2 == 0; })
+      `uvm_fatal("RAND", "uart_cfg randomize failed")
+  endfunction
+
+  task traffic();
+    uart_fw_seq      fw = uart_fw_seq::type_id::create("fw");
+    uart_rx_rand_seq rx = uart_rx_rand_seq::type_id::create("rx");
+    uvm_sequence_base rx_seqs[$];
+    repeat (10) fw.tx_bytes.push_back(8'($urandom));
+    if (!rx.randomize() with { n_items == 10; }) `uvm_fatal("RAND", "seq")
+    rx_seqs.push_back(rx);
+    run_duplex(fw, rx_seqs);
+  endtask
+endclass
+
+class apb_uart_random_test extends apb_base_test;
+  `uvm_component_utils(apb_uart_random_test)
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+    num_cfgs  = 20;
+    irq_pct   = 50;
+    lazy_pct  = 10;
+    pushy_pct = 10;
+  endfunction
+endclass
+
+class apb_uart_full_test extends apb_base_test;
+  `uvm_component_utils(apb_uart_full_test)
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+    num_cfgs  = 48;
+    irq_pct   = 50;
+    lazy_pct  = 10;
+    pushy_pct = 10;
+  endfunction
+
+  function void pick_cfg(int unsigned idx);
+    if (idx < 24) begin
+      if (!cfg.randomize_sweep(idx)) `uvm_fatal("RAND", "uart_cfg randomize failed")
+    end
+    else super.pick_cfg(idx);
+  endfunction
+
+  // Runs the register checks first, then the system traffic.
+  task pre_run();
+    repeat (5) @(posedge vif.clk);
+    reg_access_checks();
+  endtask
+endclass
+// ---- end tests/uart_apb_tests.svh ----
+

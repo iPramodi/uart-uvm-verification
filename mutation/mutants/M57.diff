@@ -1,8 +1,8 @@
 # M57 [Data path / bit order] RX: shift register not cleared at the start edge
 --- a/rtl/uart_rx.sv
 +++ b/rtl/uart_rx.sv
-@@ -136,7 +136,7 @@
-             // not move the sample point relative to the frame.
+@@ -102,7 +102,7 @@
+             // The edge cycle counts as one start-bit cycle, hence (half a bit - 1).
              wait_cycles <= (clks_per_bit >> 1) - 16'd1;
              baud_cnt    <= '0;
 -            shreg       <= '0;

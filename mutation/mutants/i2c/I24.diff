@@ -1,7 +1,7 @@
 # I24 [Arbitration / bus busy] lost arbitration never noticed in a byte
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -207,7 +207,7 @@
+@@ -178,7 +178,7 @@
              end
              3'd1: scl_low <= 1'b0;
              3'd2: begin

@@ -1,7 +1,7 @@
 # M79 [Config capture / wiring] TOP: RX parity_en tied to 0
 --- a/rtl/uart_top.sv
 +++ b/rtl/uart_top.sv
-@@ -53,7 +53,7 @@
+@@ -43,7 +43,7 @@
      .rst_n         (rst_n),
      .clks_per_bit  (clks_per_bit),
      .data_bits     (data_bits),

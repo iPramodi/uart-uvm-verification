@@ -1,6 +1,4 @@
-// =============================================================================
-// tb_top.sv  -  the only module: clock, reset, DUT, interface, run_test()
-// =============================================================================
+// tb_top.sv - block-level bench top: clock, reset, DUT, interface, run_test()
 `timescale 1ns/1ps
 `include "uvm_macros.svh"
 
@@ -8,16 +6,13 @@ module tb_top;
   import uvm_pkg::*;
   import uart_pkg::*;
 
-  // 100 MHz clock (10 ns period). Any frequency works: the DUT only
-  // cares about clks_per_bit, e.g. 115200 baud at 50 MHz is clks_per_bit=434.
+  // 100 MHz clock. Only clks_per_bit matters to the DUT.
   logic clk = 1'b0;
   always #5ns clk = ~clk;
 
   uart_if vif (.clk(clk));
 
-  // uart_pkg also holds the APB classes, and some simulators (Questa) want at
-  // least one apb_if to exist for their virtual handles. This one stays in
-  // reset and is never used here; the real one is in tb_top_apb.
+  // Unused apb_if: Questa needs one instance for uart_pkg's virtual apb_if handles.
   apb_if apb_unused (.pclk(clk));
   initial apb_unused.presetn = 1'b0;
 
@@ -40,10 +35,9 @@ module tb_top;
     .rx_frame_err  (vif.rx_frame_err)
   );
 
-  // Reset: hold for 10 clocks. Inputs get safe values so nothing is X.
+  // 10-clock reset with all inputs at safe values.
   initial begin
-    // rst_n starts high and falls at 1 ns so the DUT's async reset sees a real
-    // falling edge in every simulator (Verilator does not create one at time 0).
+    // rst_n falls at 1 ns so the async reset sees a real edge (Verilator makes none at 0).
     vif.rst_n        = 1'b1;
     vif.clks_per_bit = 16'd16;
     vif.data_bits    = 4'd8;
@@ -60,7 +54,7 @@ module tb_top;
 
   initial begin
     uvm_config_db#(virtual uart_if)::set(null, "uvm_test_top*", "vif", vif);
-    run_test();   // test name comes from +UVM_TESTNAME=<name>
+    run_test();   // +UVM_TESTNAME=<name>
   end
 
 `ifdef DUMP_VCD

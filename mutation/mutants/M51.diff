@@ -1,7 +1,7 @@
 # M51 [Baud / bit timing] RX: one clock too many between samples (slow receiver)
 --- a/rtl/uart_rx.sv
 +++ b/rtl/uart_rx.sv
-@@ -146,7 +146,7 @@
+@@ -111,7 +111,7 @@
            if (sample_now) begin
              baud_cnt <= '0;
              if (rx_sync == 1'b0) begin

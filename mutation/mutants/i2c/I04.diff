@@ -1,12 +1,12 @@
 # I04 [Clock stretching] clock stretching ignored
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -117,7 +117,7 @@
-   // Phase timer. In phase 2 (SCL released) it waits until SCL is high.
-   // ---------------------------------------------------------------------------
+@@ -93,7 +93,7 @@
+ 
+   // Phase timer. In phase 2 it waits for SCL to be high.
    logic run, tick;
 -  assign run  = (phase != 3'd2) || scl_s;
 +  assign run  = 1'b1;
    assign tick = run && (cnt == div_q - 16'd1);
  
-   // This controller is sending the current bit, and the bit is a 1
+   logic sending_one;

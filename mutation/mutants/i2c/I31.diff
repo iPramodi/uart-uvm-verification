@@ -1,7 +1,7 @@
 # I31 [Handshake / responses] lost arbitration also gives a response
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -208,7 +208,7 @@
+@@ -179,7 +179,7 @@
              3'd1: scl_low <= 1'b0;
              3'd2: begin
                if (sending_one && !sda_s) begin

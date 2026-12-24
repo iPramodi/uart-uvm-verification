@@ -1,7 +1,7 @@
 # M42 [RX sync / start detect] RX: start-bit glitch filter removed (glitches accepted as frames)
 --- a/rtl/uart_rx.sv
 +++ b/rtl/uart_rx.sv
-@@ -145,7 +145,7 @@
+@@ -110,7 +110,7 @@
          START: begin
            if (sample_now) begin
              baud_cnt <= '0;

@@ -1,12 +1,12 @@
 # I03 [Config capture] clk_div ignored
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -167,7 +167,7 @@
+@@ -140,7 +140,7 @@
              stop_q  <= cmd_stop;
              bit_idx <= '0;
              if (state == IDLE) begin
 -              div_q <= clk_div;
 +              div_q <= 16'd8;
-               phase <= 3'd2;               // both lines are high already
+               phase <= 3'd2;
                state <= START;
              end else begin

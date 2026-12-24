@@ -1,9 +1,9 @@
 # M29 [Stop bits / framing] TX: stop bit driven low
 --- a/rtl/uart_tx.sv
 +++ b/rtl/uart_tx.sv
-@@ -160,7 +160,7 @@
+@@ -128,7 +128,7 @@
+         end
  
-         // ----- one or two stop bits (1) -----
          STOP: begin
 -          tx <= 1'b1;
 +          tx <= 1'b0;

@@ -1,7 +1,7 @@
 # I33 [Reset values] bus counted as busy after reset
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -100,7 +100,7 @@
+@@ -78,7 +78,7 @@
        sda_ff   <= 2'b11;
        scl_d    <= 1'b1;
        sda_d    <= 1'b1;

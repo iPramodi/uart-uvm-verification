@@ -1,7 +1,7 @@
 # M43 [RX sync / start detect] RX: on a glitch, carries on receiving instead of going back to IDLE
 --- a/rtl/uart_rx.sv
 +++ b/rtl/uart_rx.sv
-@@ -150,7 +150,7 @@
+@@ -115,7 +115,7 @@
                bit_idx     <= '0;
                state       <= DATA;
              end else begin

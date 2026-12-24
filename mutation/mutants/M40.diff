@@ -1,12 +1,12 @@
 # M40 [RX sync / start detect] RX: start detect on a low LEVEL instead of a falling EDGE
 --- a/rtl/uart_rx.sv
 +++ b/rtl/uart_rx.sv
-@@ -60,7 +60,7 @@
+@@ -40,7 +40,7 @@
    end
  
    logic start_edge;
--  assign start_edge = rx_prev & ~rx_sync;   // was 1, now 0
-+  assign start_edge = ~rx_sync;   // was 1, now 0
+-  assign start_edge = rx_prev & ~rx_sync;
++  assign start_edge = ~rx_sync;
  
-   // ---------------------------------------------------------------------------
-   // State machine
+   typedef enum logic [2:0] {
+     IDLE,

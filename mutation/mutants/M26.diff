@@ -1,7 +1,7 @@
 # M26 [FSM / control flow] TX (parity on): skips the stop bit after the parity bit
 --- a/rtl/uart_tx.sv
 +++ b/rtl/uart_tx.sv
-@@ -152,7 +152,7 @@
+@@ -121,7 +121,7 @@
            if (bit_done) begin
              baud_cnt <= '0;
              tx       <= 1'b1;

@@ -1,7 +1,7 @@
 # M81 [Handshake (valid/ready)] TOP: bytes with bit 7 set are never accepted
 --- a/rtl/uart_top.sv
 +++ b/rtl/uart_top.sv
-@@ -42,7 +42,7 @@
+@@ -32,7 +32,7 @@
      .parity_odd   (parity_odd),
      .stop_bits_2  (stop_bits_2),
      .tx_data      (tx_data),

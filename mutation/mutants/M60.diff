@@ -1,9 +1,9 @@
 # M60 [FSM / control flow] RX: parity bit skipped (treated as the stop bit)
 --- a/rtl/uart_rx.sv
 +++ b/rtl/uart_rx.sv
-@@ -163,7 +163,7 @@
+@@ -127,7 +127,7 @@
              baud_cnt <= '0;
-             shreg    <= {rx_sync, shreg[7:1]};   // shift in from the top
+             shreg    <= {rx_sync, shreg[7:1]};
              if (bit_idx == nbits_q - 4'd1) begin
 -              state <= par_en_q ? PARITY : STOP;
 +              state <= STOP;

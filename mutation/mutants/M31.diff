@@ -1,7 +1,7 @@
 # M31 [Stop bits / framing] TX: second stop bit never sent
 --- a/rtl/uart_tx.sv
 +++ b/rtl/uart_tx.sv
-@@ -163,7 +163,7 @@
+@@ -131,7 +131,7 @@
            tx <= 1'b1;
            if (bit_done) begin
              baud_cnt <= '0;

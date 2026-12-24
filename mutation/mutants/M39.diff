@@ -1,7 +1,7 @@
 # M39 [RX sync / start detect] RX: one-flop synchronizer (metastability risk, not visible in RTL sim)
 --- a/rtl/uart_rx.sv
 +++ b/rtl/uart_rx.sv
-@@ -54,7 +54,7 @@
+@@ -34,7 +34,7 @@
        rx_prev <= 1'b1;
      end else begin
        rx_meta <= rx;

@@ -1,7 +1,7 @@
 # M35 [Reset values] TX: reset value of the captured divider is 0 (overwritten before use)
 --- a/rtl/uart_tx.sv
 +++ b/rtl/uart_tx.sv
-@@ -88,7 +88,7 @@
+@@ -62,7 +62,7 @@
        bit_idx    <= '0;
        shreg      <= '0;
        parity_bit <= 1'b0;

@@ -1,7 +1,7 @@
 # M07 [Baud / bit timing] TX: stop-bit counter counts by 2 (stop bit far too short or far too long)
 --- a/rtl/uart_tx.sv
 +++ b/rtl/uart_tx.sv
-@@ -170,7 +170,7 @@
+@@ -138,7 +138,7 @@
                state   <= IDLE;
              end
            end else begin

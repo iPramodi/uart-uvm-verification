@@ -1,7 +1,7 @@
 # M28 [FSM / control flow] TX: unreachable default branch goes to START
 --- a/rtl/uart_tx.sv
 +++ b/rtl/uart_tx.sv
-@@ -174,7 +174,7 @@
+@@ -142,7 +142,7 @@
            end
          end
  

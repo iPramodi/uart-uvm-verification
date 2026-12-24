@@ -1,7 +1,7 @@
 # M20 [Data path / bit order] TX: shift register never shifts
 --- a/rtl/uart_tx.sv
 +++ b/rtl/uart_tx.sv
-@@ -139,7 +139,7 @@
+@@ -109,7 +109,7 @@
                end
              end else begin
                bit_idx <= bit_idx + 3'd1;

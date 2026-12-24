@@ -1,12 +1,12 @@
 # M46 [Baud / bit timing] RX: == replaced by >= in sample_now
 --- a/rtl/uart_rx.sv
 +++ b/rtl/uart_rx.sv
-@@ -88,7 +88,7 @@
+@@ -65,7 +65,7 @@
    logic        par_odd_q;
  
    logic sample_now;
 -  assign sample_now = (baud_cnt == wait_cycles - 16'd1);
 +  assign sample_now = (baud_cnt >= wait_cycles - 16'd1);
  
-   // ---------------------------------------------------------------------------
-   // Helper: put the received bits into the right place.
+   // Bits are shifted in from bit 7, so after N bits they sit in shreg[7 -: N].
+   function automatic logic [7:0] align_data(input logic [7:0] s, input logic [3:0] n);

@@ -1,14 +1,11 @@
 `timescale 1ns/1ps
-// =============================================================================
 // i2c_if.sv  -  command/response pins, the open-drain bus, protocol assertions
-// -----------------------------------------------------------------------------
 // The bus has three drivers: the DUT, the target device and a rival controller
 // (both played by the testbench). Each can only pull a line low; a line is high
 // when nobody pulls it.
 //
 // Timing rule as everywhere: DUT on the rising clock edge, testbench drives on
 // the falling edge, monitors sample on the rising edge.
-// =============================================================================
 `include "uvm_macros.svh"
 
 interface i2c_if (input logic clk);
@@ -52,9 +49,7 @@ interface i2c_if (input logic clk);
     wait (rst_n === 1'b1);
   endtask
 
-  // ---------------------------------------------------------------------------
   // Protocol assertions, active in every test
-  // ---------------------------------------------------------------------------
   a_reset_state: assert property (@(posedge clk) !rst_n |->
                                   (!dut_scl_low && !dut_sda_low && !busy && !rsp_valid && !arb_lost))
     else `uvm_error("I2C_IF", "outputs are not idle during reset")
@@ -101,22 +96,18 @@ interface i2c_if (input logic clk);
 
 endinterface
 
-// =============================================================================
 // i2c_pkg.sv  -  every UVM class of the I2C testbench, in compile order
-// =============================================================================
 package i2c_pkg;
 
   import uvm_pkg::*;
   `include "uvm_macros.svh"
 
 // ---- begin i2c/i2c_items.svh ----
-// =============================================================================
 // I2C transactions
 //   i2c_xfer     : stimulus, one transfer (address + 0..8 data bytes)
 //   i2c_tgt_item : stimulus, how the target device treats one byte
 //   i2c_riv_item : stimulus, how the rival controller attacks one transfer
 //   i2c_ev       : observation, one command, response or bus event
-// =============================================================================
 
 // The target device answers to addresses 0x00-0x6F; nobody lives at 0x70-0x7F.
 function automatic bit i2c_addr_exists(bit [6:0] addr);
@@ -262,15 +253,11 @@ class i2c_ev extends uvm_sequence_item;
 endclass
 // ---- end i2c/i2c_items.svh ----
 // ---- begin i2c/i2c_host_agent.svh ----
-// =============================================================================
 // I2C host agent  -  the command side: turns transfers into byte commands
-// =============================================================================
 
-// -----------------------------------------------------------------------------
 // Driver: address byte, then the data bytes, one command each. It reacts to the
 // responses like real software would: a NACK ends the transfer (the DUT sends
 // the STOP by itself), a lost arbitration means trying again from the start.
-// -----------------------------------------------------------------------------
 class i2c_host_driver extends uvm_driver #(i2c_xfer);
   `uvm_component_utils(i2c_host_driver)
 
@@ -359,7 +346,7 @@ class i2c_host_driver extends uvm_driver #(i2c_xfer);
   endtask
 endclass
 
-// ---- Monitor: accepted commands -> ap_cmd, responses -> ap_rsp ------------------
+// Monitor: accepted commands -> ap_cmd, responses -> ap_rsp
 class i2c_host_monitor extends uvm_monitor;
   `uvm_component_utils(i2c_host_monitor)
 
@@ -433,16 +420,12 @@ class i2c_host_agent extends uvm_agent;
 endclass
 // ---- end i2c/i2c_host_agent.svh ----
 // ---- begin i2c/i2c_bus_agent.svh ----
-// =============================================================================
 // I2C bus agent  -  everything on the two wires: a target device, a rival
 //                   controller, and the monitor that decodes and measures the bus
-// =============================================================================
 
-// -----------------------------------------------------------------------------
 // Target driver: a device that acknowledges its addresses, takes written bytes,
 // sends bytes when read, and stretches the clock. Reactive: it follows SCL/SDA
 // and takes one i2c_tgt_item per byte.
-// -----------------------------------------------------------------------------
 class i2c_tgt_driver extends uvm_driver #(i2c_tgt_item);
   `uvm_component_utils(i2c_tgt_driver)
 
@@ -561,12 +544,10 @@ class i2c_tgt_driver extends uvm_driver #(i2c_tgt_item);
   endtask
 endclass
 
-// -----------------------------------------------------------------------------
 // Rival driver: a second controller that starts a transfer at the same time as
 // the DUT. It follows the arbitration rules: when it sends 1 and sees 0 it backs
 // off. If it wins, the DUT has to go quiet, and the rival clocks the rest of its
 // address byte (plus one data byte if it is reading) and sends a STOP.
-// -----------------------------------------------------------------------------
 class i2c_riv_driver extends uvm_driver #(i2c_riv_item);
   `uvm_component_utils(i2c_riv_driver)
 
@@ -670,10 +651,8 @@ class i2c_riv_driver extends uvm_driver #(i2c_riv_item);
   endtask
 endclass
 
-// -----------------------------------------------------------------------------
 // Bus monitor: decodes START, bytes and STOP, and checks the bus timing in units
 // of the phase length q (skipped while the rival is pulling the lines as well).
-// -----------------------------------------------------------------------------
 class i2c_bus_monitor extends uvm_monitor;
   `uvm_component_utils(i2c_bus_monitor)
 
@@ -821,21 +800,14 @@ class i2c_bus_agent extends uvm_agent;
 endclass
 // ---- end i2c/i2c_bus_agent.svh ----
 // ---- begin i2c/i2c_env.svh ----
-// =============================================================================
 // I2C scoreboard, coverage and environment
-// =============================================================================
 `uvm_analysis_imp_decl(_i2c_cmd)
 `uvm_analysis_imp_decl(_i2c_rsp)
 `uvm_analysis_imp_decl(_i2c_bus)
 
-// -----------------------------------------------------------------------------
-// Scoreboard. Every accepted command predicts what must appear on the bus, in
-// order: [START] byte [STOP]. Every byte seen on the bus predicts the response.
-// Two things change the plan on the way:
-//   * a NACK to a written byte: the DUT must send a STOP
-//   * a lost arbitration: the DUT must give no response, and nothing that
-//     happens on the bus until the next STOP is its business
-// -----------------------------------------------------------------------------
+// Scoreboard: each command predicts [START] byte [STOP] on the bus, and each bus
+// byte predicts the response. A NACK on a written byte means the DUT must send STOP;
+// a lost arbitration means no response and the bus is not its business until STOP.
 class i2c_scoreboard extends uvm_scoreboard;
   `uvm_component_utils(i2c_scoreboard)
 
@@ -844,8 +816,8 @@ class i2c_scoreboard extends uvm_scoreboard;
   uvm_analysis_imp_i2c_bus #(i2c_ev, i2c_scoreboard) bus_imp;
 
   virtual i2c_if vif;
-  i2c_ev       bus_q[$];       // expected bus events
-  i2c_ev       rsp_q[$];       // expected responses
+  i2c_ev       bus_q[$];
+  i2c_ev       rsp_q[$];
   bit          owned;          // the DUT has the bus
   bit          foreign;        // somebody else has it
   int unsigned n_bytes_ok, n_rsp_ok, n_lost, n_resets, n_mismatch;
@@ -941,7 +913,7 @@ class i2c_scoreboard extends uvm_scoreboard;
     r.data = act.data;
     r.nack = !exp.read && act.nack;
     rsp_q.push_back(r);
-    if (r.nack) begin                            // the DUT must stop by itself
+    if (r.nack) begin
       if (bus_q.size() == 0) expect_ev(EV_STOP);
       owned = 0;
     end
@@ -975,9 +947,7 @@ class i2c_scoreboard extends uvm_scoreboard;
   endfunction
 endclass
 
-// -----------------------------------------------------------------------------
 // Functional coverage, rebuilt from the bus events.
-// -----------------------------------------------------------------------------
 typedef enum {A_ACK, A_NACK, D_ACK, D_NACK} i2c_ack_e;
 
 class i2c_coverage extends uvm_subscriber #(i2c_ev);
@@ -990,8 +960,8 @@ class i2c_coverage extends uvm_subscriber #(i2c_ev);
     option.per_instance = 1;
     cp_dir   : coverpoint rd;
     cp_bytes : coverpoint n { bins none = {0}; bins one = {1}; bins few = {[2:4]}; bins many = {[5:8]}; }
-    cp_from  : coverpoint from_rs;               // began with START / repeated START
-    cp_to    : coverpoint to_rs;                 // ended with STOP / repeated START
+    cp_from  : coverpoint from_rs;               // START / repeated START
+    cp_to    : coverpoint to_rs;                 // STOP / repeated START
     x_len    : cross cp_dir, cp_bytes;
     x_chain  : cross cp_dir, cp_from, cp_to;
   endgroup
@@ -1068,7 +1038,6 @@ class i2c_coverage extends uvm_subscriber #(i2c_ev);
   endfunction
 endclass
 
-// -----------------------------------------------------------------------------
 class i2c_env extends uvm_env;
   `uvm_component_utils(i2c_env)
 
@@ -1096,7 +1065,6 @@ class i2c_env extends uvm_env;
     bus_agt.mon.ap     .connect(cov.analysis_export);
   endfunction
 
-  // The rival knows how often it won. The DUT must have noticed every time.
   function void check_phase(uvm_phase phase);
     super.check_phase(phase);
     if (bus_agt.riv_drv.n_won != sb.n_lost)
@@ -1111,11 +1079,9 @@ class i2c_env extends uvm_env;
 endclass
 // ---- end i2c/i2c_env.svh ----
 // ---- begin i2c/i2c_tests.svh ----
-// =============================================================================
 // I2C sequences and tests (pick one with +UVM_TESTNAME=<name>)
-// =============================================================================
 
-// ---- host side: random transfers; the last one always ends with a STOP -----------
+// host side: random transfers; the last one always ends with a STOP
 class i2c_rand_seq extends uvm_sequence #(i2c_xfer);
   `uvm_object_utils(i2c_rand_seq)
   int unsigned n_xfers = 20;
@@ -1133,7 +1099,7 @@ class i2c_rand_seq extends uvm_sequence #(i2c_xfer);
   endtask
 endclass
 
-// ---- host side: "write a register address, then read back", the classic use ------
+// host side: "write a register address, then read back", the classic use
 class i2c_reg_read_seq extends uvm_sequence #(i2c_xfer);
   `uvm_object_utils(i2c_reg_read_seq)
   function new(string name = "i2c_reg_read_seq"); super.new(name); endfunction
@@ -1151,7 +1117,7 @@ class i2c_reg_read_seq extends uvm_sequence #(i2c_xfer);
   endtask
 endclass
 
-// ---- target side: treats bytes for as long as the test runs ------------------------
+// target side: treats bytes for as long as the test runs
 class i2c_tgt_seq extends uvm_sequence #(i2c_tgt_item);
   `uvm_object_utils(i2c_tgt_seq)
   bit friendly;                  // no NACK, no stretching
@@ -1168,7 +1134,7 @@ class i2c_tgt_seq extends uvm_sequence #(i2c_tgt_item);
   endtask
 endclass
 
-// ---- rival side ------------------------------------------------------------------
+// rival side
 class i2c_riv_seq extends uvm_sequence #(i2c_riv_item);
   `uvm_object_utils(i2c_riv_seq)
   function new(string name = "i2c_riv_seq"); super.new(name); endfunction
@@ -1183,11 +1149,9 @@ class i2c_riv_seq extends uvm_sequence #(i2c_riv_item);
   endtask
 endclass
 
-// -----------------------------------------------------------------------------
 // i2c_base_test : starts the target (and the rival if with_rival is set), runs
 // traffic(), waits for the bus to go quiet, prints PASS/FAIL. Fails if it runs
 // longer than 60 ms (the longest test needs about 4).
-// -----------------------------------------------------------------------------
 class i2c_base_test extends uvm_test;
   `uvm_component_utils(i2c_base_test)
 
@@ -1245,7 +1209,7 @@ class i2c_base_test extends uvm_test;
   endfunction
 endclass
 
-// ---- register reads from a well-behaved device: the first test for a new DUT -------
+// register reads from a well-behaved device: the first test for a new DUT
 class i2c_smoke_test extends i2c_base_test;
   `uvm_component_utils(i2c_smoke_test)
   function new(string name, uvm_component parent);
@@ -1259,7 +1223,7 @@ class i2c_smoke_test extends i2c_base_test;
   endtask
 endclass
 
-// ---- random transfers; the target refuses bytes and stretches the clock ------------
+// random transfers; the target refuses bytes and stretches the clock
 class i2c_random_test extends i2c_base_test;
   `uvm_component_utils(i2c_random_test)
   function new(string name, uvm_component parent); super.new(name, parent); endfunction
@@ -1271,7 +1235,7 @@ class i2c_random_test extends i2c_base_test;
   endtask
 endclass
 
-// ---- a second controller fights for the bus ----------------------------------------
+// a second controller fights for the bus
 class i2c_arb_test extends i2c_base_test;
   `uvm_component_utils(i2c_arb_test)
   function new(string name, uvm_component parent);
@@ -1286,7 +1250,7 @@ class i2c_arb_test extends i2c_base_test;
   endtask
 endclass
 
-// ---- reset at random moments, mostly in the middle of a byte ------------------------
+// reset at random moments, mostly in the middle of a byte
 class i2c_reset_test extends i2c_base_test;
   `uvm_component_utils(i2c_reset_test)
   function new(string name, uvm_component parent); super.new(name, parent); endfunction
@@ -1310,7 +1274,7 @@ class i2c_reset_test extends i2c_base_test;
   endtask
 endclass
 
-// ---- coverage closure: long random run with everything switched on -------------------
+// coverage closure: long random run with everything switched on
 class i2c_full_test extends i2c_base_test;
   `uvm_component_utils(i2c_full_test)
   function new(string name, uvm_component parent);
@@ -1328,9 +1292,7 @@ endclass
 
 endpackage
 
-// =============================================================================
 // tb_top_i2c.sv  -  clock, reset, I2C controller, interface, run_test()
-// =============================================================================
 `timescale 1ns/1ps
 `include "uvm_macros.svh"
 

@@ -1,10 +1,10 @@
 # M67 [Parity] RX: parity error can fire even when parity is disabled
 --- a/rtl/uart_rx.sv
 +++ b/rtl/uart_rx.sv
-@@ -191,7 +191,7 @@
+@@ -152,7 +152,7 @@
+             rx_data       <= align_data(shreg, nbits_q);
              rx_valid      <= 1'b1;
              rx_frame_err  <= (rx_sync == 1'b0);
-             // Parity error if (data bits XOR parity bit XOR odd) is not 0
 -            rx_parity_err <= par_en_q &
 +            rx_parity_err <= 1'b1 &
                               ((^align_data(shreg, nbits_q)) ^ parity_rx ^ par_odd_q);

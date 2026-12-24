@@ -1,7 +1,7 @@
 # M78 [Config capture / wiring] TOP: TX stop_bits_2 tied to 1
 --- a/rtl/uart_top.sv
 +++ b/rtl/uart_top.sv
-@@ -40,7 +40,7 @@
+@@ -30,7 +30,7 @@
      .data_bits    (data_bits),
      .parity_en    (parity_en),
      .parity_odd   (parity_odd),
