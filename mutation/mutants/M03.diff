@@ -1,12 +1,12 @@
 # M03 [Baud / bit timing] TX: == replaced by >= in bit_done (counter never passes the limit)
 --- a/rtl/uart_tx.sv
 +++ b/rtl/uart_tx.sv
-@@ -59,7 +59,7 @@
+@@ -42,7 +42,7 @@
+   logic        stop2_q;
  
-   // True on the last clock cycle of the current bit
    logic bit_done;
 -  assign bit_done = (baud_cnt == cpb_q - 16'd1);
 +  assign bit_done = (baud_cnt >= cpb_q - 16'd1);
  
-   // We are ready for a new byte only when idle
    assign tx_ready = (state == IDLE);
+ 

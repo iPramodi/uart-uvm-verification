@@ -1,9 +1,4 @@
-// =============================================================================
-// uart_reset_coverage  -  did a frame really start right after reset?
-// -----------------------------------------------------------------------------
-// Fed with the frames seen on the rx line. Only uart_reset_test creates it: the
-// other tests reset once and then wait before they send anything.
-// =============================================================================
+// uart_reset_coverage - frames on rx that start right after reset (uart_reset_test only)
 typedef enum {GAP_FIRST_HALF_BIT, GAP_SECOND_HALF_BIT, GAP_LATER} uart_reset_gap_e;
 
 class uart_reset_coverage extends uvm_subscriber #(uart_item);
@@ -13,8 +8,8 @@ class uart_reset_coverage extends uvm_subscriber #(uart_item);
     option.per_instance = 1;
     cp_gap  : coverpoint gap { bins first_half  = {GAP_FIRST_HALF_BIT};
                                bins second_half = {GAP_SECOND_HALF_BIT}; }
-    cp_err  : coverpoint t.err;                      // none / parity / frame / glitch
-    cp_baud : coverpoint t.baud iff (!t.glitch);     // exact / skewed / both limits
+    cp_err  : coverpoint t.err;
+    cp_baud : coverpoint t.baud iff (!t.glitch);
     x_gap_err  : cross cp_gap, cp_err;
     x_gap_baud : cross cp_gap, cp_baud;
   endgroup

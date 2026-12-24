@@ -1,18 +1,11 @@
-// =============================================================================
-// reg2apb_adapter  -  translates register-model operations <-> APB items
-// -----------------------------------------------------------------------------
-// reg2bus: "write 0x1B to CTRL" -> apb_item{write=1, addr=0x00, data=0x1B}
-// bus2reg: a completed apb_item  -> uvm_reg_bus_op (used by the RAL frontdoor
-//          and by the uvm_reg_predictor that watches the APB monitor).
-// PSLVERR becomes status UVM_NOT_OK, so firmware code sees refused accesses.
-// =============================================================================
+// reg2apb_adapter - register operations <-> apb_item. PSLVERR maps to UVM_NOT_OK.
 class reg2apb_adapter extends uvm_reg_adapter;
   `uvm_object_utils(reg2apb_adapter)
 
   function new(string name = "reg2apb_adapter");
     super.new(name);
     supports_byte_enable = 0;
-    provides_responses   = 0;   // the driver writes read data into the request
+    provides_responses   = 0;   // driver writes read data into the request
   endfunction
 
   virtual function uvm_sequence_item reg2bus(const ref uvm_reg_bus_op rw);

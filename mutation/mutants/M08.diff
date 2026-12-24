@@ -1,12 +1,12 @@
 # M08 [Handshake (valid/ready)] TX: tx_ready stuck at 1, bytes offered mid-frame are silently dropped
 --- a/rtl/uart_tx.sv
 +++ b/rtl/uart_tx.sv
-@@ -62,7 +62,7 @@
+@@ -44,7 +44,7 @@
+   logic bit_done;
    assign bit_done = (baud_cnt == cpb_q - 16'd1);
  
-   // We are ready for a new byte only when idle
 -  assign tx_ready = (state == IDLE);
 +  assign tx_ready = 1'b1;
  
-   // ---------------------------------------------------------------------------
-   // Parity of the incoming byte, using only the bits that will be sent.
+   // Parity over the data_bits bits that are actually sent.
+   logic [7:0] data_masked;

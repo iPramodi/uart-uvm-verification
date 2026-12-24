@@ -9,7 +9,7 @@ and run the script again.
 |---|---|
 | `design.sv` | the **design.sv** tab |
 | `testbench.sv` *or* `testbench_apb.sv` | the **testbench.sv** tab: the first for the `uart_*` tests, the second for the `apb_*` tests |
-| `uart_pkg_1.svh`, `uart_pkg_2.svh` | two extra tabs with exactly these names (the **+** next to testbench.sv) |
+| `uart_pkg_1.svh` | an extra tab with exactly this name (the **+** next to testbench.sv) |
 
 `spi/` and `i2c/` are simpler: one `design.sv` and one `testbench.sv` each, for the `spi_*` and
 `i2c_*` tests.

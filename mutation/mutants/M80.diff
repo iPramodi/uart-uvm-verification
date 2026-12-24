@@ -1,7 +1,7 @@
 # M80 [Config capture / wiring] TOP: RX input wired to the TX output (internal loopback)
 --- a/rtl/uart_top.sv
 +++ b/rtl/uart_top.sv
-@@ -55,7 +55,7 @@
+@@ -45,7 +45,7 @@
      .data_bits     (data_bits),
      .parity_en     (parity_en),
      .parity_odd    (parity_odd),

@@ -1,20 +1,9 @@
-// =============================================================================
-// uart_apb_env  -  the UART env reused one level up, plus the CPU side
-// -----------------------------------------------------------------------------
-// Extends uart_env, so the UART agents, scoreboard and coverage from the
-// block-level bench are reused unchanged ("vertical reuse"):
-//   * tx_agt is PASSIVE: software now feeds the transmitter through TXDATA, the
-//     monitor just watches the internal handshake and the tx pin
-//   * rx_agt stays ACTIVE: it plays the far-end UART on the rx pin
-// Added on top: the APB agent, the register model with its adapter and
-// predictor, the register scoreboard and the register coverage.
-// Tests select this env with a factory type override.
-// =============================================================================
+// uart_apb_env - uart_env plus the CPU side: APB agent, register model, adapter,
+// predictor, register scoreboard and coverage. tx_agt is passive (software feeds
+// TXDATA); rx_agt stays active as the far-end UART. Selected by a factory override.
 
-// A write that ends in PSLVERR never reached the register, so the mirror must
-// not follow it. The IEEE 1800.2 library already skips such accesses, UVM 1.2
-// does not (its predictor ignores the bus status), so drop them here and the
-// bench behaves the same with both.
+// A write refused with PSLVERR never reached the register, so the mirror must not
+// follow it. IEEE 1800.2 already skips these; UVM 1.2 does not, so drop them here.
 class uart_reg_predictor extends uvm_reg_predictor #(apb_item);
   `uvm_component_utils(uart_reg_predictor)
 
@@ -27,7 +16,6 @@ class uart_reg_predictor extends uvm_reg_predictor #(apb_item);
   endfunction
 endclass
 
-// -----------------------------------------------------------------------------
 class uart_apb_env extends uart_env;
   `uvm_component_utils(uart_apb_env)
 
@@ -53,14 +41,13 @@ class uart_apb_env extends uart_env;
     regmodel = uart_reg_block::type_id::create("regmodel");
     regmodel.configure(null, "");
     regmodel.build();          // also locks the model
-    regmodel.reset();          // mirror starts at the reset values
+    regmodel.reset();
   endfunction
 
   function void connect_phase(uvm_phase phase);
     super.connect_phase(phase);
-    // register model -> APB bus (frontdoor)
     regmodel.default_map.set_sequencer(apb_agt.sqr, adapter);
-    // explicit prediction: the mirror follows what the monitor sees on the bus
+    // mirror follows what the monitor sees on the bus
     regmodel.default_map.set_auto_predict(0);
     predictor.map     = regmodel.default_map;
     predictor.adapter = adapter;

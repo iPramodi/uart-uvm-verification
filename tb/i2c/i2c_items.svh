@@ -1,10 +1,8 @@
-// =============================================================================
 // I2C transactions
 //   i2c_xfer     : stimulus, one transfer (address + 0..8 data bytes)
 //   i2c_tgt_item : stimulus, how the target device treats one byte
 //   i2c_riv_item : stimulus, how the rival controller attacks one transfer
 //   i2c_ev       : observation, one command, response or bus event
-// =============================================================================
 
 // The target device answers to addresses 0x00-0x6F; nobody lives at 0x70-0x7F.
 function automatic bit i2c_addr_exists(bit [6:0] addr);

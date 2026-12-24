@@ -1,11 +1,8 @@
 `timescale 1ns/1ps
-// =============================================================================
 // spi_if.sv  -  all pins of the SPI controller, plus its protocol assertions
-// -----------------------------------------------------------------------------
 // Same timing rule as uart_if: the DUT changes on the rising clock edge, the
 // testbench drives on the falling edge. The monitors sample on the rising edge,
 // so they read exactly the values the DUT itself is looking at.
-// =============================================================================
 `include "uvm_macros.svh"
 
 interface spi_if (input logic clk);
@@ -51,9 +48,7 @@ interface spi_if (input logic clk);
     wait (rst_n === 1'b1);
   endtask
 
-  // ---------------------------------------------------------------------------
   // Protocol assertions, active in every test
-  // ---------------------------------------------------------------------------
   a_reset_state: assert property (@(posedge clk)
                                   !rst_n |-> (cs_n == 4'hF && !busy && !rx_valid && tx_ready))
     else `uvm_error("SPI_IF", "outputs are not idle during reset")
@@ -85,21 +80,17 @@ interface spi_if (input logic clk);
 
 endinterface
 
-// =============================================================================
 // spi_pkg.sv  -  every UVM class of the SPI testbench, in compile order
-// =============================================================================
 package spi_pkg;
 
   import uvm_pkg::*;
   `include "uvm_macros.svh"
 
 // ---- begin spi/spi_items.svh ----
-// =============================================================================
 // SPI transactions
 //   spi_frame    : stimulus, one chip-select frame (format + 1 or more words)
 //   spi_dev_item : stimulus, what the far-end device answers for one word
 //   spi_word     : observation, one word or one finished frame seen by a monitor
-// =============================================================================
 
 // How late the device puts its bit on MISO after the shifting edge.
 //   DEV_FAST : right away     DEV_SLOW : on the last clock before the sampling edge
@@ -213,17 +204,13 @@ class spi_word extends uvm_sequence_item;
 endclass
 // ---- end spi/spi_items.svh ----
 // ---- begin spi/spi_host_agent.svh ----
-// =============================================================================
 // SPI host agent  -  the parallel side: hands words to the controller and
 //                    collects what it received
-// =============================================================================
 
-// -----------------------------------------------------------------------------
 // Driver: one spi_frame at a time. Puts the format on the config pins, then
 // hands over the words with the tx_valid/tx_ready handshake (tx_last on the
 // final one). With frame.scramble the config pins change as soon as the first
 // word is taken: the DUT must keep using the values it captured.
-// -----------------------------------------------------------------------------
 class spi_host_driver extends uvm_driver #(spi_frame);
   `uvm_component_utils(spi_host_driver)
 
@@ -302,11 +289,9 @@ class spi_host_driver extends uvm_driver #(spi_frame);
   endfunction
 endclass
 
-// -----------------------------------------------------------------------------
 // Monitor: every accepted word -> ap_req, every rx_valid -> ap_rsp.
 // The format is read from the config pins when the first word of a frame is
 // taken, the same moment the DUT captures it.
-// -----------------------------------------------------------------------------
 class spi_host_monitor extends uvm_monitor;
   `uvm_component_utils(spi_host_monitor)
 
@@ -394,17 +379,13 @@ class spi_host_agent extends uvm_agent;
 endclass
 // ---- end spi/spi_host_agent.svh ----
 // ---- begin spi/spi_dev_agent.svh ----
-// =============================================================================
 // SPI device agent  -  the far end of the bus: answers on MISO, checks the wires
-// =============================================================================
 
-// -----------------------------------------------------------------------------
 // Driver: plays the selected SPI device. It is reactive: it only moves when the
 // controller moves CS or SCLK, and takes one spi_dev_item per word.
 // To pin down the DUT's sampling moment, a bit is on MISO only while it has to
 // be: a slow device puts it there one clock before the sampling edge, a "tight"
 // one removes it right after. At all other times MISO carries the wrong value.
-// -----------------------------------------------------------------------------
 class spi_dev_driver extends uvm_driver #(spi_dev_item);
   `uvm_component_utils(spi_dev_driver)
 
@@ -490,7 +471,6 @@ class spi_dev_driver extends uvm_driver #(spi_dev_item);
   endfunction
 endclass
 
-// -----------------------------------------------------------------------------
 // Monitor: decodes the bus the way an ideal device would and measures it.
 //   ap_word  : one item per word (what was on MOSI and MISO at the sampling edges)
 //   ap_frame : one item when the chip select goes high again
@@ -499,7 +479,6 @@ endclass
 // Works on the rising clock edge. A change seen now was made by the DUT on the
 // previous rising edge, so the p_* values (read then) are what was on the wires
 // at the moment SCLK moved.
-// -----------------------------------------------------------------------------
 class spi_dev_monitor extends uvm_monitor;
   `uvm_component_utils(spi_dev_monitor)
 
@@ -635,21 +614,17 @@ class spi_dev_agent extends uvm_agent;
 endclass
 // ---- end spi/spi_dev_agent.svh ----
 // ---- begin spi/spi_env.svh ----
-// =============================================================================
 // SPI scoreboard, coverage and environment
-// =============================================================================
 `uvm_analysis_imp_decl(_spi_req)
 `uvm_analysis_imp_decl(_spi_rsp)
 `uvm_analysis_imp_decl(_spi_word)
 `uvm_analysis_imp_decl(_spi_frame)
 
-// -----------------------------------------------------------------------------
 // Scoreboard. SPI is full duplex, so each word is checked in both directions:
 //   accepted word  -> must appear on MOSI, on the right chip select
 //   word on MISO   -> must come back on rx_data
 // and each frame must hold as many words as were requested up to tx_last.
 // A reset throws away whatever was in flight.
-// -----------------------------------------------------------------------------
 class spi_scoreboard extends uvm_scoreboard;
   `uvm_component_utils(spi_scoreboard)
 
@@ -762,9 +737,7 @@ class spi_scoreboard extends uvm_scoreboard;
   endfunction
 endclass
 
-// -----------------------------------------------------------------------------
 // Functional coverage, sampled from what was really seen on the bus.
-// -----------------------------------------------------------------------------
 typedef enum {W_ZERO, W_ONES, W_ALT, W_OTHER} spi_data_cls_e;
 
 class spi_coverage extends uvm_component;
@@ -852,7 +825,6 @@ class spi_coverage extends uvm_component;
   endfunction
 endclass
 
-// -----------------------------------------------------------------------------
 class spi_env extends uvm_env;
   `uvm_component_utils(spi_env)
 
@@ -884,11 +856,9 @@ class spi_env extends uvm_env;
 endclass
 // ---- end spi/spi_env.svh ----
 // ---- begin spi/spi_tests.svh ----
-// =============================================================================
 // SPI sequences and tests (pick one with +UVM_TESTNAME=<name>)
-// =============================================================================
 
-// ---- host side: random frames ---------------------------------------------------
+// host side: random frames
 class spi_rand_seq extends uvm_sequence #(spi_frame);
   `uvm_object_utils(spi_rand_seq)
   int unsigned n_frames = 20;
@@ -904,8 +874,8 @@ class spi_rand_seq extends uvm_sequence #(spi_frame);
   endtask
 endclass
 
-// ---- host side: every mode x bit order x word length once (8 x 13 = 104 frames),
-//      walking through the chip selects, frame lengths and dividers on the way -----
+// host side: every mode x bit order x word length once (8 x 13 = 104 frames),
+// walking through the chip selects, frame lengths and dividers on the way
 class spi_sweep_seq extends uvm_sequence #(spi_frame);
   `uvm_object_utils(spi_sweep_seq)
   function new(string name = "spi_sweep_seq"); super.new(name); endfunction
@@ -934,7 +904,7 @@ class spi_sweep_seq extends uvm_sequence #(spi_frame);
   endtask
 endclass
 
-// ---- host side: plain mode 0 bytes ------------------------------------------------
+// host side: plain mode 0 bytes
 class spi_mode0_seq extends uvm_sequence #(spi_frame);
   `uvm_object_utils(spi_mode0_seq)
   function new(string name = "spi_mode0_seq"); super.new(name); endfunction
@@ -951,7 +921,7 @@ class spi_mode0_seq extends uvm_sequence #(spi_frame);
   endtask
 endclass
 
-// ---- device side: answers for as long as the test runs ------------------------------
+// device side: answers for as long as the test runs
 class spi_dev_seq extends uvm_sequence #(spi_dev_item);
   `uvm_object_utils(spi_dev_seq)
   function new(string name = "spi_dev_seq"); super.new(name); endfunction
@@ -966,10 +936,8 @@ class spi_dev_seq extends uvm_sequence #(spi_dev_item);
   endtask
 endclass
 
-// -----------------------------------------------------------------------------
 // spi_base_test : starts the device side, runs traffic(), waits for the bus to
 // go quiet, prints PASS/FAIL. Fails if it runs longer than 200 ms.
-// -----------------------------------------------------------------------------
 class spi_base_test extends uvm_test;
   `uvm_component_utils(spi_base_test)
 
@@ -1021,7 +989,7 @@ class spi_base_test extends uvm_test;
   endfunction
 endclass
 
-// ---- a few mode 0 bytes: the first test to run on a new DUT -----------------------
+// a few mode 0 bytes: the first test to run on a new DUT
 class spi_smoke_test extends spi_base_test;
   `uvm_component_utils(spi_smoke_test)
   function new(string name, uvm_component parent); super.new(name, parent); endfunction
@@ -1032,7 +1000,7 @@ class spi_smoke_test extends spi_base_test;
   endtask
 endclass
 
-// ---- random frames, every setting free ----------------------------------------------
+// random frames, every setting free
 class spi_random_test extends spi_base_test;
   `uvm_component_utils(spi_random_test)
   function new(string name, uvm_component parent); super.new(name, parent); endfunction
@@ -1044,7 +1012,7 @@ class spi_random_test extends spi_base_test;
   endtask
 endclass
 
-// ---- reset at random moments, mostly in the middle of a word ---------------------------
+// reset at random moments, mostly in the middle of a word
 class spi_reset_test extends spi_base_test;
   `uvm_component_utils(spi_reset_test)
   function new(string name, uvm_component parent); super.new(name, parent); endfunction
@@ -1068,7 +1036,7 @@ class spi_reset_test extends spi_base_test;
   endtask
 endclass
 
-// ---- coverage closure: the sweep, then random frames ------------------------------------
+// coverage closure: the sweep, then random frames
 class spi_full_test extends spi_base_test;
   `uvm_component_utils(spi_full_test)
   function new(string name, uvm_component parent); super.new(name, parent); endfunction
@@ -1085,9 +1053,7 @@ endclass
 
 endpackage
 
-// =============================================================================
 // tb_top_spi.sv  -  clock, reset, SPI controller, interface, run_test()
-// =============================================================================
 `timescale 1ns/1ps
 `include "uvm_macros.svh"
 

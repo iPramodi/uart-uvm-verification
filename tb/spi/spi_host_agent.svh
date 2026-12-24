@@ -1,14 +1,10 @@
-// =============================================================================
 // SPI host agent  -  the parallel side: hands words to the controller and
 //                    collects what it received
-// =============================================================================
 
-// -----------------------------------------------------------------------------
 // Driver: one spi_frame at a time. Puts the format on the config pins, then
 // hands over the words with the tx_valid/tx_ready handshake (tx_last on the
 // final one). With frame.scramble the config pins change as soon as the first
 // word is taken: the DUT must keep using the values it captured.
-// -----------------------------------------------------------------------------
 class spi_host_driver extends uvm_driver #(spi_frame);
   `uvm_component_utils(spi_host_driver)
 
@@ -87,11 +83,9 @@ class spi_host_driver extends uvm_driver #(spi_frame);
   endfunction
 endclass
 
-// -----------------------------------------------------------------------------
 // Monitor: every accepted word -> ap_req, every rx_valid -> ap_rsp.
 // The format is read from the config pins when the first word of a frame is
 // taken, the same moment the DUT captures it.
-// -----------------------------------------------------------------------------
 class spi_host_monitor extends uvm_monitor;
   `uvm_component_utils(spi_host_monitor)
 

@@ -1,18 +1,11 @@
-// =============================================================================
 // I2C scoreboard, coverage and environment
-// =============================================================================
 `uvm_analysis_imp_decl(_i2c_cmd)
 `uvm_analysis_imp_decl(_i2c_rsp)
 `uvm_analysis_imp_decl(_i2c_bus)
 
-// -----------------------------------------------------------------------------
-// Scoreboard. Every accepted command predicts what must appear on the bus, in
-// order: [START] byte [STOP]. Every byte seen on the bus predicts the response.
-// Two things change the plan on the way:
-//   * a NACK to a written byte: the DUT must send a STOP
-//   * a lost arbitration: the DUT must give no response, and nothing that
-//     happens on the bus until the next STOP is its business
-// -----------------------------------------------------------------------------
+// Scoreboard: each command predicts [START] byte [STOP] on the bus, and each bus
+// byte predicts the response. A NACK on a written byte means the DUT must send STOP;
+// a lost arbitration means no response and the bus is not its business until STOP.
 class i2c_scoreboard extends uvm_scoreboard;
   `uvm_component_utils(i2c_scoreboard)
 
@@ -21,8 +14,8 @@ class i2c_scoreboard extends uvm_scoreboard;
   uvm_analysis_imp_i2c_bus #(i2c_ev, i2c_scoreboard) bus_imp;
 
   virtual i2c_if vif;
-  i2c_ev       bus_q[$];       // expected bus events
-  i2c_ev       rsp_q[$];       // expected responses
+  i2c_ev       bus_q[$];
+  i2c_ev       rsp_q[$];
   bit          owned;          // the DUT has the bus
   bit          foreign;        // somebody else has it
   int unsigned n_bytes_ok, n_rsp_ok, n_lost, n_resets, n_mismatch;
@@ -118,7 +111,7 @@ class i2c_scoreboard extends uvm_scoreboard;
     r.data = act.data;
     r.nack = !exp.read && act.nack;
     rsp_q.push_back(r);
-    if (r.nack) begin                            // the DUT must stop by itself
+    if (r.nack) begin
       if (bus_q.size() == 0) expect_ev(EV_STOP);
       owned = 0;
     end
@@ -152,9 +145,7 @@ class i2c_scoreboard extends uvm_scoreboard;
   endfunction
 endclass
 
-// -----------------------------------------------------------------------------
 // Functional coverage, rebuilt from the bus events.
-// -----------------------------------------------------------------------------
 typedef enum {A_ACK, A_NACK, D_ACK, D_NACK} i2c_ack_e;
 
 class i2c_coverage extends uvm_subscriber #(i2c_ev);
@@ -167,8 +158,8 @@ class i2c_coverage extends uvm_subscriber #(i2c_ev);
     option.per_instance = 1;
     cp_dir   : coverpoint rd;
     cp_bytes : coverpoint n { bins none = {0}; bins one = {1}; bins few = {[2:4]}; bins many = {[5:8]}; }
-    cp_from  : coverpoint from_rs;               // began with START / repeated START
-    cp_to    : coverpoint to_rs;                 // ended with STOP / repeated START
+    cp_from  : coverpoint from_rs;               // START / repeated START
+    cp_to    : coverpoint to_rs;                 // STOP / repeated START
     x_len    : cross cp_dir, cp_bytes;
     x_chain  : cross cp_dir, cp_from, cp_to;
   endgroup
@@ -245,7 +236,6 @@ class i2c_coverage extends uvm_subscriber #(i2c_ev);
   endfunction
 endclass
 
-// -----------------------------------------------------------------------------
 class i2c_env extends uvm_env;
   `uvm_component_utils(i2c_env)
 
@@ -273,7 +263,6 @@ class i2c_env extends uvm_env;
     bus_agt.mon.ap     .connect(cov.analysis_export);
   endfunction
 
-  // The rival knows how often it won. The DUT must have noticed every time.
   function void check_phase(uvm_phase phase);
     super.check_phase(phase);
     if (bus_agt.riv_drv.n_won != sb.n_lost)

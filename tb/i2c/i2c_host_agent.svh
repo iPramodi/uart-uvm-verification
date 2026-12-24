@@ -1,12 +1,8 @@
-// =============================================================================
 // I2C host agent  -  the command side: turns transfers into byte commands
-// =============================================================================
 
-// -----------------------------------------------------------------------------
 // Driver: address byte, then the data bytes, one command each. It reacts to the
 // responses like real software would: a NACK ends the transfer (the DUT sends
 // the STOP by itself), a lost arbitration means trying again from the start.
-// -----------------------------------------------------------------------------
 class i2c_host_driver extends uvm_driver #(i2c_xfer);
   `uvm_component_utils(i2c_host_driver)
 
@@ -95,7 +91,7 @@ class i2c_host_driver extends uvm_driver #(i2c_xfer);
   endtask
 endclass
 
-// ---- Monitor: accepted commands -> ap_cmd, responses -> ap_rsp ------------------
+// Monitor: accepted commands -> ap_cmd, responses -> ap_rsp
 class i2c_host_monitor extends uvm_monitor;
   `uvm_component_utils(i2c_host_monitor)
 

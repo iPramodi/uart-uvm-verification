@@ -1,6 +1,4 @@
-// =============================================================================
-// apb_agent  -  sequencer + driver + monitor for the APB bus (CPU side)
-// =============================================================================
+// apb_agent - sequencer, driver and monitor for the APB bus
 typedef uvm_sequencer #(apb_item) apb_sequencer;
 
 class apb_agent extends uvm_agent;
@@ -30,14 +28,14 @@ class apb_agent extends uvm_agent;
 
 endclass
 
-// A raw APB access, for things the register model cannot do on purpose
-// (unmapped addresses, illegal values). Used by the access test.
+// Raw APB access for what the register model cannot do (unmapped addresses,
+// illegal values).
 class apb_raw_seq extends uvm_sequence #(apb_item);
   `uvm_object_utils(apb_raw_seq)
   bit        write;
   bit [7:0]  addr;
   bit [31:0] data;
-  bit        slverr;   // result
+  bit        slverr;
   function new(string name = "apb_raw_seq"); super.new(name); endfunction
   task body();
     req = apb_item::type_id::create("req");

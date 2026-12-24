@@ -1,10 +1,4 @@
-// =============================================================================
-// uart_coverage  -  functional coverage: "which cases did we actually test?"
-// -----------------------------------------------------------------------------
-// Fed with the INPUT side of each path (bytes accepted for TX, frames seen on
-// the rx line), because that is the stimulus we want to measure.
-// Split into small covergroups so the report shows where the holes are.
-// =============================================================================
+// uart_coverage - stimulus coverage, sampled from the input side of both paths
 `uvm_analysis_imp_decl(_cov_tx)
 `uvm_analysis_imp_decl(_cov_rx)
 
@@ -16,7 +10,6 @@ class uart_coverage extends uvm_component;
   uvm_analysis_imp_cov_tx #(uart_item, uart_coverage) tx_imp;
   uvm_analysis_imp_cov_rx #(uart_item, uart_coverage) rx_imp;
 
-  // --- 1. frame format: every data width x parity x stop, on both paths ---------
   covergroup cg_format with function sample(uart_item t);
     option.per_instance = 1;
     cp_dir    : coverpoint t.dir;
@@ -26,13 +19,12 @@ class uart_coverage extends uvm_component;
     x_format  : cross cp_dir, cp_bits, cp_parity, cp_stop;      // 2*4*3*2 = 48
   endgroup
 
-  // --- 2. baud divider: minimum, fast, medium, slow, on both paths ---------------
   covergroup cg_baud with function sample(uart_item t);
     option.per_instance = 1;
     cp_dir : coverpoint t.dir;
     cp_cpb : coverpoint t.clks_per_bit {
       bins min_4   = {4};
-      bins odd_cpb = {5, 7, 9, 11, 13, 15};      // odd dividers: half-bit rounds down
+      bins odd_cpb = {5, 7, 9, 11, 13, 15};      // half-bit rounds down
       bins fast_5_7    = {[5:7]};
       bins mid_8_32    = {[8:32]};
       bins slow_33_256 = {[33:256]};
@@ -41,26 +33,23 @@ class uart_coverage extends uvm_component;
     x_dir_cpb : cross cp_dir, cp_cpb;
   endgroup
 
-  // --- 3. data values: corner patterns for every data width ---------------------
   covergroup cg_data with function sample(uart_item t, uart_data_cls_e cls);
     option.per_instance = 1;
     cp_dir  : coverpoint t.dir;
     cp_bits : coverpoint t.data_bits { bins b5 = {5}; bins b6 = {6}; bins b7 = {7}; bins b8 = {8}; }
-    cp_cls  : coverpoint cls;                    // all-0, all-1, 0101.., other
+    cp_cls  : coverpoint cls;
     cp_lsb  : coverpoint t.data[0];
     cp_msb8 : coverpoint t.data[7] iff (t.data_bits == 8);
     x_bits_cls : cross cp_dir, cp_bits, cp_cls;
   endgroup
 
-  // --- 4. RX error injection: every error kind, with every parity mode ----------
   covergroup cg_rx_err with function sample(uart_item t);
     option.per_instance = 1;
-    cp_err    : coverpoint t.err;                // none / parity / frame / glitch
-    cp_baud   : coverpoint t.baud iff (!t.glitch); // exact / skewed / both tolerance limits
+    cp_err    : coverpoint t.err;
+    cp_baud   : coverpoint t.baud iff (!t.glitch);
     cp_parity : coverpoint t.parity_mode();
     cp_stop   : coverpoint t.stop_bits_2 { bins one = {0}; bins two = {1}; }
     x_err_par : cross cp_err, cp_parity {
-      // a parity error cannot exist without a parity bit
       ignore_bins no_par = binsof(cp_err) intersect {ERR_PARITY} &&
                            binsof(cp_parity) intersect {PAR_NONE};
     }

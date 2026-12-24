@@ -1,19 +1,12 @@
-// =============================================================================
-// uart_tx_monitor  -  watches the whole TX path, never drives anything
-// -----------------------------------------------------------------------------
-// Two independent threads:
-//   1. accept_thread : every handshake (tx_valid && tx_ready) -> ap_in
-//                      ("what the DUT was asked to send")
-//   2. line_thread   : decodes frames on the serial `tx` pin -> ap_out
-//                      ("what the DUT actually sent")
-// The scoreboard compares the two streams.
-// =============================================================================
+// uart_tx_monitor - TX path monitor
+//   accept_thread: each tx_valid && tx_ready handshake -> ap_in, plus a frame-length check
+//   line_thread  : decodes frames on tx -> ap_out
 class uart_tx_monitor extends uvm_monitor;
   `uvm_component_utils(uart_tx_monitor)
 
   virtual uart_if vif;
-  uvm_analysis_port #(uart_item) ap_in;    // accepted bytes
-  uvm_analysis_port #(uart_item) ap_out;   // frames decoded from the tx pin
+  uvm_analysis_port #(uart_item) ap_in;
+  uvm_analysis_port #(uart_item) ap_out;
 
   function new(string name, uvm_component parent);
     super.new(name, parent);
@@ -35,17 +28,14 @@ class uart_tx_monitor extends uvm_monitor;
     join
   endtask
 
-  // ---------------------------------------------------------------------------
   task accept_thread();
-    // tx_valid/tx_data change on falling edges (driver), tx_ready changes only
-    // after a rising edge (DUT flop), so at the rising edge we read the values
-    // the DUT itself is looking at: no race with the driver.
+    // Rising-edge sampling: the driver changes tx_valid/tx_data on falling edges, so
+    // these are the values the DUT itself sees.
     bit at_edge = 0;      // already sitting on a rising edge (after a frame)
     forever begin
       if (!at_edge) @(posedge vif.clk);
       at_edge = 0;
       if (vif.rst_n && vif.tx_valid && vif.tx_ready) begin
-        // This rising edge takes the byte; the DUT latches the config too.
         uart_item t = uart_item::type_id::create("tx_in");
         int unsigned busy = 0, expect_busy;
         t.dir  = DIR_TX;
@@ -54,10 +44,8 @@ class uart_tx_monitor extends uvm_monitor;
         `uvm_info("TXMON", {"accepted ", t.convert2string()}, UVM_HIGH)
         ap_in.write(t);
 
-        // Frame length: the transmitter is busy (tx_ready low) for exactly
-        // start + data + parity + stop bits, each clks_per_bit clocks long.
-        // Catches a bit that is a clock short or long, or a wrong stop count,
-        // which mid-bit sampling on the tx pin cannot see.
+        // tx_ready must stay low for exactly (start + data + parity + stop) * cpb clocks.
+        // This catches bits a clock short or long and wrong stop counts.
         expect_busy = (1 + t.data_bits + t.parity_en + 1 + t.stop_bits_2) * t.clks_per_bit;
         do begin
           @(posedge vif.clk);
@@ -71,10 +59,8 @@ class uart_tx_monitor extends uvm_monitor;
     end
   endtask
 
-  // ---------------------------------------------------------------------------
-  // The DUT changes `tx` on rising edges, so we sample on falling edges.
-  // Sample point = middle of each bit: (cpb/2 - 1) falling edges after the
-  // edge where we first see the start bit, then every cpb falling edges.
+  // tx changes on rising edges, so sample on falling edges: first at cpb/2 - 1
+  // after the start edge, then every cpb.
   task line_thread();
     forever begin
       uart_item t;
@@ -82,7 +68,6 @@ class uart_tx_monitor extends uvm_monitor;
       bit [7:0]  d;
       bit        par_bit, exp_par;
 
-      // wait for idle-high, then for the falling start edge
       do @(negedge vif.clk); while (vif.tx !== 1'b1);
       do @(negedge vif.clk); while (vif.tx !== 1'b0);
 
@@ -106,7 +91,7 @@ class uart_tx_monitor extends uvm_monitor;
       if (t.parity_en) begin
         repeat (cpb) @(negedge vif.clk);
         par_bit      = vif.tx;
-        exp_par      = (^d) ^ t.parity_odd;   // even: XOR of data, odd: inverted
+        exp_par      = (^d) ^ t.parity_odd;
         t.parity_err = (par_bit != exp_par);
         `uvm_info("TXMON", $sformatf("parity bit on tx=%0b, correct=%0b", par_bit, exp_par), UVM_DEBUG)
       end

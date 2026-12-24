@@ -1,13 +1,10 @@
 #!/usr/bin/env bash
-# =============================================================================
-# run_formal.sh  -  run the SymbiYosys proofs
-# -----------------------------------------------------------------------------
+# run_formal.sh - run the SymbiYosys proofs
 #   pip install yowasp-yosys yices-solver     # or install the OSS CAD Suite
 #   ./run_formal.sh                           # every proof and cover, ~1 minute
 #   ./run_formal.sh core_prove                # one task (names are in uart.sby)
 # Each task leaves a folder uart_<task>/ with the log and, for a failure or a
 # cover, a waveform (engine_0/trace*.vcd).
-# =============================================================================
 set -euo pipefail
 cd "$(dirname "$0")"
 

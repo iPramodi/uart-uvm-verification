@@ -1,12 +1,12 @@
 # M55 [Data path / bit order] RX: data aligned off by one bit
 --- a/rtl/uart_rx.sv
 +++ b/rtl/uart_rx.sv
-@@ -96,7 +96,7 @@
-   // so after N bits they sit in shreg[7 -: N]. Shift down by (8 - N).
-   // ---------------------------------------------------------------------------
+@@ -69,7 +69,7 @@
+ 
+   // Bits are shifted in from bit 7, so after N bits they sit in shreg[7 -: N].
    function automatic logic [7:0] align_data(input logic [7:0] s, input logic [3:0] n);
 -    align_data = s >> (4'd8 - n);
 +    align_data = s >> (4'd7 - n);
    endfunction
  
-   // ---------------------------------------------------------------------------
+   always_ff @(posedge clk or negedge rst_n) begin

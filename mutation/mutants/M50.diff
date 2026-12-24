@@ -1,8 +1,8 @@
 # M50 [Baud / bit timing] RX: baud divider one too small (fast receiver)
 --- a/rtl/uart_rx.sv
 +++ b/rtl/uart_rx.sv
-@@ -126,7 +126,7 @@
-         // ----- wait for the start bit's falling edge -----
+@@ -95,7 +95,7 @@
+ 
          IDLE: begin
            if (start_edge) begin
 -            cpb_q       <= clks_per_bit;

@@ -1,13 +1,10 @@
-// =============================================================================
 // i2c_if.sv  -  command/response pins, the open-drain bus, protocol assertions
-// -----------------------------------------------------------------------------
 // The bus has three drivers: the DUT, the target device and a rival controller
 // (both played by the testbench). Each can only pull a line low; a line is high
 // when nobody pulls it.
 //
 // Timing rule as everywhere: DUT on the rising clock edge, testbench drives on
 // the falling edge, monitors sample on the rising edge.
-// =============================================================================
 `include "uvm_macros.svh"
 
 interface i2c_if (input logic clk);
@@ -51,9 +48,7 @@ interface i2c_if (input logic clk);
     wait (rst_n === 1'b1);
   endtask
 
-  // ---------------------------------------------------------------------------
   // Protocol assertions, active in every test
-  // ---------------------------------------------------------------------------
   a_reset_state: assert property (@(posedge clk) !rst_n |->
                                   (!dut_scl_low && !dut_sda_low && !busy && !rsp_valid && !arb_lost))
     else `uvm_error("I2C_IF", "outputs are not idle during reset")

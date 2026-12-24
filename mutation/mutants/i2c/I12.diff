@@ -1,7 +1,7 @@
 # I12 [ACK / NACK] target's NACK never seen
 --- a/rtl/i2c_controller.sv
 +++ b/rtl/i2c_controller.sv
-@@ -211,7 +211,7 @@
+@@ -182,7 +182,7 @@
                  arb_lost <= 1'b1;
                  state    <= IDLE;
                end

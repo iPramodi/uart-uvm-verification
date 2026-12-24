@@ -66,9 +66,7 @@ def bench(test: str) -> tuple[str, str, str, str]:
     return next((b for pre, b in BENCHES.items() if test.startswith(pre)), BENCHES["uart_"])
 
 
-# ---------------------------------------------------------------------------
 # build + run
-# ---------------------------------------------------------------------------
 def build(benches: list[tuple], rebuild: bool) -> None:
     for top, obj, probe, _ in benches:
         env = dict(os.environ, BUILD_ONLY="1", REBUILD="1" if rebuild else "0")
@@ -90,9 +88,7 @@ def run_one(test: str, seed: int, logdir: pathlib.Path, timeout: int) -> pathlib
     return log
 
 
-# ---------------------------------------------------------------------------
 # log parsing
-# ---------------------------------------------------------------------------
 RE_ERR = re.compile(r"^UVM_(ERROR|FATAL) (?!:)(.*)$", re.M)
 RE_COV = re.compile(r"^\s{2}(\S.*?)\s*:\s*([\d.]+) %\s*$", re.M)
 RE_WALL = re.compile(r"walltime ([\d.]+) s")
@@ -128,9 +124,7 @@ def parse(log: pathlib.Path) -> dict:
     }
 
 
-# ---------------------------------------------------------------------------
 # summary + testplan
-# ---------------------------------------------------------------------------
 def summarize(runs: list[dict]) -> dict:
     best: dict[str, dict] = {}
     for r in runs:
@@ -179,9 +173,7 @@ def simulator_version() -> str:
         return "Verilator"
 
 
-# ---------------------------------------------------------------------------
 # outputs
-# ---------------------------------------------------------------------------
 CSS = """
 .viz-root{color-scheme:light;--surface-0:#f6f6f4;--surface-1:#ffffff;--border:#e2e2de;
  --text-primary:#191919;--text-secondary:#666666;--bar:#257de0;--track:#ececea;
@@ -323,7 +315,6 @@ def write_md(s: dict, out: pathlib.Path) -> None:
         "message": f"{s['n_pass']}/{s['n_runs']} passing", "color": "brightgreen" if ok else "red"}))
 
 
-# ---------------------------------------------------------------------------
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--suite", choices=SUITES, default="nightly")

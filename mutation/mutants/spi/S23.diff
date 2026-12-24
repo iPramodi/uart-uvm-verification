@@ -1,12 +1,12 @@
 # S23 [Config capture] later words of a frame use the live bit-order pin
 --- a/rtl/spi_controller.sv
 +++ b/rtl/spi_controller.sv
-@@ -105,7 +105,7 @@
+@@ -87,7 +87,7 @@
    logic [15:0] a_word;
    assign first  = (state == IDLE);
    assign a_cpha = first ? cpha : cpha_q;
 -  assign a_word = first ? align(tx_data, lsb_first, word_len) : align(tx_data, lsb_q, len_q);
 +  assign a_word = first ? align(tx_data, lsb_first, word_len) : align(tx_data, lsb_first, len_q);
  
-   // edge_cnt[0]=0: the coming edge is a leading one (1st, 3rd, ...)
    logic sample_edge, last_edge;
+   assign sample_edge = (edge_cnt[0] == cpha_q);

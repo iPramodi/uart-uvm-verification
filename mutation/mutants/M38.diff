@@ -1,7 +1,7 @@
 # M38 [Config capture / wiring] TX: stop_bits_2 ignored
 --- a/rtl/uart_tx.sv
 +++ b/rtl/uart_tx.sv
-@@ -104,7 +104,7 @@
+@@ -77,7 +77,7 @@
              cpb_q      <= clks_per_bit;
              nbits_q    <= data_bits;
              par_en_q   <= parity_en;

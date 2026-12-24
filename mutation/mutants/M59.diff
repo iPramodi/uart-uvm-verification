@@ -1,7 +1,7 @@
 # M59 [FSM / control flow] RX: data bit counter starts at 1
 --- a/rtl/uart_rx.sv
 +++ b/rtl/uart_rx.sv
-@@ -147,7 +147,7 @@
+@@ -112,7 +112,7 @@
              baud_cnt <= '0;
              if (rx_sync == 1'b0) begin
                wait_cycles <= cpb_q;   // from now on, one full bit per sample

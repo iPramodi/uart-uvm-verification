@@ -1,8 +1,6 @@
-// =============================================================================
 // I2C sequences and tests (pick one with +UVM_TESTNAME=<name>)
-// =============================================================================
 
-// ---- host side: random transfers; the last one always ends with a STOP -----------
+// host side: random transfers; the last one always ends with a STOP
 class i2c_rand_seq extends uvm_sequence #(i2c_xfer);
   `uvm_object_utils(i2c_rand_seq)
   int unsigned n_xfers = 20;
@@ -20,7 +18,7 @@ class i2c_rand_seq extends uvm_sequence #(i2c_xfer);
   endtask
 endclass
 
-// ---- host side: "write a register address, then read back", the classic use ------
+// host side: "write a register address, then read back", the classic use
 class i2c_reg_read_seq extends uvm_sequence #(i2c_xfer);
   `uvm_object_utils(i2c_reg_read_seq)
   function new(string name = "i2c_reg_read_seq"); super.new(name); endfunction
@@ -38,7 +36,7 @@ class i2c_reg_read_seq extends uvm_sequence #(i2c_xfer);
   endtask
 endclass
 
-// ---- target side: treats bytes for as long as the test runs ------------------------
+// target side: treats bytes for as long as the test runs
 class i2c_tgt_seq extends uvm_sequence #(i2c_tgt_item);
   `uvm_object_utils(i2c_tgt_seq)
   bit friendly;                  // no NACK, no stretching
@@ -55,7 +53,7 @@ class i2c_tgt_seq extends uvm_sequence #(i2c_tgt_item);
   endtask
 endclass
 
-// ---- rival side ------------------------------------------------------------------
+// rival side
 class i2c_riv_seq extends uvm_sequence #(i2c_riv_item);
   `uvm_object_utils(i2c_riv_seq)
   function new(string name = "i2c_riv_seq"); super.new(name); endfunction
@@ -70,11 +68,9 @@ class i2c_riv_seq extends uvm_sequence #(i2c_riv_item);
   endtask
 endclass
 
-// -----------------------------------------------------------------------------
 // i2c_base_test : starts the target (and the rival if with_rival is set), runs
 // traffic(), waits for the bus to go quiet, prints PASS/FAIL. Fails if it runs
 // longer than 60 ms (the longest test needs about 4).
-// -----------------------------------------------------------------------------
 class i2c_base_test extends uvm_test;
   `uvm_component_utils(i2c_base_test)
 
@@ -132,7 +128,7 @@ class i2c_base_test extends uvm_test;
   endfunction
 endclass
 
-// ---- register reads from a well-behaved device: the first test for a new DUT -------
+// register reads from a well-behaved device: the first test for a new DUT
 class i2c_smoke_test extends i2c_base_test;
   `uvm_component_utils(i2c_smoke_test)
   function new(string name, uvm_component parent);
@@ -146,7 +142,7 @@ class i2c_smoke_test extends i2c_base_test;
   endtask
 endclass
 
-// ---- random transfers; the target refuses bytes and stretches the clock ------------
+// random transfers; the target refuses bytes and stretches the clock
 class i2c_random_test extends i2c_base_test;
   `uvm_component_utils(i2c_random_test)
   function new(string name, uvm_component parent); super.new(name, parent); endfunction
@@ -158,7 +154,7 @@ class i2c_random_test extends i2c_base_test;
   endtask
 endclass
 
-// ---- a second controller fights for the bus ----------------------------------------
+// a second controller fights for the bus
 class i2c_arb_test extends i2c_base_test;
   `uvm_component_utils(i2c_arb_test)
   function new(string name, uvm_component parent);
@@ -173,7 +169,7 @@ class i2c_arb_test extends i2c_base_test;
   endtask
 endclass
 
-// ---- reset at random moments, mostly in the middle of a byte ------------------------
+// reset at random moments, mostly in the middle of a byte
 class i2c_reset_test extends i2c_base_test;
   `uvm_component_utils(i2c_reset_test)
   function new(string name, uvm_component parent); super.new(name, parent); endfunction
@@ -197,7 +193,7 @@ class i2c_reset_test extends i2c_base_test;
   endtask
 endclass
 
-// ---- coverage closure: long random run with everything switched on -------------------
+// coverage closure: long random run with everything switched on
 class i2c_full_test extends i2c_base_test;
   `uvm_component_utils(i2c_full_test)
   function new(string name, uvm_component parent);

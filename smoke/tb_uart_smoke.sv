@@ -1,13 +1,10 @@
-// =============================================================================
 // tb_uart_smoke.sv  -  quick sanity test for uart_top (NOT the UVM testbench)
-// -----------------------------------------------------------------------------
 // 1. Loopback: tx is wired to rx. Random bytes are sent with every config
 //    combination; each received byte must match and have no errors.
 // 2. A hand-made frame with a wrong parity bit must raise rx_parity_err.
 // 3. A hand-made frame with a 0 stop bit must raise rx_frame_err.
 // 4. A short low glitch on rx must NOT produce a byte.
 // Run with Icarus:  iverilog -g2012 -o smoke ../rtl/*.sv tb_uart_smoke.sv && vvp smoke
-// =============================================================================
 `timescale 1ns/1ps
 module tb_uart_smoke;
 
@@ -77,7 +74,7 @@ module tb_uart_smoke;
     repeat (3) @(posedge clk);
     rst_n = 1;
 
-    // ---- 1. loopback over all config combos ----
+    // 1. loopback over all config combos
     for (int cpb_i = 0; cpb_i < 3; cpb_i++)
     for (int nb = 5; nb <= 8; nb++)
     for (int pe = 0; pe < 2; pe++)
@@ -91,7 +88,7 @@ module tb_uart_smoke;
       repeat (2 * clks_per_bit) @(posedge clk);
     end
 
-    // ---- 2/3/4. error injection, RX only ----
+    // 2/3/4. error injection, RX only
     use_loop = 0;
     clks_per_bit = 16; data_bits = 8; parity_en = 1; parity_odd = 0;
     repeat (40) @(posedge clk);

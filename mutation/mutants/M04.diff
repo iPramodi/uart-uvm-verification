@@ -1,8 +1,8 @@
 # M04 [Baud / bit timing] TX: captured baud divider is one too big (wrong baud rate)
 --- a/rtl/uart_tx.sv
 +++ b/rtl/uart_tx.sv
-@@ -101,7 +101,7 @@
-           if (tx_valid) begin           // tx_ready is 1 here, so handshake done
+@@ -74,7 +74,7 @@
+           if (tx_valid) begin
              shreg      <= tx_data;
              parity_bit <= parity_calc;
 -            cpb_q      <= clks_per_bit;

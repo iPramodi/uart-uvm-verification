@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "charts")
 os.makedirs(OUT, exist_ok=True)
 
-# palette (validated reference categorical slots 1-2 + neutral gray)
+# chart colours: two series colours + neutral gray
 C_CAUGHT, C_SURV, C_EQ = "#257de0", "#f47230", "#b4b4b4"
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "text.color": INK,
@@ -64,7 +64,7 @@ k_real = oc["caught"]
 score = 100 * k_real / n_real
 seed_txt = ", ".join(map(str, seeds))
 
-# ---------------------------------------------------------------- 1 overview
+# 1 overview
 fig, ax = plt.subplots(figsize=(9, 2.3))
 left = 0
 for key, col, lab in (("caught", C_CAUGHT, "Caught"), ("survived", C_SURV, "Survived (real escape)"),
@@ -89,7 +89,7 @@ fig.text(0.125, -0.08, f"UART UVM regression, {len(tests)} tests, seed {seeds[0]
          color=INK2, fontsize=8)
 save(fig, "1_overview.png")
 
-# ---------------------------------------------------------------- 2 by category
+# 2 by category
 cats = OrderedDict()
 for m in M:
     cats.setdefault(m["category"], Counter())[outcome(m)] += 1
@@ -116,7 +116,7 @@ ax.legend(handles=[Patch(color=C_CAUGHT, label="Caught"), Patch(color=C_SURV, la
 ax.set_title("Caught rate by bug category  (percent excludes equivalent mutants)")
 save(fig, "2_by_category.png")
 
-# ---------------------------------------------------------------- 3 by test
+# 3 by test
 real = [m for m in M if outcome(m) != "equivalent"]
 labels = [t.replace("uart_", "").replace("_test", "") for t in tests] + ["whole regression"]
 vals = [100 * sum(t in m["by"] for m in real) / len(real) for t in tests] + [score]
@@ -133,7 +133,7 @@ ax.xaxis.grid(True, color=GRID); ax.set_axisbelow(True); clean(ax)
 ax.set_title("Which test catches the bugs?")
 save(fig, "3_by_test.png")
 
-# ---------------------------------------------------------------- 4 category x test heatmap
+# 4 category x test heatmap
 import numpy as np
 cat_order = order[::-1]
 grid = np.zeros((len(cat_order), len(tests) + 1))
@@ -160,7 +160,7 @@ for s in ax.spines.values():
 ax.set_title("Caught rate, bug category x test  (equivalent mutants excluded)")
 save(fig, "4_category_x_test.png")
 
-# ---------------------------------------------------------------- 5 first checker
+# 5 first checker
 def checker(e):
     if not e:
         return None

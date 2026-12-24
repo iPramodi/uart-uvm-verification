@@ -1,19 +1,14 @@
-// =============================================================================
-// uart_item  -  one UART frame (the "transaction")
-// -----------------------------------------------------------------------------
-// Sequences create these as STIMULUS (rand fields), monitors create them as
-// OBSERVATIONS (the "observed" fields). The same class is used for both so the
-// scoreboard and coverage can compare like with like.
-// =============================================================================
+// uart_item - one UART frame, used both as stimulus (rand fields) and as a
+// monitor observation, so scoreboard and coverage compare like with like.
 class uart_item extends uvm_sequence_item;
 
-  // ---- stimulus knobs (randomized by sequences) ----------------------------
-  rand bit [7:0]    data;          // all 8 bits random; DUT uses data_bits LSBs
-  rand uart_err_e   err;           // RX path only: error to inject on the line
-  rand int unsigned tx_delay_clks; // TX path: idle clocks before tx_valid
-  rand int unsigned rx_idle_bits;  // RX path: idle bit times before the start bit
-  rand uart_baud_e  baud;          // RX path: far-end bit rate vs the DUT's
-  rand int          baud_ppt;      // RX path: error for BAUD_SKEW, per mille
+  // stimulus
+  rand bit [7:0]    data;          // DUT uses the low data_bits bits
+  rand uart_err_e   err;           // RX only: error injected on the line
+  rand int unsigned tx_delay_clks; // TX: idle clocks before tx_valid
+  rand int unsigned rx_idle_bits;  // RX: idle bit times before the start bit
+  rand uart_baud_e  baud;          // RX: far-end bit rate vs the DUT's
+  rand int          baud_ppt;      // RX: skew for BAUD_SKEW, per mille
 
   constraint c_delays {
     tx_delay_clks dist { 0 := 50, [1:5] :/ 30, [6:40] :/ 20 };
@@ -25,18 +20,18 @@ class uart_item extends uvm_sequence_item;
     baud_ppt inside {[-20:20]};
   }
 
-  // Corner data values are interesting, so give them extra weight.
+  // Extra weight on corner data values.
   constraint c_data {
     data dist { 8'h00 := 5, 8'hFF := 5, 8'h55 := 3, 8'hAA := 3, [8'h01:8'hFE] :/ 84 };
   }
 
-  // ---- observed fields (filled in by monitors) -----------------------------
+  // observed (filled in by monitors)
   uart_dir_e  dir;
-  bit         parity_err;     // parity bit on the line was wrong / DUT flag
-  bit         frame_err;      // a checked stop bit was low / DUT flag
-  bit         glitch;         // start bit was not low at mid-bit (not a frame)
-  int         reset_gap;      // RX path: clocks from the end of reset to the start edge
-  // snapshot of the DUT config at the start of this frame
+  bit         parity_err;
+  bit         frame_err;
+  bit         glitch;         // start bit not low at mid-bit
+  int         reset_gap;      // RX: clocks from reset release to the start edge
+  // DUT config at the start of this frame
   bit [15:0]  clks_per_bit;
   bit [3:0]   data_bits;
   bit         parity_en;
@@ -66,7 +61,6 @@ class uart_item extends uvm_sequence_item;
     super.new(name);
   endfunction
 
-  // Copy the current DUT config pins into this item.
   function void snapshot_cfg(virtual uart_if vif);
     clks_per_bit = vif.clks_per_bit;
     data_bits    = vif.data_bits;
@@ -80,7 +74,6 @@ class uart_item extends uvm_sequence_item;
     return parity_odd ? PAR_ODD : PAR_EVEN;
   endfunction
 
-  // Only the low data_bits bits travel on the wire.
   function bit [7:0] masked_data();
     return data & ((8'h1 << data_bits) - 8'h1);
   endfunction

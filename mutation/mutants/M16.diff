@@ -1,9 +1,9 @@
 # M16 [Parity] TX: parity bit stuck at 0
 --- a/rtl/uart_tx.sv
 +++ b/rtl/uart_tx.sv
-@@ -100,7 +100,7 @@
+@@ -73,7 +73,7 @@
            tx <= 1'b1;
-           if (tx_valid) begin           // tx_ready is 1 here, so handshake done
+           if (tx_valid) begin
              shreg      <= tx_data;
 -            parity_bit <= parity_calc;
 +            parity_bit <= 1'b0;

@@ -1,44 +1,27 @@
-// =============================================================================
-// i2c_controller.sv  -  I2C controller (master), byte-level command interface
-// -----------------------------------------------------------------------------
-// One command moves one byte plus its ACK bit:
+// i2c_controller.sv - I2C master with a byte-level command interface
 //
-//   cmd_start : send a START (or repeated START) before the byte
-//   cmd_read  : 0 = send cmd_data, 1 = receive a byte
-//   cmd_nack  : reads only: 1 = answer NACK (the last byte), 0 = ACK
-//   cmd_stop  : send a STOP after the byte
+// Each command moves one byte plus its ACK bit (address byte = write with cmd_start):
+//   cmd_start  START or repeated START first (always sent from idle)
+//   cmd_read   0 = send cmd_data, 1 = receive a byte
+//   cmd_nack   reads: 1 = answer NACK (last byte)
+//   cmd_stop   STOP after the byte; without it SCL is held low for the next command
+// rsp_valid pulses after the ACK bit with the read byte, or rsp_nack for a write.
+// A NACK to a written byte sends a STOP automatically and returns to idle.
 //
-// The address byte is an ordinary write: {7-bit address, R/W} with cmd_start=1.
-// A command is taken when cmd_valid && cmd_ready. When its ACK bit is over,
-// rsp_valid pulses with the received byte (reads) or the target's answer
-// (writes: rsp_nack=1 means not acknowledged; reads always give rsp_nack=0).
-//
-//   * On a NACK to a written byte the controller sends a STOP by itself, even
-//     with cmd_stop=0, and goes back to idle.
-//   * Without cmd_stop it holds SCL low and waits for the next command.
-//   * From idle a START is always sent, whatever cmd_start says.
-//
-// Bus timing: every bit is four phases of clk_div clocks (clk_div >= 4):
+// Each bit is four phases of clk_div clocks (clk_div >= 4):
 //
 //          | 0 | 1 | 2 | 3 |
 //   SCL    _________/‾‾‾‾‾‾‾\      SCL low for 2, high for 2
 //   SDA    ====X=============      changes one phase after SCL went low
 //                      ^ sampled at the end of phase 2
 //
-// Phase 2 only starts counting once SCL is really seen high, so a target can
-// stretch the clock. (It also makes the high time 2 clocks longer: the input
-// synchronizer.) Set-up and hold of START and the set-up of STOP are two phases
-// each. A START from idle first leaves both lines high for two phases, which
-// also gives the bus-free time after an earlier STOP.
+// Phase 2 waits until SCL is seen high (clock stretching; adds the 2-clock
+// synchronizer delay to the high time). START/STOP set-up and hold are two phases.
 //
-// Multi-controller buses: the controller waits while somebody else owns the bus.
-// If it finds SDA low when it wants it high, during START or a bit it is
-// sending, it has lost arbitration: it releases both lines at once and pulses
-// arb_lost instead of rsp_valid; the command has to be given again. Not
-// supported: following another controller that runs a faster clock.
-//
-// The pins are open drain: *_low=1 pulls the line low, 0 lets it float high.
-// =============================================================================
+// Multi-controller: waits while the bus is busy. SDA low while driving a 1 during
+// START or a sent bit = arbitration lost: release both lines, pulse arb_lost
+// instead of rsp_valid. A controller with a faster clock is not supported.
+// Pins are open drain: *_low = 1 pulls the line low.
 module i2c_controller (
   input  logic        clk,
   input  logic        rst_n,        // active-low asynchronous reset
@@ -46,7 +29,6 @@ module i2c_controller (
   input  logic [15:0] clk_div,      // clock cycles per phase, >= 4 (SCL = clk/4/clk_div),
                                     // captured when a transfer starts from idle
 
-  // command
   input  logic        cmd_valid,
   output logic        cmd_ready,
   input  logic        cmd_start,
@@ -55,14 +37,12 @@ module i2c_controller (
   input  logic        cmd_nack,
   input  logic [7:0]  cmd_data,
 
-  // response
   output logic        rsp_valid,
   output logic [7:0]  rsp_data,
   output logic        rsp_nack,
   output logic        arb_lost,
   output logic        busy,         // 1 while this controller uses the bus
 
-  // bus pins
   input  logic        scl_in,
   input  logic        sda_in,
   output logic        scl_low,
@@ -85,9 +65,7 @@ module i2c_controller (
   logic        read_q, nack_q, stop_q;
   logic        got_nack;
 
-  // ---------------------------------------------------------------------------
-  // Input synchronizers, and START/STOP detection for the bus-busy flag
-  // ---------------------------------------------------------------------------
+  // Input synchronizers; START/STOP detection for bus_busy
   logic [1:0] scl_ff, sda_ff;
   logic       scl_s, sda_s, scl_d, sda_d;
   logic       bus_busy;
@@ -113,18 +91,14 @@ module i2c_controller (
   assign cmd_ready = (state == IDLE && !bus_busy) || (state == HOLD);
   assign busy      = (state != IDLE);
 
-  // ---------------------------------------------------------------------------
-  // Phase timer. In phase 2 (SCL released) it waits until SCL is high.
-  // ---------------------------------------------------------------------------
+  // Phase timer. In phase 2 it waits for SCL to be high.
   logic run, tick;
   assign run  = (phase != 3'd2) || scl_s;
   assign tick = run && (cnt == div_q - 16'd1);
 
-  // This controller is sending the current bit, and the bit is a 1
   logic sending_one;
   assign sending_one = !read_q && bit_idx != 4'd8 && sh[7];
 
-  // ---------------------------------------------------------------------------
   always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
       state     <= IDLE;
@@ -156,7 +130,6 @@ module i2c_controller (
 
       case (state)
 
-        // ----- take a command -----
         IDLE, HOLD: begin
           cnt   <= '0;
           phase <= '0;
@@ -168,7 +141,7 @@ module i2c_controller (
             bit_idx <= '0;
             if (state == IDLE) begin
               div_q <= clk_div;
-              phase <= 3'd2;               // both lines are high already
+              phase <= 3'd2;
               state <= START;
             end else begin
               state <= cmd_start ? START : BITS;
@@ -176,13 +149,12 @@ module i2c_controller (
           end
         end
 
-        // ----- (repeated) START: SDA falls while SCL is high -----
         START: if (tick) begin
           case (phase)
             3'd0: sda_low <= 1'b0;
             3'd1: scl_low <= 1'b0;
             3'd3: begin
-              if (!sda_s) begin            // somebody else was faster
+              if (!sda_s) begin
                 arb_lost <= 1'b1;
                 state    <= IDLE;
               end else begin
@@ -198,7 +170,6 @@ module i2c_controller (
           endcase
         end
 
-        // ----- one bit per four phases -----
         BITS: if (tick) begin
           case (phase)
             3'd0: begin
@@ -228,7 +199,6 @@ module i2c_controller (
           endcase
         end
 
-        // ----- STOP: SDA rises while SCL is high -----
         STOP: if (tick) begin
           case (phase)
             3'd0: sda_low <= 1'b1;

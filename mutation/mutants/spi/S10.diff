@@ -1,8 +1,8 @@
 # S10 [Data path / bit order] LSB-first words are not mirrored before sending
 --- a/rtl/spi_controller.sv
 +++ b/rtl/spi_controller.sv
-@@ -81,7 +81,7 @@
-   // ---------------------------------------------------------------------------
+@@ -65,7 +65,7 @@
+   // words are bit-reversed.
    function automatic logic [15:0] align(logic [15:0] d, logic lsb, logic [4:0] len);
      logic [15:0] r;
 -    if (lsb) for (int i = 0; i < 16; i++) r[i] = d[15 - i];

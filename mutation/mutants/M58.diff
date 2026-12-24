@@ -1,10 +1,10 @@
 # M58 [FSM / control flow] RX: receives one data bit too few
 --- a/rtl/uart_rx.sv
 +++ b/rtl/uart_rx.sv
-@@ -162,7 +162,7 @@
+@@ -126,7 +126,7 @@
            if (sample_now) begin
              baud_cnt <= '0;
-             shreg    <= {rx_sync, shreg[7:1]};   // shift in from the top
+             shreg    <= {rx_sync, shreg[7:1]};
 -            if (bit_idx == nbits_q - 4'd1) begin
 +            if (bit_idx == nbits_q - 4'd2) begin
                state <= par_en_q ? PARITY : STOP;

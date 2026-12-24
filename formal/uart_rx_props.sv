@@ -1,20 +1,10 @@
-// =============================================================================
-// uart_rx_props.sv  -  formal properties of the receiver
-// -----------------------------------------------------------------------------
-// The checker is an independent receiver written from the comments at the top of
-// uart_rx.sv: after a falling edge on the line, bit k is the value of the line at
-//      w + k * clks_per_bit   clocks,   w = clks_per_bit/2 - 1
-// It proves that, for ANY waveform on rx:
-//
-//   * rx_valid pulses exactly when that receiver finishes a frame, and never
-//     otherwise (glitches rejected, nothing invented, nothing lost)
-//   * rx_data, rx_parity_err and rx_frame_err are then correct
-//
-// The line, the config pins and reset are all free, so this includes a frame that
-// starts on the very first clock after reset (bug M44 of the mutation campaign).
-//
-// As in uart_tx_props.sv, a_inv_* are helper invariants for the induction only.
-// =============================================================================
+// uart_rx_props.sv - formal properties of the receiver
+// Reference receiver from the uart_rx.sv spec: bit k is the line at
+// w + k * clks_per_bit clocks after the falling edge, w = clks_per_bit/2 - 1.
+//   rx_valid pulses exactly when that receiver finishes a frame
+//   rx_data, rx_parity_err and rx_frame_err are then correct
+// All inputs free, so this covers a frame starting right after reset (mutant M44).
+// a_inv_* are induction helpers.
 module uart_rx_props (
   input logic        clk,
   input logic        rst_n,
@@ -54,13 +44,13 @@ module uart_rx_props (
   logic first = 1'b1;              // the first clock, before reset has acted
   always_ff @(posedge clk) first <= 1'b0;
 
-  // ---- the line as the receiver may see it: two clocks late, idle in reset ---
+  // the line as the receiver may see it: two clocks late, idle in reset
   logic l1, l2, l3;
   always_ff @(posedge clk or negedge rst_n)
     if (!rst_n) {l1, l2, l3} <= 3'b111;
     else        {l1, l2, l3} <= {rx, l1, l2};
 
-  // ---- the checker's own receiver --------------------------------------------
+  // the checker's own receiver
   logic [15:0] f_cpb;
   logic [3:0]  f_n;
   logic        f_pen, f_podd;
@@ -105,7 +95,7 @@ module uart_rx_props (
     end
   end
 
-  // ---- the specification -----------------------------------------------------
+  // the specification
   always_ff @(posedge clk) if (!first) begin
     a_valid: assert (rx_valid == e_valid);
     if (rx_valid) begin
@@ -116,7 +106,7 @@ module uart_rx_props (
     if (!rst_n) a_reset: assert (!rx_valid);
   end
 
-  // ---- helper invariants for the induction -----------------------------------
+  // helper invariants for the induction
   wire        after = (pos > w);                       // this bit already sampled
   wire [3:0]  next  = after ? bitno + 4'd1 : bitno;    // next bit to be sampled
   wire [3:0]  m     = {1'b0, d_idx};                   // data bits collected so far
@@ -145,7 +135,7 @@ module uart_rx_props (
   end
 
 `ifndef LOOPBACK
-  // ---- covers: prove the interesting cases can really happen -----------------
+  // covers: prove the interesting cases can really happen
   logic [1:0] age;                          // clocks since reset ended
   logic       early;                        // this frame began right after reset
   always_ff @(posedge clk or negedge rst_n)

@@ -34,9 +34,7 @@ def mut(cat, file, find, repl, kind, desc, nth=0, equiv=False):
     M.append(dict(id=f"M{len(M)+1:02d}", cat=cat, file=file, find=find, repl=repl,
                   kind=kind, desc=desc, nth=nth, equiv=equiv))
 
-# =============================================================================
 # TRANSMITTER (uart_tx.sv)
-# =============================================================================
 BD = "(baud_cnt == cpb_q - 16'd1)"
 mut(BAUD, TX, BD, "(baud_cnt == cpb_q)", "expr",
     "TX: every bit is one clock too long (off-by-one in bit_done)")
@@ -122,9 +120,7 @@ mut(CFG, TX, "par_en_q   <= parity_en;", "par_en_q   <= 1'b0;", "stmt",
 mut(CFG, TX, "stop2_q    <= stop_bits_2;", "stop2_q    <= 1'b0;", "stmt",
     "TX: stop_bits_2 ignored")
 
-# =============================================================================
 # RECEIVER (uart_rx.sv)
-# =============================================================================
 mut(SYNC, RX, "rx_sync <= rx_meta;", "rx_sync <= rx;", "stmt",
     "RX: one-flop synchronizer (metastability risk, not visible in RTL sim)", equiv=True)
 mut(SYNC, RX, "rx_prev & ~rx_sync", "~rx_sync", "expr",
@@ -208,9 +204,7 @@ mut(CFG, RX, "par_en_q    <= parity_en;", "par_en_q    <= 1'b1;", "stmt",
 mut(CFG, RX, "par_odd_q   <= parity_odd;", "par_odd_q   <= 1'b0;", "stmt",
     "RX: always checks even parity")
 
-# =============================================================================
 # TOP LEVEL wiring (uart_top.sv)
-# =============================================================================
 mut(CFG, TOP, "(parity_odd)", "(1'b0)", "expr",
     "TOP: TX parity_odd tied to 0", nth=0)
 mut(CFG, TOP, "(data_bits)", "(4'd8)", "expr",

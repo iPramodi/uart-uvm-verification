@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# =============================================================================
-# run_verilator.sh  -  build once, run one or more UVM tests with Verilator
-# -----------------------------------------------------------------------------
+# run_verilator.sh - build once, run one or more UVM tests with Verilator
 # Needs: Verilator >= 5.040 (tested with 5.054), a C++20 compiler, `z3` on PATH
 #        (Verilator uses it to solve randomize() constraints), and the UVM
 #        library source (IEEE 1800.2 "uvm-core", or Accellera UVM 1.2).
@@ -15,7 +13,6 @@
 #   BUILD_ONLY=1 ./run_verilator.sh apb_uart_smoke_test   # just build that bench
 # Tests named apb_* use tb_top_apb (UART behind APB registers), spi_* tb_top_spi,
 # i2c_* tb_top_i2c, others tb_top.
-# =============================================================================
 set -euo pipefail
 cd "$(dirname "$0")"
 

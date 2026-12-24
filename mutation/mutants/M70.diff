@@ -1,12 +1,12 @@
 # M70 [RX outputs / error flags] RX: frames with a bad stop bit are dropped instead of flagged
 --- a/rtl/uart_rx.sv
 +++ b/rtl/uart_rx.sv
-@@ -188,7 +188,7 @@
+@@ -150,7 +150,7 @@
            if (sample_now) begin
              baud_cnt      <= '0;
              rx_data       <= align_data(shreg, nbits_q);
 -            rx_valid      <= 1'b1;
 +            rx_valid      <= rx_sync;
              rx_frame_err  <= (rx_sync == 1'b0);
-             // Parity error if (data bits XOR parity bit XOR odd) is not 0
              rx_parity_err <= par_en_q &
+                              ((^align_data(shreg, nbits_q)) ^ parity_rx ^ par_odd_q);

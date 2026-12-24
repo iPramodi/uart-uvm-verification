@@ -1,8 +1,8 @@
 # S30 [Reset values] busy during reset
 --- a/rtl/spi_controller.sv
 +++ b/rtl/spi_controller.sv
-@@ -115,7 +115,7 @@
-   // ---------------------------------------------------------------------------
+@@ -95,7 +95,7 @@
+ 
    always_ff @(posedge clk or negedge rst_n) begin
      if (!rst_n) begin
 -      state    <= IDLE;

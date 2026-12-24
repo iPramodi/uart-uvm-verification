@@ -1,9 +1,4 @@
-// =============================================================================
-// uart_tx_agent  -  sequencer + driver + monitor for the TX path
-// -----------------------------------------------------------------------------
-// ACTIVE  : builds all three (drives tx_data/tx_valid).
-// PASSIVE : monitor only (e.g. when a real CPU model drives the DUT).
-// =============================================================================
+// uart_tx_agent - sequencer, driver and monitor for the TX path (passive: monitor only)
 class uart_tx_agent extends uvm_agent;
   `uvm_component_utils(uart_tx_agent)
 

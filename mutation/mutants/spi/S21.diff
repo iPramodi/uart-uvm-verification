@@ -1,7 +1,7 @@
 # S21 [FSM / control flow] two chip selects at once
 --- a/rtl/spi_controller.sv
 +++ b/rtl/spi_controller.sv
-@@ -146,7 +146,7 @@
+@@ -125,7 +125,7 @@
                cpha_q <= cpha;
                lsb_q  <= lsb_first;
                len_q  <= word_len;

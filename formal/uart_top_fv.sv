@@ -1,14 +1,6 @@
-// =============================================================================
-// uart_top_fv.sv  -  formal bench: uart_top with the TX and RX checkers attached
-// -----------------------------------------------------------------------------
-// Plays the part of tb_top, except that nothing is driven: every input is left
-// free and the solver tries all values on every clock.
-//
-// With `define LOOPBACK the tx pin feeds the rx pin and the configuration is
-// constant (any legal value). The bench then also proves the end-to-end rule:
-// every byte accepted on the parallel side comes back exactly once, in order,
-// unchanged and with no error flag, for every format, divider and byte spacing.
-// =============================================================================
+// uart_top_fv.sv - formal bench: uart_top with the TX and RX checkers, all inputs free.
+// With `define LOOPBACK, tx feeds rx under a fixed legal config, and every accepted
+// byte must come back once, in order, unchanged and error-free.
 module uart_top_fv (
   input logic        clk,
   input logic        rst_n,
@@ -45,7 +37,7 @@ module uart_top_fv (
 
   uart_top u_dut (.*);
 
-  // ---- assumptions: start in reset, legal configuration ----------------------
+  // assumptions: start in reset, legal configuration
   // (uart_apb_regs_fv.sv proves that the register block only outputs legal ones)
   logic first = 1'b1;
   always_ff @(posedge clk) first <= 1'b0;
@@ -60,7 +52,7 @@ module uart_top_fv (
 `endif
   end
 
-  // ---- registers inside the design -------------------------------------------
+  // registers inside the design
   // "hierconn" makes yosys join each wire to the signal of the same hierarchical
   // name, so the checkers can see inside without any change to the RTL.
   (* hierconn *) wire [2:0]  \u_dut.u_tx.state ;
@@ -86,7 +78,7 @@ module uart_top_fv (
   (* hierconn *) wire        \u_dut.u_rx.rx_sync ;
   (* hierconn *) wire        \u_dut.u_rx.rx_prev ;
 
-  // ---- the checkers ----------------------------------------------------------
+  // the checkers
   logic        t_busy, r_busy, r_par;
   logic [15:0] t_pos, r_pos;
   logic [3:0]  t_bit, r_bit;
@@ -115,7 +107,7 @@ module uart_top_fv (
     .busy (r_busy), .pos (r_pos), .bitno (r_bit), .got (r_got), .got_par (r_par));
 
 `ifdef LOOPBACK
-  // ---- end-to-end rule -------------------------------------------------------
+  // end-to-end rule
   // "pending" = a byte was accepted and has not come back yet.
   wire        accept = rst_n && tx_valid && tx_ready;
   logic       pending;
@@ -136,7 +128,7 @@ module uart_top_fv (
     if (accept) a_loop_not_lost: assert (!pending || rx_valid);
   end
 
-  // ---- helper invariants for the induction -----------------------------------
+  // helper invariants for the induction
   // The receiver sees the line two clocks late, so its tracker must equal the
   // transmitter's tracker of two clocks ago (h2). h3 is one clock older still.
   logic        h1_busy, h2_busy, h3_busy;
@@ -181,7 +173,7 @@ module uart_top_fv (
                           \u_dut.u_rx.par_en_q == parity_en && \u_dut.u_rx.par_odd_q == parity_odd);
   end
 
-  // ---- cover: two different bytes there and back -----------------------------
+  // cover: two different bytes there and back
   logic [1:0] n_back;
   always_ff @(posedge clk or negedge rst_n)
     if (!rst_n) n_back <= '0;

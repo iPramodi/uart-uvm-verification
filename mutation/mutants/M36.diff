@@ -1,7 +1,7 @@
 # M36 [Config capture / wiring] TX: data_bits ignored, always sends 8 data bits
 --- a/rtl/uart_tx.sv
 +++ b/rtl/uart_tx.sv
-@@ -102,7 +102,7 @@
+@@ -75,7 +75,7 @@
              shreg      <= tx_data;
              parity_bit <= parity_calc;
              cpb_q      <= clks_per_bit;

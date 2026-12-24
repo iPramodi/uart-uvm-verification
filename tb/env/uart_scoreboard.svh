@@ -1,13 +1,6 @@
-// =============================================================================
-// uart_scoreboard  -  checks the DUT, frame by frame, in order
-// -----------------------------------------------------------------------------
-// Four inputs (the `_imp_decl` macros let one class have several write()s):
-//   write_tx_in  : byte accepted on the parallel side -> predict, queue it
-//   write_tx_out : frame decoded from `tx`             -> compare with queue
-//   write_rx_in  : frame decoded from `rx`             -> predict, queue it
-//   write_rx_out : rx_valid pulse from the DUT         -> compare with queue
-// At the end (check_phase) both queues must be empty: nothing lost.
-// =============================================================================
+// uart_scoreboard - in-order compare of both UART paths
+//   tx_in / rx_in : predicted with uart_ref_model and queued
+//   tx_out / rx_out: compared with the queue head; queues must be empty at the end
 `uvm_analysis_imp_decl(_tx_in)
 `uvm_analysis_imp_decl(_tx_out)
 `uvm_analysis_imp_decl(_rx_in)
@@ -21,9 +14,9 @@ class uart_scoreboard extends uvm_scoreboard;
   uvm_analysis_imp_rx_in  #(uart_item, uart_scoreboard) rx_in_imp;
   uvm_analysis_imp_rx_out #(uart_item, uart_scoreboard) rx_out_imp;
 
-  uart_item tx_q[$];   // expected frames on tx
-  uart_item rx_q[$];   // expected rx_valid reports
-  uart_item rx_early_q[$];  // DUT reports that came before their frame was decoded
+  uart_item tx_q[$];
+  uart_item rx_q[$];
+  uart_item rx_early_q[$];  // DUT reports that arrived before the monitor decoded the frame
 
   int unsigned n_tx_ok, n_rx_ok, n_mismatch, n_glitch_ignored;
 
@@ -35,7 +28,6 @@ class uart_scoreboard extends uvm_scoreboard;
     rx_out_imp = new("rx_out_imp", this);
   endfunction
 
-  // ---- TX path ---------------------------------------------------------------
   function void write_tx_in(uart_item t);
     tx_q.push_back(uart_ref_model::predict_tx(t));
   endfunction
@@ -51,11 +43,9 @@ class uart_scoreboard extends uvm_scoreboard;
     if (compare("SB_TX", exp, act, 1'b1)) n_tx_ok++; else n_mismatch++;
   endfunction
 
-  // ---- RX path ---------------------------------------------------------------
-  // The DUT reads the stop bit a little before the monitor (which reads the
-  // middle of the bit as the sender placed it), so when the far end runs slow
-  // the DUT's report can arrive first. Such early reports wait in rx_early_q
-  // for their frame.
+  // With a slow far end the DUT samples the stop bit before the monitor (which
+  // reads the sender's bit centre), so its report can come first; it waits in
+  // rx_early_q.
   function void write_rx_in(uart_item t);
     uart_item exp = uart_ref_model::predict_rx(t);
     if (exp == null) begin                 // glitch: expect no report
@@ -76,14 +66,13 @@ class uart_scoreboard extends uvm_scoreboard;
   function void write_rx_out(uart_item act);
     uart_item exp;
     if (rx_q.size() == 0) begin
-      rx_early_q.push_back(act);           // its frame is still being decoded
+      rx_early_q.push_back(act);
       return;
     end
     exp = rx_q.pop_front();
     if (compare("SB_RX", exp, act, 1'b0)) n_rx_ok++; else n_mismatch++;
   endfunction
 
-  // ---- field-by-field compare -------------------------------------------------
   function bit compare(string id, uart_item exp, uart_item act, bit check_format);
     string why = "";
     if (exp.masked_data() != act.data) why = {why, " data"};

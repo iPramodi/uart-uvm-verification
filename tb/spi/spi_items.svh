@@ -1,9 +1,7 @@
-// =============================================================================
 // SPI transactions
 //   spi_frame    : stimulus, one chip-select frame (format + 1 or more words)
 //   spi_dev_item : stimulus, what the far-end device answers for one word
 //   spi_word     : observation, one word or one finished frame seen by a monitor
-// =============================================================================
 
 // How late the device puts its bit on MISO after the shifting edge.
 //   DEV_FAST : right away     DEV_SLOW : on the last clock before the sampling edge

@@ -1,9 +1,4 @@
-// =============================================================================
-// uart_ref_model  -  "what SHOULD happen", written without looking at the RTL
-// -----------------------------------------------------------------------------
-// Pure functions, no timing. The scoreboard feeds it the inputs seen by the
-// monitors and compares its prediction with what the DUT really did.
-// =============================================================================
+// uart_ref_model - expected DUT output, written from the spec (no timing)
 class uart_ref_model extends uvm_object;
   `uvm_object_utils(uart_ref_model)
 
@@ -11,8 +6,7 @@ class uart_ref_model extends uvm_object;
     super.new(name);
   endfunction
 
-  // TX path: a byte accepted with config C must appear on `tx` as a frame with
-  // the low data_bits bits, a correct parity bit (if enabled) and high stop bits.
+  // TX: the frame carries the low data_bits bits with correct parity and stop bits.
   static function uart_item predict_tx(uart_item accepted);
     uart_item exp = uart_item::type_id::create("tx_exp");
     exp.copy(accepted);
@@ -22,11 +16,8 @@ class uart_ref_model extends uvm_object;
     return exp;
   endfunction
 
-  // RX path: a frame seen on `rx` must make the DUT pulse rx_valid with
-  //   rx_data       = the data bits (upper bits 0)
-  //   rx_parity_err = parity enabled AND parity bit wrong
-  //   rx_frame_err  = first stop bit low
-  // A glitch must produce nothing (returns null).
+  // RX: rx_data = the data bits, rx_parity_err = parity on and wrong,
+  // rx_frame_err = first stop bit low. A glitch must give no report (null).
   static function uart_item predict_rx(uart_item line);
     uart_item exp;
     if (line.glitch) return null;

@@ -3,7 +3,7 @@
 
     python3 sim/make_flat.py   ->  eda_playground/design.sv
                                    eda_playground/testbench.sv, testbench_apb.sv
-                                   eda_playground/uart_pkg_1.svh, uart_pkg_2.svh
+                                   eda_playground/uart_pkg_1.svh (more parts if needed)
                                    eda_playground/spi/ and i2c/: design.sv, testbench.sv
 
 design.sv        = the RTL files (UART core + APB register block)
