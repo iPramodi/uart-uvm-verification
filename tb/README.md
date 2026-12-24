@@ -19,7 +19,8 @@ SVA protocol assertions. A **regression script** runs every test on many seeds a
 **dashboard** that maps results and coverage onto the **verification plan**
 (`../plan/testplan.toml`); **GitHub Actions** runs it on every push and every night.
 Everything below was compiled and run with **Verilator 5.054** and the
-**Accellera IEEE 1800.2-2020 UVM library** (`uvm-core` 2020.3.1).
+**Accellera IEEE 1800.2-2020 UVM library** (`uvm-core` 2020.3.1). The same tests also pass on VCS, Questa and
+Xcelium with UVM 1.2, see [`../eda_playground/README.md`](../eda_playground/README.md#results).
 
 ## Quick start
 

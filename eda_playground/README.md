@@ -33,3 +33,24 @@ and run the script again.
   still pass, but the coverage table reads 0 %.
 * Aldec Riviera-PRO compiles the bench, but its licence on EDA Playground does not cover
   assertions or UVM classes, so it stops before the simulation starts.
+
+## Results
+
+All 20 tests pass on the three simulators (2026-12-24, UVM 1.2, the options above, one seed each).
+
+| Bench | Tests | VCS 2025.06 | Questa 2025.2 | Xcelium 25.03 |
+|---|---|---|---|---|
+| UART, block level | `uart_*` | 5 of 5 | 5 of 5 | 5 of 5 |
+| UART behind APB | `apb_*` | 6 of 6 | 6 of 6 | 6 of 6 |
+| SPI | `spi_*` | 4 of 4 | 4 of 4 | 4 of 4 |
+| I2C | `i2c_*` | 5 of 5 | 5 of 5 | 5 of 5 |
+
+The full test of each bench reaches 100 % functional coverage on every simulator, as it does on Verilator.
+
+Two bugs in the testbench only showed up here:
+
+* **The register mirror followed refused writes.** UVM 1.2 updates the mirror even if the write ended in
+  PSLVERR; the IEEE 1800.2 library used with Verilator does not. `uart_reg_predictor` in
+  `tb/env/uart_apb_env.svh` now drops those writes.
+* **Questa did not load the block-level bench.** The classes use a `virtual apb_if`, and Questa wants at
+  least one real `apb_if` in the design. `tb_top` now has an unused one.
