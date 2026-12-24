@@ -1,0 +1,16 @@
+# I34 [Arbitration / bus busy] lost arbitration only noticed in the address byte
+--- a/rtl/i2c_controller.sv
++++ b/rtl/i2c_controller.sv
+@@ -97,7 +97,11 @@
+   assign tick = run && (cnt == div_q - 16'd1);
+ 
+   logic sending_one;
+-  assign sending_one = !read_q && bit_idx != 4'd8 && sh[7];
++  logic addr_byte;
++  always_ff @(posedge clk)
++    if (state == START) addr_byte <= 1'b1;
++    else if (rsp_valid) addr_byte <= 1'b0;
++  assign sending_one = !read_q && bit_idx != 4'd8 && sh[7] && addr_byte;
+ 
+   always_ff @(posedge clk or negedge rst_n) begin
+     if (!rst_n) begin

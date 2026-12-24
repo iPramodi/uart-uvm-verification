@@ -36,12 +36,13 @@ interface i2c_if (input logic clk);
   wire         scl = !(dut_scl_low || tgt_scl_low || riv_scl_low);
   wire         sda = !(dut_sda_low || tgt_sda_low || riv_sda_low);
 
-  // Testbench-only: phase length and first byte of the transfer the host driver
-  // is starting (held while clk_div/cmd_data get scrambled), and a flag that is
-  // high while the rival controller takes part.
-  logic [15:0] bus_div;
-  logic [7:0]  first_byte;
-  logic        riv_active;
+  // Testbench-only: phase length and bytes of the transfer the host driver is
+  // starting (address byte, then the data of a write), so that the rival can send
+  // the same, and a flag that is high while the rival controller is on the bus.
+  logic [15:0]     bus_div;
+  logic [8:0][7:0] xfer_bytes;
+  logic [3:0]      xfer_len;
+  logic            riv_active;
 
   task automatic wait_reset_done();
     wait (rst_n === 1'b0);

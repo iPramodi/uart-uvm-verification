@@ -37,12 +37,13 @@ interface i2c_if (input logic clk);
   wire         scl = !(dut_scl_low || tgt_scl_low || riv_scl_low);
   wire         sda = !(dut_sda_low || tgt_sda_low || riv_sda_low);
 
-  // Testbench-only: phase length and first byte of the transfer the host driver
-  // is starting (held while clk_div/cmd_data get scrambled), and a flag that is
-  // high while the rival controller takes part.
-  logic [15:0] bus_div;
-  logic [7:0]  first_byte;
-  logic        riv_active;
+  // Testbench-only: phase length and bytes of the transfer the host driver is
+  // starting (address byte, then the data of a write), so that the rival can send
+  // the same, and a flag that is high while the rival controller is on the bus.
+  logic [15:0]     bus_div;
+  logic [8:0][7:0] xfer_bytes;
+  logic [3:0]      xfer_len;
+  logic            riv_active;
 
   task automatic wait_reset_done();
     wait (rst_n === 1'b0);
@@ -191,23 +192,29 @@ class i2c_tgt_item extends uvm_sequence_item;
   endfunction
 endclass
 
-// The rival sends the same first byte as the DUT up to bit `differ_at`, where
-// it sends the opposite. Whoever sends the 0 there wins the arbitration.
+// The rival sends the same bytes as the DUT up to one bit, where it sends the
+// opposite. Whoever sends the 0 there wins.
 class i2c_riv_item extends uvm_sequence_item;
 
   rand int unsigned skip;         // transfers to leave alone first
-  rand int unsigned differ_at;    // 0 = first address bit ... 7 = R/W bit
+  rand int unsigned differ_byte;  // 0 = address, 1..8 = data byte (writes; at most the last one)
+  rand int unsigned differ_at;    // 0 = first bit sent ... 7 = last (R/W in the address)
+  rand bit          win;          // move on to the next bit where we send the 0 (or the 1)
   rand bit [7:0]    rest;         // the bits after that one
   rand int unsigned start_delay;  // clocks from the DUT's command to our START
 
-  constraint c_skip  { skip inside {[0:1]}; }
+  constraint c_skip  { skip dist { 0 := 80, 1 := 20 }; }
+  constraint c_byte  { differ_byte dist { 0 := 10, 1 := 50, [2:8] :/ 40 }; }
   constraint c_pos   { differ_at inside {[0:7]}; }
+  constraint c_win   { win dist { 1 := 70, 0 := 30 }; }
   // early: before the DUT's own START can go out; late: join after it
   constraint c_delay { start_delay dist { [0:4] :/ 25, [5:12] :/ 15, 1000 := 60 }; }
 
   `uvm_object_utils_begin(i2c_riv_item)
     `uvm_field_int(skip,        UVM_DEFAULT | UVM_DEC)
+    `uvm_field_int(differ_byte, UVM_DEFAULT | UVM_DEC)
     `uvm_field_int(differ_at,   UVM_DEFAULT | UVM_DEC)
+    `uvm_field_int(win,         UVM_DEFAULT)
     `uvm_field_int(rest,        UVM_DEFAULT)
     `uvm_field_int(start_delay, UVM_DEFAULT | UVM_DEC)
   `uvm_object_utils_end
@@ -231,6 +238,7 @@ class i2c_ev extends uvm_sequence_item;
   bit [8:0]  stretched;      // EV_BYTE: bits where the target stretched the clock
   bit [8:0]  dut_low;        // EV_BYTE: SCL highs where the DUT pulled SDA, [0] = ACK bit
   int        lost_at;        // EV_LOST: bit number, -1 = during START
+  int        lost_byte;      // EV_LOST: 0 = address byte, 1 = first data byte ...
 
   `uvm_object_utils(i2c_ev)
 
@@ -246,7 +254,7 @@ class i2c_ev extends uvm_sequence_item;
       EV_CMD:   return $sformatf("CMD start=%0b read=%0b stop=%0b 0x%02h", start, read, stop, data);
       EV_START: return rs;
       EV_STOP:  return "STOP";
-      EV_LOST:  return $sformatf("arbitration lost at bit %0d", lost_at);
+      EV_LOST:  return $sformatf("arbitration lost at bit %0d of byte %0d", lost_at, lost_byte);
       default:  return $sformatf("%s 0x%02h %s", kind.name(), data, ack);
     endcase
   endfunction
@@ -302,26 +310,27 @@ class i2c_host_driver extends uvm_driver #(i2c_xfer);
     @(negedge vif.clk);
     if (from_idle) begin
       while (vif.busy) @(negedge vif.clk);
-      vif.clk_div = x.clk_div;
-      vif.bus_div = x.clk_div;
+      vif.clk_div  = x.clk_div;
+      vif.bus_div  = x.clk_div;
+      vif.xfer_len = x.read ? 1 : 1 + x.n_bytes;
+      vif.xfer_bytes[0] = {x.addr, x.read};
+      foreach (x.wdata[i]) vif.xfer_bytes[i + 1] = x.wdata[i];
     end
 
     // From idle the DUT must send a START whether we ask for it or not.
     command(from_idle ? $urandom : 1'b1, 1'b0, 1'b0, {x.addr, x.read},
-            x.n_bytes == 0 && !x.keep, x.gap, from_idle);
+            x.n_bytes == 0 && !x.keep, x.gap);
     for (int i = 0; i < x.n_bytes && !nacked && !lost; i++) begin
       bit last = (i == x.n_bytes - 1);
       // the last byte read must be answered with NACK so the target lets go of SDA
-      command(1'b0, x.read, last, x.wdata[i], last && !x.keep, x.gap, 1'b0);
+      command(1'b0, x.read, last, x.wdata[i], last && !x.keep, x.gap);
     end
     owned = x.keep && !nacked && !lost;
   endtask
 
-  task command(bit start, bit read, bit nack, bit [7:0] data, bit stop, int unsigned gap,
-               bit from_idle);
+  task command(bit start, bit read, bit nack, bit [7:0] data, bit stop, int unsigned gap);
     bit ready_seen;
     repeat (gap) @(negedge vif.clk);
-    if (from_idle) vif.first_byte = data;
     vif.cmd_start = start;
     vif.cmd_stop  = stop;
     vif.cmd_read  = read;
@@ -545,16 +554,19 @@ class i2c_tgt_driver extends uvm_driver #(i2c_tgt_item);
 endclass
 
 // Rival driver: a second controller that starts a transfer at the same time as
-// the DUT. It follows the arbitration rules: when it sends 1 and sees 0 it backs
-// off. If it wins, the DUT has to go quiet, and the rival clocks the rest of its
-// address byte (plus one data byte if it is reading) and sends a STOP.
+// the DUT and sends the same bytes up to one chosen bit. It follows the
+// arbitration rules: when it sends 1 and sees 0 it backs off. If it wins, the DUT
+// has to go quiet, and the rival finishes the byte (plus one data byte if its
+// address byte says read) and sends a STOP.
 class i2c_riv_driver extends uvm_driver #(i2c_riv_item);
   `uvm_component_utils(i2c_riv_driver)
 
   virtual i2c_if vif;
   int unsigned n_won, n_backed_off;
+  int unsigned n_unnoticed;  // won, but the DUT did not report a loss
   int unsigned q;            // phase length
-  bit          own_clock;    // nobody else is clocking any more: we won
+  bit          own_clock;    // nobody else is clocking any more
+  bit          dut_lost;     // arb_lost seen since the attack began
   bit          p_busy;
 
   function new(string name, uvm_component parent);
@@ -572,6 +584,9 @@ class i2c_riv_driver extends uvm_driver #(i2c_riv_item);
     vif.riv_sda_low = 1'b0;
     vif.riv_active  = 1'b0;
     vif.wait_reset_done();
+    fork
+      forever @(posedge vif.clk) if (vif.arb_lost) dut_lost = 1;
+    join_none
     forever begin
       seq_item_port.get_next_item(req);
       repeat (req.skip + 1) wait_dut_starts();
@@ -589,8 +604,8 @@ class i2c_riv_driver extends uvm_driver #(i2c_riv_item);
     end
   endtask
 
-  // Wait until SCL is low. If it stays high much longer than a bit needs, the
-  // DUT has gone: pull it low ourselves from now on.
+  // Wait until SCL is low, then hold it as well. If it stays high much longer than
+  // a bit needs, the DUT has gone: pull it low ourselves from now on.
   task wait_scl_low();
     int unsigned n = 0;
     while (vif.scl) begin
@@ -599,55 +614,60 @@ class i2c_riv_driver extends uvm_driver #(i2c_riv_item);
       if (n > 3 * q + 8) own_clock = 1;
       if (own_clock && n >= 2 * q) vif.riv_scl_low = 1'b1;
     end
+    vif.riv_scl_low = 1'b1;
   endtask
 
-  // Finish the low half of a bit, then wait for SCL high (a target may stretch).
-  task wait_scl_high();
-    if (own_clock) begin
-      repeat (2 * q - 1) @(negedge vif.clk);
-      vif.riv_scl_low = 1'b0;
-    end
-    while (!vif.scl) @(negedge vif.clk);
+  // One bit: SDA changes in the low half; returns what the bus shows in the high half.
+  task do_bit(bit level, output bit seen);
+    wait_scl_low();
+    @(negedge vif.clk);
+    vif.riv_sda_low = !level;
+    repeat (2 * q - 2) @(negedge vif.clk);
+    vif.riv_scl_low = 1'b0;
+    while (!vif.scl) @(negedge vif.clk);            // the DUT or a target may hold it longer
+    seen = vif.sda;
   endtask
 
   task attack(i2c_riv_item t);
-    bit [7:0] b;
+    bit [8:0][7:0] b    = vif.xfer_bytes;
+    int            last = t.differ_byte;
+    int            at   = t.differ_at;
+    bit            seen, nack, won;
+
     q         = vif.bus_div;
     own_clock = 0;
-    for (int i = 0; i < 8; i++)
-      if (i < t.differ_at)       b[7 - i] = vif.first_byte[7 - i];
-      else if (i == t.differ_at) b[7 - i] = !vif.first_byte[7 - i];
-      else if (i == 7)           b[7 - i] = 1'b0;                // write
-      else                       b[7 - i] = t.rest[7 - i];
-    vif.riv_active = 1'b1;
+    dut_lost  = 0;
+    if (last >= int'(vif.xfer_len)) last = int'(vif.xfer_len) - 1;
+    repeat (8) if (b[last][7 - at] != t.win) at = (at + 1) % 8;
+    b[last][7 - at] = !b[last][7 - at];
+    for (int i = at + 1; i < 8; i++) b[last][7 - i] = t.rest[7 - i];
+    if (last == 0 && at < 7) b[0][0] = 1'b0;                           // write
 
     // START, at our own time or together with the DUT's
     for (int unsigned n = 0; n < t.start_delay && vif.sda; n++) @(negedge vif.clk);
+    vif.riv_active  = 1'b1;
     vif.riv_sda_low = 1'b1;
 
-    // address byte + ACK; if it was a read, 9 more clocks for one byte + NACK
-    for (int i = 0; i < (b[0] ? 18 : 9); i++) begin
-      wait_scl_low();
-      @(negedge vif.clk);
-      vif.riv_sda_low = (i < 8) ? !b[7 - i] : 1'b0;
-      wait_scl_high();
-      if (i < 8 && b[7 - i] && !vif.sda) begin                   // the DUT wins
-        vif.riv_scl_low = 1'b0;
-        vif.riv_active  = 1'b0;
-        n_backed_off++;
-        return;
+    for (int n = 0; n <= last && !nack; n++) begin
+      for (int i = 0; i < 8; i++) begin
+        do_bit(b[n][7 - i], seen);
+        if (b[n][7 - i] && !seen) begin                                // the DUT wins
+          vif.riv_active = 1'b0;
+          n_backed_off++;
+          return;
+        end
+        if (n == last && i == at) won = 1;
       end
+      do_bit(1'b1, nack);
     end
+    if (last == 0 && b[0][0] && !nack) repeat (9) do_bit(1'b1, seen);  // read one byte
 
-    wait_scl_low();                                              // STOP
-    @(negedge vif.clk);
-    vif.riv_sda_low = 1'b1;
-    wait_scl_high();
+    do_bit(1'b0, seen);                                                // STOP
     repeat (2 * q) @(negedge vif.clk);
     vif.riv_sda_low = 1'b0;
-    n_won++;
-    @(negedge vif.clk);
-    vif.riv_active = 1'b0;
+    vif.riv_active  = 1'b0;
+    if (won) n_won++;
+    if (won && !dut_lost) n_unnoticed++;
   endtask
 endclass
 
@@ -682,6 +702,7 @@ class i2c_bus_monitor extends uvm_monitor;
     bit          in_xfer = 0;
     bit          tgt_held = 0;         // the target pulled SCL during this low time
     int unsigned n_bits = 0;           // SCL rises since START or the last byte
+    int unsigned n_byte = 0;           // whole bytes since START
     bit [8:0]    sh, dut_low, stretched = 0;
     int unsigned t_scl = 100000, t_sda = 100000;       // clocks since the last change
     int unsigned q = 4;
@@ -717,6 +738,7 @@ class i2c_bus_monitor extends uvm_monitor;
         end
         in_xfer   = !sda;
         n_bits    = 0;
+        n_byte    = 0;
         stretched = 0;
         skip      = vif.riv_active;
         ap.write(ev);
@@ -737,6 +759,7 @@ class i2c_bus_monitor extends uvm_monitor;
           ev.stretched = stretched;
           ev.dut_low   = dut_low;
           n_bits       = 0;
+          n_byte++;
           stretched    = 0;
           ap.write(ev);
         end
@@ -754,8 +777,9 @@ class i2c_bus_monitor extends uvm_monitor;
 
       if (vif.arb_lost) begin
         ev = i2c_ev::type_id::create("ev");
-        ev.kind    = EV_LOST;
-        ev.lost_at = int'(n_bits) - 1;
+        ev.kind      = EV_LOST;
+        ev.lost_at   = int'(n_bits) - 1;
+        ev.lost_byte = n_byte;
         ap.write(ev);
       end
 
@@ -875,7 +899,11 @@ class i2c_scoreboard extends uvm_scoreboard;
   function void write_i2c_bus(i2c_ev act);
     i2c_ev exp, r;
     if (act.kind == EV_LOST) begin
-      if (!vif.riv_active) fail("SB_I2C_ARB", "arb_lost, but nobody else was on the bus");
+      // legal only where the DUT let SDA go (START, or a 1 it sent) and the rival had it low
+      if (foreign || !vif.riv_sda_low ||
+          (act.lost_at >= 0 && (bus_q.size() == 0 || bus_q[0].kind != EV_BYTE || bus_q[0].read ||
+                                !bus_q[0].data[7 - act.lost_at])))
+        fail("SB_I2C_ARB", {"no reason for it: ", act.convert2string()});
       bus_q.delete();
       rsp_q.delete();
       owned   = 0;
@@ -979,9 +1007,11 @@ class i2c_coverage extends uvm_subscriber #(i2c_ev);
     cp_stretch : coverpoint stretch_bit { bins at[] = {[0:8]}; bins none = {15}; }
   endgroup
 
-  covergroup cg_arb with function sample(int at);
+  covergroup cg_arb with function sample(int at, int byte_no);
     option.per_instance = 1;
-    cp_lost_at : coverpoint at { bins in_start = {-1}; bins at_bit[] = {[0:7]}; }
+    cp_address : coverpoint at iff (byte_no == 0) { bins in_start = {-1}; bins at_bit[] = {[0:7]}; }
+    cp_data    : coverpoint at iff (byte_no >  0) { bins at_bit[] = {[0:7]}; }
+    cp_byte    : coverpoint byte_no { bins address = {0}; bins first = {1}; bins later = {[2:8]}; }
   endgroup
 
   function new(string name, uvm_component parent);
@@ -999,7 +1029,7 @@ class i2c_coverage extends uvm_subscriber #(i2c_ev);
     end
     case (t.kind)
       EV_LOST: begin
-        cg_arb.sample(t.lost_at);
+        cg_arb.sample(t.lost_at, t.lost_byte);
         foreign   = 1;
         have_addr = 0;
       end
@@ -1067,9 +1097,9 @@ class i2c_env extends uvm_env;
 
   function void check_phase(uvm_phase phase);
     super.check_phase(phase);
-    if (bus_agt.riv_drv.n_won != sb.n_lost)
-      `uvm_error("SB_I2C_ARB", $sformatf("the rival won %0d arbitrations, the DUT reported %0d losses",
-                                         bus_agt.riv_drv.n_won, sb.n_lost))
+    if (bus_agt.riv_drv.n_unnoticed != 0)
+      `uvm_error("SB_I2C_ARB", $sformatf("the rival won %0d arbitrations that the DUT did not report as lost",
+                                         bus_agt.riv_drv.n_unnoticed))
   endfunction
 
   function void report_phase(uvm_phase phase);
@@ -1151,7 +1181,7 @@ endclass
 
 // i2c_base_test : starts the target (and the rival if with_rival is set), runs
 // traffic(), waits for the bus to go quiet, prints PASS/FAIL. Fails if it runs
-// longer than 60 ms (the longest test needs about 4).
+// longer than 60 ms (the longest test needs about 6).
 class i2c_base_test extends uvm_test;
   `uvm_component_utils(i2c_base_test)
 
@@ -1331,7 +1361,8 @@ module tb_top_i2c;
     vif.rst_n       = 1'b1;     // falls at 1 ns: a real edge for the async reset
     vif.clk_div     = 16'd8;
     vif.bus_div     = 16'd8;
-    vif.first_byte  = '0;
+    vif.xfer_bytes  = '0;
+    vif.xfer_len    = 1;
     vif.cmd_valid   = 1'b0;
     vif.cmd_start   = 1'b0;
     vif.cmd_stop    = 1'b0;

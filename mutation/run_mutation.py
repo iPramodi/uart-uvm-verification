@@ -60,6 +60,11 @@ def find_span(text, m):
     return pos, pos + len(m["find"])
 
 
+# Extra code of a mutation goes above the line it changes: [(position, code)]
+def decls(text, muts):
+    return [(text.rfind("\n", 0, find_span(text, m)[0]) + 1, m["decl"]) for m in muts if m.get("decl")]
+
+
 def cond_of(s):
     mm = re.fullmatch(r"\s*if \((.*)\) begin\s*", s, re.S)
     if not mm:
@@ -110,6 +115,8 @@ def plant(src_rtl, dst_rtl, diff_dir):
         for m in muts:
             a, b = find_span(orig, m)
             single = orig[:a] + m["repl"] + orig[b:]
+            for p, code in decls(orig, [m]):
+                single = single[:p] + code + single[p:]
             d = difflib.unified_diff(orig.splitlines(True), single.splitlines(True),
                                      f"a/rtl/{fname}", f"b/rtl/{fname}")
             with open(os.path.join(diff_dir, f'{m["id"]}.diff'), "w") as f:
@@ -124,11 +131,14 @@ def plant(src_rtl, dst_rtl, diff_dir):
             for (s2, e2), _ in ordered:
                 if (s1, e1) != (s2, e2) and s1 < e2 and s2 < e1:
                     raise SystemExit(f"{fname}: overlapping mutations at {s1}-{e1} and {s2}-{e2}")
-        out = orig
-        for (a, b), ms in sorted(spans.items(), reverse=True):   # back to front
+        edits = [(p, p, code) for p, code in decls(orig, muts)]
+        for (a, b), ms in spans.items():
             if len({x["kind"] for x in ms}) != 1:
                 raise SystemExit(f"{fname}: mixed kinds on one span {[x['id'] for x in ms]}")
-            out = out[:a] + schema_text(orig[a:b], ms) + out[b:]
+            edits.append((a, b, schema_text(orig[a:b], ms)))
+        out = orig
+        for a, b, new in sorted(edits, reverse=True):            # back to front
+            out = out[:a] + new + out[b:]
         with open(os.path.join(dst_rtl, fname), "w") as f:
             f.write(insert_mut_decl(out))
     print(f"planted {len(M)} bugs into {len(by_file)} files (schema), patches in {diff_dir}")
