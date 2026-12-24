@@ -47,13 +47,11 @@ python3 regress.py --suite smoke --seeds 1 # the quick set CI runs on every push
 Every run ends with a scoreboard summary, a coverage table and `*** TEST PASSED ***` or
 `*** TEST FAILED (n errors) ***`. The script's exit code is 0 only on PASS.
 
-**EDA Playground:** run `python3 sim/make_flat.py`, then paste `eda_playground/design.sv` into the
-Design pane and `eda_playground/testbench.sv` into the Testbench pane. Pick *UVM 1.2* (or
-UVM/OVM *IEEE 1800.2*) and a simulator with UVM support (Synopsys VCS, Cadence Xcelium or
-Aldec Riviera-PRO), and add `+UVM_TESTNAME=uart_random_test` to the run options.
-*(Not tried on EDA Playground yet.)*
+**EDA Playground:** the same benches, packed into flat files for VCS, Questa and Xcelium in the
+browser. [`eda_playground/README.md`](../eda_playground/README.md) has the steps and the options.
 
-**Commercial simulators** (not tried): compile `sim/files.f` with the simulator's built-in UVM, e.g.
+**Commercial simulators on your own machine** (these two command lines are not tried): compile
+`sim/files.f` with the simulator's built-in UVM, e.g.
 `xrun -uvm -f files.f +UVM_TESTNAME=uart_random_test` or
 `vcs -sverilog -ntb_opts uvm-1.2 -f files.f && ./simv +UVM_TESTNAME=uart_random_test`.
 

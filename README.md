@@ -39,7 +39,7 @@ common serial protocols.
 | `sim/` | `run_verilator.sh` (one test), `regress.py` (regression + dashboard) |
 | `docs/reading_guide.md` | **where to start reading**: which file to read in which order, and how to rebuild the project step by step |
 | `mutation/` | mutation testing: planted bugs that grade the testbench |
-| `eda_playground/` | single-file version for EDA Playground |
+| `eda_playground/` | the benches packed for EDA Playground (VCS, Questa, Xcelium). [`eda_playground/README.md`](eda_playground/README.md) has the steps |
 
 ```bash
 pip install verilator z3-solver
