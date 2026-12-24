@@ -111,6 +111,8 @@ interface, the items, the agents, the environment, the tests. New ideas compared
 
 * `sim/run_verilator.sh`: build once, run one test with one seed.
 * `sim/regress.py`: all tests × several seeds, then the HTML dashboard.
+* `sim/strict_check.py`: reads every bench with slang, a stricter parser than Verilator, to find code that
+  another simulator may refuse.
 * `plan/testplan.toml`: the verification plan the dashboard reports against.
 * `.github/workflows/regression.yml`: GitHub runs lint, the formal proofs and a smoke regression on every push, and
   the full regression every night.

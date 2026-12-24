@@ -1011,7 +1011,7 @@ class i2c_coverage extends uvm_subscriber #(i2c_ev);
 
   covergroup cg_arb with function sample(int at);
     option.per_instance = 1;
-    cp_lost_at : coverpoint at { bins start = {-1}; bins at_bit[] = {[0:7]}; }
+    cp_lost_at : coverpoint at { bins in_start = {-1}; bins at_bit[] = {[0:7]}; }
   endgroup
 
   function new(string name, uvm_component parent);

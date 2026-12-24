@@ -27,8 +27,9 @@ common serial protocols. All 20 tests also pass on Synopsys **VCS**, Siemens **Q
 * **Formal verification:** SymbiYosys proofs of the UART, for all time and every divider, that the transmitter,
   the receiver, a full loopback and the register block follow their specification (`formal/`).
 * **Proof the checks work:** planted register bugs and mutation campaigns on all three controllers (`mutation/`).
-* **CI:** GitHub Actions lints the RTL, runs the formal proofs and a smoke regression on every push; a
-  nightly regression (20 tests x 3 seeds) publishes the dashboard.
+* **CI:** GitHub Actions lints the RTL, checks every bench with a second, stricter parser (slang), runs the
+  formal proofs and a smoke regression on every push; a nightly regression (20 tests x 3 seeds) publishes
+  the dashboard.
 
 | Folder | What is in it |
 |---|---|
@@ -37,7 +38,7 @@ common serial protocols. All 20 tests also pass on Synopsys **VCS**, Siemens **Q
 | `tb/spi/`, `tb/i2c/` | the SPI and I2C benches, explained in [`tb/SPI_I2C.md`](tb/SPI_I2C.md) |
 | `plan/testplan.toml` | the verification plan |
 | `formal/` | SymbiYosys proofs. [`formal/README.md`](formal/README.md) explains what is proved and how |
-| `sim/` | `run_verilator.sh` (one test), `regress.py` (regression + dashboard) |
+| `sim/` | `run_verilator.sh` (one test), `regress.py` (regression + dashboard), `strict_check.py` (language check with slang) |
 | `docs/reading_guide.md` | **where to start reading**: which file to read in which order, and how to rebuild the project step by step |
 | `mutation/` | mutation testing: planted bugs that grade the testbench |
 | `eda_playground/` | the benches packed for EDA Playground (VCS, Questa, Xcelium). [`eda_playground/README.md`](eda_playground/README.md) has the steps |
