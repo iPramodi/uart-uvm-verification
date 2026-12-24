@@ -1,0 +1,1427 @@
+{
+ "seed": 1,
+ "tests": [
+  "spi_smoke_test",
+  "spi_random_test",
+  "spi_reset_test",
+  "spi_full_test"
+ ],
+ "golden": [
+  {
+   "mut": 0,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.17
+  },
+  {
+   "mut": 0,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 3.99
+  },
+  {
+   "mut": 0,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.98
+  },
+  {
+   "mut": 0,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 7.0
+  }
+ ],
+ "mutants": [
+  {
+   "id": "S01",
+   "category": "Bit timing",
+   "file": "spi_controller.sv",
+   "description": "every half-period is one clock too long",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_smoke_test spi_random_test spi_reset_test spi_full_test",
+   "first_error": "SPIMON: setup time is 5 clocks, expected          4",
+   "spi_smoke_test": "FAIL",
+   "spi_random_test": "FAIL",
+   "spi_reset_test": "FAIL",
+   "spi_full_test": "FAIL"
+  },
+  {
+   "id": "S02",
+   "category": "Bit timing",
+   "file": "spi_controller.sv",
+   "description": "half-period one clock short (except at divider 1)",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_smoke_test spi_random_test spi_reset_test spi_full_test",
+   "first_error": "SPIMON: setup time is 3 clocks, expected          4",
+   "spi_smoke_test": "FAIL",
+   "spi_random_test": "FAIL",
+   "spi_reset_test": "FAIL",
+   "spi_full_test": "FAIL"
+  },
+  {
+   "id": "S03",
+   "category": "Bit timing",
+   "file": "spi_controller.sv",
+   "description": "divider compares only 6 bits (wrong above 64)",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_full_test",
+   "first_error": "SPIMON: setup time is 63 clocks, expected          255",
+   "spi_smoke_test": "PASS",
+   "spi_random_test": "PASS",
+   "spi_reset_test": "PASS",
+   "spi_full_test": "FAIL"
+  },
+  {
+   "id": "S04",
+   "category": "Bit timing",
+   "file": "spi_controller.sv",
+   "description": "no minimum chip-select-high time",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_smoke_test spi_random_test spi_reset_test spi_full_test",
+   "first_error": "SPIMON: chip select high time is 3 clocks, expected at least 4",
+   "spi_smoke_test": "FAIL",
+   "spi_random_test": "FAIL",
+   "spi_reset_test": "FAIL",
+   "spi_full_test": "FAIL"
+  },
+  {
+   "id": "S05",
+   "category": "Clock mode / edges",
+   "file": "spi_controller.sv",
+   "description": "samples and shifts on the wrong edges",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_smoke_test spi_random_test spi_reset_test spi_full_test",
+   "first_error": "SPIMON: MOSI changed on the sampling edge",
+   "spi_smoke_test": "FAIL",
+   "spi_random_test": "FAIL",
+   "spi_reset_test": "FAIL",
+   "spi_full_test": "FAIL"
+  },
+  {
+   "id": "S06",
+   "category": "Clock mode / edges",
+   "file": "spi_controller.sv",
+   "description": "always samples on the leading edge (CPHA ignored)",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_random_test spi_reset_test spi_full_test",
+   "first_error": "SPIMON: MOSI changed on the sampling edge",
+   "spi_smoke_test": "PASS",
+   "spi_random_test": "FAIL",
+   "spi_reset_test": "FAIL",
+   "spi_full_test": "FAIL"
+  },
+  {
+   "id": "S07",
+   "category": "Clock mode / edges",
+   "file": "spi_controller.sv",
+   "description": "SCLK always idles low (CPOL ignored)",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_random_test spi_reset_test spi_full_test",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "spi_smoke_test": "PASS",
+   "spi_random_test": "TIMEOUT",
+   "spi_reset_test": "TIMEOUT",
+   "spi_full_test": "TIMEOUT"
+  },
+  {
+   "id": "S08",
+   "category": "Clock mode / edges",
+   "file": "spi_controller.sv",
+   "description": "MOSI stuck when running at the fastest clock",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_random_test spi_reset_test spi_full_test",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs3 0x00ea, bus shows cs3 mode 00 8-bit LSB div=1 mosi=0x0000 miso=0x00b2",
+   "spi_smoke_test": "PASS",
+   "spi_random_test": "FAIL",
+   "spi_reset_test": "FAIL",
+   "spi_full_test": "FAIL"
+  },
+  {
+   "id": "S09",
+   "category": "Clock mode / edges",
+   "file": "spi_controller.sv",
+   "description": "CPHA=0: MOSI changes once more after the last bit",
+   "expected_equivalent": true,
+   "killed": false,
+   "killed_by": "",
+   "first_error": "",
+   "spi_smoke_test": "PASS",
+   "spi_random_test": "PASS",
+   "spi_reset_test": "PASS",
+   "spi_full_test": "PASS"
+  },
+  {
+   "id": "S10",
+   "category": "Data path / bit order",
+   "file": "spi_controller.sv",
+   "description": "LSB-first words are not mirrored before sending",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_random_test spi_reset_test spi_full_test",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs1 0x0578, bus shows cs1 mode 00 11-bit LSB div=32 mosi=0x06a8 miso=0x044f",
+   "spi_smoke_test": "PASS",
+   "spi_random_test": "FAIL",
+   "spi_reset_test": "FAIL",
+   "spi_full_test": "FAIL"
+  },
+  {
+   "id": "S11",
+   "category": "Data path / bit order",
+   "file": "spi_controller.sv",
+   "description": "received LSB-first words are not mirrored back",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_random_test spi_reset_test spi_full_test",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x003c, bus shows cs1 mode 00 11-bit LSB div=32 mosi=0x0578 miso=0x044f",
+   "spi_smoke_test": "PASS",
+   "spi_random_test": "FAIL",
+   "spi_reset_test": "FAIL",
+   "spi_full_test": "FAIL"
+  },
+  {
+   "id": "S12",
+   "category": "Data path / bit order",
+   "file": "spi_controller.sv",
+   "description": "received LSB-first word is one bit off",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_random_test spi_reset_test spi_full_test",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x089e, bus shows cs1 mode 00 11-bit LSB div=32 mosi=0x0578 miso=0x044f",
+   "spi_smoke_test": "PASS",
+   "spi_random_test": "FAIL",
+   "spi_reset_test": "FAIL",
+   "spi_full_test": "FAIL"
+  },
+  {
+   "id": "S13",
+   "category": "Data path / bit order",
+   "file": "spi_controller.sv",
+   "description": "MSB-first alignment is only right for 8-bit words",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_random_test spi_reset_test spi_full_test",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs1 0xaab4, bus shows cs1 mode 11 16-bit MSB div=32 mosi=0xb400 miso=0xd199",
+   "spi_smoke_test": "PASS",
+   "spi_random_test": "FAIL",
+   "spi_reset_test": "FAIL",
+   "spi_full_test": "FAIL"
+  },
+  {
+   "id": "S14",
+   "category": "Data path / bit order",
+   "file": "spi_controller.sv",
+   "description": "receive register not cleared: old bits above a short word",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_smoke_test spi_random_test spi_reset_test spi_full_test",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x9923, bus shows cs0 mode 00 8-bit MSB div=4 mosi=0x0073 miso=0x0023",
+   "spi_smoke_test": "FAIL",
+   "spi_random_test": "FAIL",
+   "spi_reset_test": "FAIL",
+   "spi_full_test": "FAIL"
+  },
+  {
+   "id": "S15",
+   "category": "Data path / bit order",
+   "file": "spi_controller.sv",
+   "description": "receives its own MOSI",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_smoke_test spi_random_test spi_reset_test spi_full_test",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x00b4, bus shows cs0 mode 00 8-bit MSB div=4 mosi=0x00b4 miso=0x0099",
+   "spi_smoke_test": "FAIL",
+   "spi_random_test": "FAIL",
+   "spi_reset_test": "FAIL",
+   "spi_full_test": "FAIL"
+  },
+  {
+   "id": "S16",
+   "category": "FSM / control flow",
+   "file": "spi_controller.sv",
+   "description": "every word is one bit short",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_smoke_test spi_random_test spi_reset_test spi_full_test",
+   "first_error": "SB_SPI_RX: rx_valid with 0x004c, but no word was on the bus",
+   "spi_smoke_test": "FAIL",
+   "spi_random_test": "FAIL",
+   "spi_reset_test": "FAIL",
+   "spi_full_test": "FAIL"
+  },
+  {
+   "id": "S17",
+   "category": "FSM / control flow",
+   "file": "spi_controller.sv",
+   "description": "16-bit words lose their last bit",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_random_test spi_reset_test spi_full_test",
+   "first_error": "SB_SPI_RX: rx_valid with 0x68cc, but no word was on the bus",
+   "spi_smoke_test": "PASS",
+   "spi_random_test": "FAIL",
+   "spi_reset_test": "FAIL",
+   "spi_full_test": "FAIL"
+  },
+  {
+   "id": "S18",
+   "category": "FSM / control flow",
+   "file": "spi_controller.sv",
+   "description": "chip select released after every word",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_smoke_test spi_random_test spi_reset_test spi_full_test",
+   "first_error": "SB_SPI_CS: chip select released after 1 word(s), before tx_last",
+   "spi_smoke_test": "FAIL",
+   "spi_random_test": "FAIL",
+   "spi_reset_test": "FAIL",
+   "spi_full_test": "FAIL"
+  },
+  {
+   "id": "S19",
+   "category": "FSM / control flow",
+   "file": "spi_controller.sv",
+   "description": "chip select never released",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_smoke_test spi_random_test spi_reset_test spi_full_test",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "spi_smoke_test": "TIMEOUT",
+   "spi_random_test": "TIMEOUT",
+   "spi_reset_test": "TIMEOUT",
+   "spi_full_test": "TIMEOUT"
+  },
+  {
+   "id": "S20",
+   "category": "FSM / control flow",
+   "file": "spi_controller.sv",
+   "description": "chip selects 2 and 3 never used",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_random_test spi_reset_test spi_full_test",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs3 0x0000, bus shows cs1 mode 01 15-bit MSB div=31 mosi=0x0000 miso=0x6ee1",
+   "spi_smoke_test": "PASS",
+   "spi_random_test": "FAIL",
+   "spi_reset_test": "FAIL",
+   "spi_full_test": "FAIL"
+  },
+  {
+   "id": "S21",
+   "category": "FSM / control flow",
+   "file": "spi_controller.sv",
+   "description": "two chip selects at once",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_smoke_test spi_random_test spi_reset_test spi_full_test",
+   "first_error": "SPI_IF: more than one chip select is low",
+   "spi_smoke_test": "FAIL",
+   "spi_random_test": "FAIL",
+   "spi_reset_test": "FAIL",
+   "spi_full_test": "FAIL"
+  },
+  {
+   "id": "S22",
+   "category": "Config capture",
+   "file": "spi_controller.sv",
+   "description": "later words of a frame use the live CPHA pin",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_smoke_test spi_random_test spi_reset_test spi_full_test",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs0 0x0052, bus shows cs0 mode 00 8-bit MSB div=4 mosi=0x00a9 miso=0x0012",
+   "spi_smoke_test": "FAIL",
+   "spi_random_test": "FAIL",
+   "spi_reset_test": "FAIL",
+   "spi_full_test": "FAIL"
+  },
+  {
+   "id": "S23",
+   "category": "Config capture",
+   "file": "spi_controller.sv",
+   "description": "later words of a frame use the live bit-order pin",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_smoke_test spi_random_test spi_reset_test spi_full_test",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs0 0x0073, bus shows cs0 mode 00 8-bit MSB div=4 mosi=0x00ce miso=0x0023",
+   "spi_smoke_test": "FAIL",
+   "spi_random_test": "FAIL",
+   "spi_reset_test": "FAIL",
+   "spi_full_test": "FAIL"
+  },
+  {
+   "id": "S24",
+   "category": "Config capture",
+   "file": "spi_controller.sv",
+   "description": "later words of a frame use the live length pin",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_smoke_test spi_random_test spi_reset_test spi_full_test",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs0 0x0073, bus shows cs0 mode 00 8-bit MSB div=4 mosi=0x00e6 miso=0x0023",
+   "spi_smoke_test": "FAIL",
+   "spi_random_test": "FAIL",
+   "spi_reset_test": "FAIL",
+   "spi_full_test": "FAIL"
+  },
+  {
+   "id": "S25",
+   "category": "Config capture",
+   "file": "spi_controller.sv",
+   "description": "received word uses the live bit-order pin",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_smoke_test spi_random_test spi_reset_test spi_full_test",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x003f, bus shows cs0 mode 00 8-bit MSB div=4 mosi=0x00ff miso=0x00fc",
+   "spi_smoke_test": "FAIL",
+   "spi_random_test": "FAIL",
+   "spi_reset_test": "FAIL",
+   "spi_full_test": "FAIL"
+  },
+  {
+   "id": "S26",
+   "category": "Handshake / responses",
+   "file": "spi_controller.sv",
+   "description": "ready during the gap: words offered then are lost",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_smoke_test spi_random_test spi_reset_test spi_full_test",
+   "first_error": "SPIMON: setup time is 10 clocks, expected          4",
+   "spi_smoke_test": "FAIL",
+   "spi_random_test": "FAIL",
+   "spi_reset_test": "FAIL",
+   "spi_full_test": "FAIL"
+  },
+  {
+   "id": "S27",
+   "category": "Handshake / responses",
+   "file": "spi_controller.sv",
+   "description": "only the last word of a frame is reported",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_smoke_test spi_random_test spi_reset_test spi_full_test",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x0012, bus shows cs0 mode 00 8-bit MSB div=4 mosi=0x00b4 miso=0x0099",
+   "spi_smoke_test": "FAIL",
+   "spi_random_test": "FAIL",
+   "spi_reset_test": "FAIL",
+   "spi_full_test": "FAIL"
+  },
+  {
+   "id": "S28",
+   "category": "Handshake / responses",
+   "file": "spi_controller.sv",
+   "description": "rx_valid stays high during the gap",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_smoke_test spi_random_test spi_reset_test spi_full_test",
+   "first_error": "SB_SPI_RX: rx_valid with 0x0012, but no word was on the bus",
+   "spi_smoke_test": "FAIL",
+   "spi_random_test": "FAIL",
+   "spi_reset_test": "FAIL",
+   "spi_full_test": "FAIL"
+  },
+  {
+   "id": "S29",
+   "category": "Reset values",
+   "file": "spi_controller.sv",
+   "description": "chip select 0 low during reset",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_smoke_test spi_random_test spi_reset_test spi_full_test",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "spi_smoke_test": "TIMEOUT",
+   "spi_random_test": "TIMEOUT",
+   "spi_reset_test": "TIMEOUT",
+   "spi_full_test": "TIMEOUT"
+  },
+  {
+   "id": "S30",
+   "category": "Reset values",
+   "file": "spi_controller.sv",
+   "description": "busy during reset",
+   "expected_equivalent": false,
+   "killed": true,
+   "killed_by": "spi_smoke_test spi_random_test spi_reset_test spi_full_test",
+   "first_error": "SPI_IF: outputs are not idle during reset",
+   "spi_smoke_test": "FAIL",
+   "spi_random_test": "FAIL",
+   "spi_reset_test": "FAIL",
+   "spi_full_test": "FAIL"
+  }
+ ],
+ "runs": [
+  {
+   "mut": 1,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPIMON: setup time is 5 clocks, expected          4",
+   "wall_s": 0.17
+  },
+  {
+   "mut": 1,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPIMON: setup time is 7 clocks, expected          6",
+   "wall_s": 0.97
+  },
+  {
+   "mut": 1,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPIMON: setup time is 33 clocks, expected          32",
+   "wall_s": 3.18
+  },
+  {
+   "mut": 2,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPIMON: setup time is 3 clocks, expected          4",
+   "wall_s": 0.16
+  },
+  {
+   "mut": 2,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPIMON: setup time is 31 clocks, expected          32",
+   "wall_s": 3.13
+  },
+  {
+   "mut": 2,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPIMON: setup time is 5 clocks, expected          6",
+   "wall_s": 0.98
+  },
+  {
+   "mut": 1,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPIMON: setup time is 10 clocks, expected          9",
+   "wall_s": 6.9
+  },
+  {
+   "mut": 3,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.16
+  },
+  {
+   "mut": 3,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 3.38
+  },
+  {
+   "mut": 3,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 1.07
+  },
+  {
+   "mut": 2,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPIMON: setup time is 8 clocks, expected          9",
+   "wall_s": 7.3
+  },
+  {
+   "mut": 4,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPIMON: chip select high time is 3 clocks, expected at least 4",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 4,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPIMON: chip select high time is 15 clocks, expected at least 32",
+   "wall_s": 3.67
+  },
+  {
+   "mut": 4,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPIMON: chip select high time is 22 clocks, expected at least 26",
+   "wall_s": 1.07
+  },
+  {
+   "mut": 3,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPIMON: setup time is 63 clocks, expected          255",
+   "wall_s": 7.38
+  },
+  {
+   "mut": 5,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPIMON: MOSI changed on the sampling edge",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 5,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPIMON: MOSI changed on the sampling edge",
+   "wall_s": 3.72
+  },
+  {
+   "mut": 5,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPIMON: MOSI changed on the sampling edge",
+   "wall_s": 1.27
+  },
+  {
+   "mut": 4,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPIMON: chip select high time is 2 clocks, expected at least 9",
+   "wall_s": 7.84
+  },
+  {
+   "mut": 6,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 6,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPIMON: MOSI changed on the sampling edge",
+   "wall_s": 3.67
+  },
+  {
+   "mut": 6,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPIMON: MOSI changed on the sampling edge",
+   "wall_s": 1.27
+  },
+  {
+   "mut": 5,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPIMON: MOSI changed on the sampling edge",
+   "wall_s": 8.03
+  },
+  {
+   "mut": 7,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 6,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPIMON: MOSI changed on the sampling edge",
+   "wall_s": 7.63
+  },
+  {
+   "mut": 7,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 35.96
+  },
+  {
+   "mut": 7,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 30.0
+  },
+  {
+   "mut": 8,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 8,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs3 0x00ea, bus shows cs3 mode 00 8-bit LSB div=1 mosi=0x0000 miso=0x00b2",
+   "wall_s": 3.52
+  },
+  {
+   "mut": 8,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs0 0x047c, bus shows cs0 mode 11 12-bit LSB div=1 mosi=0x0000 miso=0x046e",
+   "wall_s": 1.12
+  },
+  {
+   "mut": 8,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs2 0x0005, bus shows cs2 mode 11 4-bit MSB div=1 mosi=0x000f miso=0x000f",
+   "wall_s": 7.59
+  },
+  {
+   "mut": 9,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 9,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 3.57
+  },
+  {
+   "mut": 9,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 1.07
+  },
+  {
+   "mut": 9,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 8.09
+  },
+  {
+   "mut": 10,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 10,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs1 0x0578, bus shows cs1 mode 00 11-bit LSB div=32 mosi=0x06a8 miso=0x044f",
+   "wall_s": 3.93
+  },
+  {
+   "mut": 10,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs1 0x0143, bus shows cs1 mode 00 13-bit LSB div=26 mosi=0x0285 miso=0x0ee1",
+   "wall_s": 1.32
+  },
+  {
+   "mut": 10,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs1 0x0005, bus shows cs1 mode 00 4-bit LSB div=22 mosi=0x000a miso=0x000c",
+   "wall_s": 8.39
+  },
+  {
+   "mut": 11,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 11,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x003c, bus shows cs1 mode 00 11-bit LSB div=32 mosi=0x0578 miso=0x044f",
+   "wall_s": 3.57
+  },
+  {
+   "mut": 11,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x021d, bus shows cs1 mode 00 13-bit LSB div=26 mosi=0x0143 miso=0x0ee1",
+   "wall_s": 1.12
+  },
+  {
+   "mut": 7,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 48.0
+  },
+  {
+   "mut": 12,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 12,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x089e, bus shows cs1 mode 00 11-bit LSB div=32 mosi=0x0578 miso=0x044f",
+   "wall_s": 3.62
+  },
+  {
+   "mut": 11,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x0000, bus shows cs1 mode 00 4-bit LSB div=22 mosi=0x0005 miso=0x000c",
+   "wall_s": 7.73
+  },
+  {
+   "mut": 12,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x1dc2, bus shows cs1 mode 00 13-bit LSB div=26 mosi=0x0143 miso=0x0ee1",
+   "wall_s": 1.22
+  },
+  {
+   "mut": 13,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 13,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs1 0xaab4, bus shows cs1 mode 11 16-bit MSB div=32 mosi=0xb400 miso=0xd199",
+   "wall_s": 3.62
+  },
+  {
+   "mut": 13,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs3 0x00aa, bus shows cs3 mode 01 9-bit MSB div=6 mosi=0x0154 miso=0x0123",
+   "wall_s": 1.12
+  },
+  {
+   "mut": 12,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x0018, bus shows cs1 mode 00 4-bit LSB div=22 mosi=0x0005 miso=0x000c",
+   "wall_s": 7.73
+  },
+  {
+   "mut": 14,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x9923, bus shows cs0 mode 00 8-bit MSB div=4 mosi=0x0073 miso=0x0023",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 14,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0xeee1, bus shows cs3 mode 01 15-bit MSB div=31 mosi=0x0000 miso=0x6ee1",
+   "wall_s": 3.72
+  },
+  {
+   "mut": 14,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x47fc, bus shows cs3 mode 01 9-bit MSB div=6 mosi=0x01ff miso=0x01fc",
+   "wall_s": 1.27
+  },
+  {
+   "mut": 13,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs0 0x000c, bus shows cs0 mode 00 4-bit MSB div=9 mosi=0x0001 miso=0x0009",
+   "wall_s": 7.93
+  },
+  {
+   "mut": 15,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x00b4, bus shows cs0 mode 00 8-bit MSB div=4 mosi=0x00b4 miso=0x0099",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 15,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0xaab4, bus shows cs1 mode 11 16-bit MSB div=32 mosi=0xaab4 miso=0xd199",
+   "wall_s": 3.87
+  },
+  {
+   "mut": 15,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x00aa, bus shows cs3 mode 01 9-bit MSB div=6 mosi=0x00aa miso=0x0123",
+   "wall_s": 1.12
+  },
+  {
+   "mut": 14,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x0935, bus shows cs2 mode 01 4-bit MSB div=14 mosi=0x000c miso=0x0005",
+   "wall_s": 8.13
+  },
+  {
+   "mut": 16,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: rx_valid with 0x004c, but no word was on the bus",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 16,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: rx_valid with 0x68cc, but no word was on the bus",
+   "wall_s": 3.82
+  },
+  {
+   "mut": 16,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: rx_valid with 0x0091, but no word was on the bus",
+   "wall_s": 1.12
+  },
+  {
+   "mut": 15,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x000c, bus shows cs0 mode 00 4-bit MSB div=9 mosi=0x000c miso=0x0009",
+   "wall_s": 8.39
+  },
+  {
+   "mut": 17,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.26
+  },
+  {
+   "mut": 17,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: rx_valid with 0x68cc, but no word was on the bus",
+   "wall_s": 4.07
+  },
+  {
+   "mut": 17,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: rx_valid with 0x1df0, but no word was on the bus",
+   "wall_s": 1.17
+  },
+  {
+   "mut": 16,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPIMON: chip select released after 6 SCLK edges of a 4-bit word",
+   "wall_s": 8.03
+  },
+  {
+   "mut": 18,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_CS: chip select released after 1 word(s), before tx_last",
+   "wall_s": 0.26
+  },
+  {
+   "mut": 18,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_CS: chip select released after 1 word(s), before tx_last",
+   "wall_s": 4.93
+  },
+  {
+   "mut": 17,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPIMON: chip select released after 30 SCLK edges of a 16-bit word",
+   "wall_s": 8.44
+  },
+  {
+   "mut": 18,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_CS: chip select released after 1 word(s), before tx_last",
+   "wall_s": 1.37
+  },
+  {
+   "mut": 18,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_CS: chip select released after 1 word(s), before tx_last",
+   "wall_s": 10.54
+  },
+  {
+   "mut": 19,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 30.0
+  },
+  {
+   "mut": 19,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 35.96
+  },
+  {
+   "mut": 19,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 30.0
+  },
+  {
+   "mut": 20,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.27
+  },
+  {
+   "mut": 20,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs3 0x0000, bus shows cs1 mode 01 15-bit MSB div=31 mosi=0x0000 miso=0x6ee1",
+   "wall_s": 5.13
+  },
+  {
+   "mut": 20,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs3 0x00aa, bus shows cs1 mode 01 9-bit MSB div=6 mosi=0x00aa miso=0x0123",
+   "wall_s": 1.42
+  },
+  {
+   "mut": 20,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs2 0x000c, bus shows cs0 mode 01 4-bit MSB div=14 mosi=0x000c miso=0x0005",
+   "wall_s": 9.24
+  },
+  {
+   "mut": 21,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPI_IF: more than one chip select is low",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 21,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPI_IF: more than one chip select is low",
+   "wall_s": 6.08
+  },
+  {
+   "mut": 21,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPI_IF: more than one chip select is low",
+   "wall_s": 1.57
+  },
+  {
+   "mut": 19,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 48.0
+  },
+  {
+   "mut": 22,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs0 0x0052, bus shows cs0 mode 00 8-bit MSB div=4 mosi=0x00a9 miso=0x0012",
+   "wall_s": 0.26
+  },
+  {
+   "mut": 21,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPI_IF: more than one chip select is low",
+   "wall_s": 12.35
+  },
+  {
+   "mut": 22,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs2 0x0010, bus shows cs2 mode 00 10-bit LSB div=21 mosi=0x0021 miso=0x02f6",
+   "wall_s": 1.32
+  },
+  {
+   "mut": 22,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs1 0x4673, bus shows cs1 mode 11 16-bit MSB div=32 mosi=0x8ce6 miso=0x6523",
+   "wall_s": 4.51
+  },
+  {
+   "mut": 23,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs0 0x0073, bus shows cs0 mode 00 8-bit MSB div=4 mosi=0x00ce miso=0x0023",
+   "wall_s": 0.26
+  },
+  {
+   "mut": 23,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs1 0x4673, bus shows cs1 mode 11 16-bit MSB div=32 mosi=0xce62 miso=0x6523",
+   "wall_s": 4.98
+  },
+  {
+   "mut": 23,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs2 0x01e9, bus shows cs2 mode 00 10-bit LSB div=21 mosi=0x025e miso=0x00cb",
+   "wall_s": 1.47
+  },
+  {
+   "mut": 22,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs1 0x0015, bus shows cs1 mode 10 5-bit LSB div=7 mosi=0x000b miso=0x0019",
+   "wall_s": 10.29
+  },
+  {
+   "mut": 24,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs0 0x0073, bus shows cs0 mode 00 8-bit MSB div=4 mosi=0x00e6 miso=0x0023",
+   "wall_s": 0.26
+  },
+  {
+   "mut": 24,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs1 0x4673, bus shows cs1 mode 11 16-bit MSB div=32 mosi=0xe600 miso=0x6523",
+   "wall_s": 4.58
+  },
+  {
+   "mut": 24,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs1 0x0672, bus shows cs1 mode 01 12-bit MSB div=10 mosi=0x0967 miso=0x0f01",
+   "wall_s": 1.47
+  },
+  {
+   "mut": 23,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs2 0x0012, bus shows cs2 mode 11 5-bit MSB div=31 mosi=0x0009 miso=0x0009",
+   "wall_s": 10.1
+  },
+  {
+   "mut": 25,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x003f, bus shows cs0 mode 00 8-bit MSB div=4 mosi=0x00ff miso=0x00fc",
+   "wall_s": 0.26
+  },
+  {
+   "mut": 25,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x998b, bus shows cs1 mode 11 16-bit MSB div=32 mosi=0xaab4 miso=0xd199",
+   "wall_s": 4.68
+  },
+  {
+   "mut": 25,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x10ee, bus shows cs1 mode 00 13-bit LSB div=26 mosi=0x0143 miso=0x0ee1",
+   "wall_s": 1.37
+  },
+  {
+   "mut": 24,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs0 0x001d, bus shows cs0 mode 10 5-bit MSB div=16 mosi=0x001a miso=0x000b",
+   "wall_s": 10.04
+  },
+  {
+   "mut": 26,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPIMON: setup time is 10 clocks, expected          4",
+   "wall_s": 0.32
+  },
+  {
+   "mut": 26,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs2 0x0126, bus shows cs2 mode 00 9-bit LSB div=30 mosi=0x01ba miso=0x0182",
+   "wall_s": 4.93
+  },
+  {
+   "mut": 26,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs0 0x0000, bus shows cs0 mode 01 15-bit LSB div=21 mosi=0x1196 miso=0x6e8f",
+   "wall_s": 1.22
+  },
+  {
+   "mut": 25,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x0003, bus shows cs1 mode 00 4-bit LSB div=22 mosi=0x0005 miso=0x000c",
+   "wall_s": 10.2
+  },
+  {
+   "mut": 27,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x0012, bus shows cs0 mode 00 8-bit MSB div=4 mosi=0x00b4 miso=0x0099",
+   "wall_s": 0.26
+  },
+  {
+   "mut": 27,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x7535, bus shows cs1 mode 11 16-bit MSB div=32 mosi=0xaab4 miso=0xd199",
+   "wall_s": 4.73
+  },
+  {
+   "mut": 27,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x0135, bus shows cs3 mode 01 9-bit MSB div=6 mosi=0x00aa miso=0x0123",
+   "wall_s": 1.32
+  },
+  {
+   "mut": 26,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_TX: MISMATCH: expected cs1 0x0005, bus shows cs2 mode 01 4-bit MSB div=14 mosi=0x000c miso=0x000c",
+   "wall_s": 9.24
+  },
+  {
+   "mut": 28,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: rx_valid with 0x0012, but no word was on the bus",
+   "wall_s": 0.26
+  },
+  {
+   "mut": 28,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: rx_valid with 0x7535, but no word was on the bus",
+   "wall_s": 5.03
+  },
+  {
+   "mut": 28,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: rx_valid with 0x0135, but no word was on the bus",
+   "wall_s": 1.62
+  },
+  {
+   "mut": 27,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: MISMATCH: rx_data=0x0007, bus shows cs0 mode 10 4-bit MSB div=6 mosi=0x0009 miso=0x000b",
+   "wall_s": 10.79
+  },
+  {
+   "mut": 28,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_SPI_RX: rx_valid with 0x0009, but no word was on the bus",
+   "wall_s": 9.85
+  },
+  {
+   "mut": 29,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 30.0
+  },
+  {
+   "mut": 29,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 35.96
+  },
+  {
+   "mut": 29,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 30.0
+  },
+  {
+   "mut": 30,
+   "test": "spi_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPI_IF: outputs are not idle during reset",
+   "wall_s": 0.21
+  },
+  {
+   "mut": 30,
+   "test": "spi_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPI_IF: outputs are not idle during reset",
+   "wall_s": 3.93
+  },
+  {
+   "mut": 30,
+   "test": "spi_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPI_IF: outputs are not idle during reset",
+   "wall_s": 1.32
+  },
+  {
+   "mut": 30,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SPI_IF: outputs are not idle during reset",
+   "wall_s": 8.04
+  },
+  {
+   "mut": 29,
+   "test": "spi_full_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 48.0
+  }
+ ]
+}

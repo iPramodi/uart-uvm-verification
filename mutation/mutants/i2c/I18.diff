@@ -1,0 +1,12 @@
+# I18 [START / STOP] START from idle comes one phase early
+--- a/rtl/i2c_controller.sv
++++ b/rtl/i2c_controller.sv
+@@ -168,7 +168,7 @@
+             bit_idx <= '0;
+             if (state == IDLE) begin
+               div_q <= clk_div;
+-              phase <= 3'd2;               // both lines are high already
++              phase <= 3'd3;               // both lines are high already
+               state <= START;
+             end else begin
+               state <= cmd_start ? START : BITS;

@@ -1,0 +1,12 @@
+# I10 [FSM / control flow] byte ends without an ACK bit
+--- a/rtl/i2c_controller.sv
++++ b/rtl/i2c_controller.sv
+@@ -218,7 +218,7 @@
+               scl_low <= 1'b1;
+               phase   <= '0;
+               bit_idx <= bit_idx + 4'd1;
+-              if (bit_idx == 4'd8) begin
++              if (bit_idx == 4'd7) begin
+                 rsp_valid <= 1'b1;
+                 rsp_data  <= sh;
+                 rsp_nack  <= got_nack;

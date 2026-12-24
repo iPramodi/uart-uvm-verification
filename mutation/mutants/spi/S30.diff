@@ -1,0 +1,12 @@
+# S30 [Reset values] busy during reset
+--- a/rtl/spi_controller.sv
++++ b/rtl/spi_controller.sv
+@@ -115,7 +115,7 @@
+   // ---------------------------------------------------------------------------
+   always_ff @(posedge clk or negedge rst_n) begin
+     if (!rst_n) begin
+-      state    <= IDLE;
++      state    <= GAP;
+       div_cnt  <= '0;
+       edge_cnt <= '0;
+       tx_sh    <= '0;

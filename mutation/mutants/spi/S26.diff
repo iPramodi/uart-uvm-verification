@@ -1,0 +1,12 @@
+# S26 [Handshake / responses] ready during the gap: words offered then are lost
+--- a/rtl/spi_controller.sv
++++ b/rtl/spi_controller.sv
+@@ -72,7 +72,7 @@
+ 
+   logic tick;                // last clock cycle of the current half-period
+   assign tick     = (div_cnt == div_q - 8'd1);
+-  assign tx_ready = (state == IDLE) || (state == NEXT);
++  assign tx_ready = (state == IDLE) || (state == NEXT) || (state == GAP);
+   assign busy     = (state != IDLE);
+ 
+   // ---------------------------------------------------------------------------

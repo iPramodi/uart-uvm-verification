@@ -2,6 +2,7 @@
 """Make the two single files EDA Playground wants (it has no sub-folders).
 
     python3 sim/make_flat.py        ->  eda_playground/design.sv, testbench.sv
+                                        eda_playground/spi/ and i2c/, same two names
 
 design.sv    = the RTL files (UART core + APB register block)
 testbench.sv = uart_if + apb_if + uart_pkg (with every local `include pasted in) + tb_top
@@ -35,3 +36,11 @@ design = "\n\n".join((rtl / f).read_text() for f in ("uart_tx.sv", "uart_rx.sv",
 bench = "\n\n".join(inline(tb / f) for f in ("uart_if.sv", "apb/apb_if.sv", "uart_pkg.sv", "tb_top.sv"))
 (out / "testbench.sv").write_text("`timescale 1ns/1ps\n" + bench + "\n")
 print("wrote", out / "design.sv", "and", out / "testbench.sv")
+
+# SPI and I2C: one design file and one bench each
+for name in ("spi", "i2c"):
+    (out / name).mkdir(exist_ok=True)
+    (out / name / "design.sv").write_text("`timescale 1ns/1ps\n" + (rtl / f"{name}_controller.sv").read_text())
+    bench = "\n\n".join(inline(tb / name / f) for f in (f"{name}_if.sv", f"{name}_pkg.sv", f"tb_top_{name}.sv"))
+    (out / name / "testbench.sv").write_text("`timescale 1ns/1ps\n" + bench + "\n")
+    print("wrote", out / name / "design.sv", "and", out / name / "testbench.sv")

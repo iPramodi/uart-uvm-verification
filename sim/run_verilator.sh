@@ -13,7 +13,8 @@
 #   REBUILD=1 ./run_verilator.sh ...             # force a fresh compile
 #   WAVES=1   ./run_verilator.sh ...             # build with a VCD dump
 #   BUILD_ONLY=1 ./run_verilator.sh apb_uart_smoke_test   # just build that bench
-# Tests named apb_* use tb_top_apb (UART behind APB registers), others tb_top.
+# Tests named apb_* use tb_top_apb (UART behind APB registers), spi_* tb_top_spi,
+# i2c_* tb_top_i2c, others tb_top.
 # =============================================================================
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -33,9 +34,16 @@ command -v verilator >/dev/null || { echo "verilator not found (pip install veri
 : "${UVM_HOME:?Set UVM_HOME to the UVM src folder (the one containing uvm_pkg.sv)}"
 
 # Tests named apb_* run on the SoC-style bench (UART behind APB registers),
-# everything else on the block-level bench. Each top has its own build folder.
+# spi_* and i2c_* on their own benches, everything else on the block-level UART
+# bench. Each top has its own build folder.
 # (obj_dir/ is kept for the block-level bench: ../mutation/ relies on it.)
-if [[ "$TEST" == apb_* ]]; then TOP=tb_top_apb; OBJ=obj_apb; else TOP=tb_top; OBJ=obj_dir; fi
+FILES=files.f
+case "$TEST" in
+  apb_*) TOP=tb_top_apb; OBJ=obj_apb ;;
+  spi_*) TOP=tb_top_spi; OBJ=obj_spi; FILES=files_spi.f ;;
+  i2c_*) TOP=tb_top_i2c; OBJ=obj_i2c; FILES=files_i2c.f ;;
+  *)     TOP=tb_top;     OBJ=obj_dir ;;
+esac
 
 EXTRA_DEFS=()
 [[ "${WAVES:-0}" == "1" ]] && EXTRA_DEFS+=(+define+DUMP_VCD --trace)
@@ -48,7 +56,7 @@ if [[ "${REBUILD:-0}" == "1" || ! -x $OBJ/V$TOP ]]; then
     -CFLAGS "-std=c++20 -fcoroutines -O1" \
     +define+UVM_NO_DPI \
     +incdir+"$UVM_HOME" "$UVM_HOME/uvm_pkg.sv" \
-    -f files.f "${EXTRA_DEFS[@]}" \
+    -f "$FILES" "${EXTRA_DEFS[@]}" \
     ${VFLAGS:-} -o "V$TOP" 2>&1 | grep -v -E '^\s*$' | grep -E '%Error|%Warning-(WIDTH|CASE|LATCH|MULTIDRIVEN)|^=' || true
   [[ -x $OBJ/V$TOP ]] || { echo "BUILD FAILED"; exit 1; }
 fi

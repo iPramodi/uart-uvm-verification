@@ -1,0 +1,12 @@
+# I20 [START / STOP] repeated START does not release SDA (it is released already)
+--- a/rtl/i2c_controller.sv
++++ b/rtl/i2c_controller.sv
+@@ -179,7 +179,7 @@
+         // ----- (repeated) START: SDA falls while SCL is high -----
+         START: if (tick) begin
+           case (phase)
+-            3'd0: sda_low <= 1'b0;
++            3'd0: sda_low <= sda_low;
+             3'd1: scl_low <= 1'b0;
+             3'd3: begin
+               if (!sda_s) begin            // somebody else was faster

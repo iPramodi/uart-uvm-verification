@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-run_mutation.py - mutation testing ("bug planting") for the UART UVM testbench.
+run_mutation.py - mutation testing ("bug planting") for the UART, SPI and I2C benches.
 
 What it does
   1. Copies rtl/, tb/ and sim/ into a scratch work folder. The original RTL is
@@ -8,9 +8,9 @@ What it does
   2. Plants every bug from mutants.py into the COPIED RTL as a "mutant schema":
      each bug sits behind a runtime switch, e.g.
          assign bit_done = (MUT == 1) ? (baud_cnt == cpb_q) : (baud_cnt == cpb_q - 16'd1);
-     so ONE Verilator build holds all 81 buggy designs, and `+MUT=<n>` on the
+     so ONE Verilator build holds all the buggy designs, and `+MUT=<n>` on the
      command line picks which bug is active (+MUT=0 = the original design).
-     This avoids 81 separate ~80 s UVM builds.
+     This avoids one separate ~80 s UVM build per bug.
   3. Also writes each bug as a normal one-bug patch (mutants/Mxx.diff) so you can
      read exactly what changed, or apply it to a fresh copy of the RTL and run it
      on any simulator.
@@ -22,9 +22,11 @@ Usage
   export UVM_HOME=/path/to/uvm-core/src   # and verilator on PATH
   python3 run_mutation.py                 # everything, seed 1
   python3 run_mutation.py --jobs 4 --seed 2 --only M05,M44
+  python3 run_mutation.py --bench spi     # the SPI controller instead (or: i2c)
   python3 run_mutation.py --no-build      # reuse the last build in the work folder
 
 Output (next to this script): results/results.csv, results/results.json, mutants/*.diff
+(for --bench spi and i2c: results/<bench>/ and mutants/<bench>/)
 """
 import argparse, csv, difflib, json, os, re, shutil, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -32,7 +34,13 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from mutants import M  # noqa: E402
+from mutants_spi_i2c import SPI, I2C  # noqa: E402
 
+BIN = "./obj_dir/Vtb_top"      # changed by --bench
+SERIAL = {                     # bench -> bugs, tests
+    "spi": (SPI, ["spi_smoke_test", "spi_random_test", "spi_reset_test", "spi_full_test"]),
+    "i2c": (I2C, ["i2c_smoke_test", "i2c_random_test", "i2c_arb_test", "i2c_reset_test", "i2c_full_test"]),
+}
 TESTS = ["uart_smoke_test", "uart_random_test", "uart_error_test", "uart_full_test",
          "uart_reset_test"]
 
@@ -136,7 +144,7 @@ ERR_RE = re.compile(r"^(UVM_ERROR|UVM_FATAL)\s+(\S+)\s+@\s+(\d+):\s+\S+\s+\[([^\
 
 def run_one(sim_dir, mut, test, seed, timeout, logdir):
     log = os.path.join(logdir, f"M{mut:02d}_{test}_s{seed}.log")
-    cmd = ["./obj_dir/Vtb_top", f"+UVM_TESTNAME={test}", f"+verilator+seed+{seed}",
+    cmd = [BIN, f"+UVM_TESTNAME={test}", f"+verilator+seed+{seed}",
            f"+MUT={mut}", "+UVM_MAX_QUIT_COUNT=1"]
     t0 = time.time()
     status, first = "FAIL", ""
@@ -163,30 +171,39 @@ def run_one(sim_dir, mut, test, seed, timeout, logdir):
 
 
 def main():
+    global M, BIN
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", default=os.path.dirname(HERE), help="uart_uvm folder (read only)")
-    ap.add_argument("--work", default="/tmp/uart_mutation_work")
+    ap.add_argument("--bench", choices=["uart", "spi", "i2c"], default="uart")
+    ap.add_argument("--work", help="scratch folder, default /tmp/<bench>_mutation_work")
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2)))
     ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--tests", default=",".join(TESTS))
+    ap.add_argument("--tests", help="comma list, default: every test of the bench")
     ap.add_argument("--only", default="", help="comma list of mutant ids, e.g. M03,M10")
     ap.add_argument("--no-build", action="store_true")
-    ap.add_argument("--out", default=os.path.join(HERE, "results"))
+    ap.add_argument("--out")
     a = ap.parse_args()
 
-    tests = a.tests.split(",")
+    tests, sub = TESTS, ""
+    if a.bench != "uart":
+        M, tests = SERIAL[a.bench]
+        BIN, sub = f"./obj_{a.bench}/Vtb_top_{a.bench}", a.bench
+    if a.tests:
+        tests = a.tests.split(",")
+    a.work = a.work or f"/tmp/{a.bench}_mutation_work"
+    a.out = a.out or os.path.join(HERE, "results", sub)
     sim = os.path.join(a.work, "sim")
     if not a.no_build:
         if os.path.isdir(a.work):
             shutil.rmtree(a.work)
         for d in ("rtl", "tb", "sim"):
             shutil.copytree(os.path.join(a.src, d), os.path.join(a.work, d),
-                            ignore=shutil.ignore_patterns("obj_dir", "logs_*", "*.vcd"))
-        plant(os.path.join(a.src, "rtl"), os.path.join(a.work, "rtl"), os.path.join(HERE, "mutants"))
+                            ignore=shutil.ignore_patterns("obj_*", "logs_*", "*.vcd"))
+        plant(os.path.join(a.src, "rtl"), os.path.join(a.work, "rtl"), os.path.join(HERE, "mutants", sub))
         print("building the mutant-schema design once (Verilator, ~1-2 min) ...", flush=True)
-        r = subprocess.run(["bash", "run_verilator.sh", "uart_smoke_test", "1"], cwd=sim,
+        r = subprocess.run(["bash", "run_verilator.sh", tests[0], "1"], cwd=sim,
                            env=dict(os.environ, REBUILD="1"), capture_output=True, text=True)
-        if not os.path.exists(os.path.join(sim, "obj_dir", "Vtb_top")):
+        if not os.path.exists(os.path.join(sim, BIN)):
             print(r.stdout[-4000:], r.stderr[-4000:]); raise SystemExit("build failed")
 
     logdir = os.path.join(a.work, "logs")

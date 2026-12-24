@@ -1,0 +1,386 @@
+// =============================================================================
+// I2C bus agent  -  everything on the two wires: a target device, a rival
+//                   controller, and the monitor that decodes and measures the bus
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// Target driver: a device that acknowledges its addresses, takes written bytes,
+// sends bytes when read, and stretches the clock. Reactive: it follows SCL/SDA
+// and takes one i2c_tgt_item per byte.
+// -----------------------------------------------------------------------------
+class i2c_tgt_driver extends uvm_driver #(i2c_tgt_item);
+  `uvm_component_utils(i2c_tgt_driver)
+
+  typedef enum {T_IGNORE, T_ADDR, T_RECV, T_SEND} state_e;
+
+  virtual i2c_if vif;
+  state_e      state;
+  int unsigned n_bits;       // SCL rises since the byte began
+  bit [7:0]    sh;
+  bit          ack_level;    // SDA during the 9th clock
+  int          sda_wait;     // clocks until next_low goes on SDA, -1 = nothing to do
+  bit          next_low;
+  int unsigned stretch_left;
+
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+  endfunction
+
+  function void build_phase(uvm_phase phase);
+    super.build_phase(phase);
+    if (!uvm_config_db#(virtual i2c_if)::get(this, "", "vif", vif))
+      `uvm_fatal("NOVIF", "i2c_tgt_driver: no virtual interface 'vif' in config_db")
+  endfunction
+
+  task run_phase(uvm_phase phase);
+    bit p_scl = 1, p_sda = 1, scl, sda;
+    release_bus();
+    vif.wait_reset_done();
+    forever begin
+      @(negedge vif.clk);
+      if (!vif.rst_n) begin
+        release_bus();
+        p_scl = 1;
+        p_sda = 1;
+        continue;
+      end
+      scl = vif.scl;
+      sda = vif.sda;
+      if (p_scl && scl && p_sda && !sda) begin          // START
+        state  = T_ADDR;
+        n_bits = 0;
+        next_item();
+      end
+      else if (p_scl && scl && !p_sda && sda)           // STOP
+        state = T_IGNORE;
+      else if (!p_scl && scl) begin                     // SCL rises: sample
+        n_bits++;
+        if (n_bits <= 8) sh = {sh[6:0], sda};
+        else             ack_level = sda;
+      end
+      else if (p_scl && !scl && state != T_IGNORE)      // SCL falls: next bit
+        scl_fell();
+
+      if (sda_wait == 0) vif.tgt_sda_low = next_low;
+      if (sda_wait >= 0) sda_wait--;
+      if (stretch_left > 0) begin
+        stretch_left--;
+        vif.tgt_scl_low = (stretch_left > 0);
+      end
+      p_scl = scl;
+      p_sda = sda;
+    end
+  endtask
+
+  function void release_bus();
+    state           = T_IGNORE;
+    sda_wait        = -1;
+    stretch_left    = 0;
+    vif.tgt_scl_low = 1'b0;
+    vif.tgt_sda_low = 1'b0;
+  endfunction
+
+  task next_item();
+    i2c_tgt_item t;
+    seq_item_port.try_next_item(t);
+    if (t != null) begin
+      req = t;
+      seq_item_port.item_done();
+    end
+    else if (req == null) req = i2c_tgt_item::type_id::create("dflt");
+  endtask
+
+  function void drive_sda(bit low);
+    next_low = low;
+    // "late" is the last clock before a controller may let SCL rise
+    sda_wait = req.late ? 2 * vif.bus_div - 3 : 0;
+  endfunction
+
+  task scl_fell();
+    if (n_bits == 9) begin                              // byte finished
+      n_bits = 0;
+      case (state)
+        T_ADDR:  state = !i2c_addr_exists(sh[7:1]) ? T_IGNORE : (sh[0] ? T_SEND : T_RECV);
+        T_RECV:  if (ack_level) state = T_IGNORE;
+        T_SEND:  if (ack_level) state = T_IGNORE;       // controller said NACK
+        default: ;
+      endcase
+      next_item();
+      if (state == T_IGNORE) drive_sda(1'b0);
+    end
+    if (state == T_IGNORE) return;
+
+    if (n_bits == 8)                                    // the ACK bit
+      case (state)
+        T_ADDR:  drive_sda(i2c_addr_exists(sh[7:1]));
+        T_RECV:  drive_sda(!req.nack);
+        default: drive_sda(1'b0);                       // the controller answers
+      endcase
+    else if (state == T_SEND) drive_sda(!req.rdata[7 - n_bits]);
+    else                      drive_sda(1'b0);
+
+    if (req.stretch && req.stretch_bit == n_bits) begin
+      stretch_left    = req.stretch_clks;
+      vif.tgt_scl_low = 1'b1;
+    end
+  endtask
+endclass
+
+// -----------------------------------------------------------------------------
+// Rival driver: a second controller that starts a transfer at the same time as
+// the DUT. It follows the arbitration rules: when it sends 1 and sees 0 it backs
+// off. If it wins, the DUT has to go quiet, and the rival clocks the rest of its
+// address byte (plus one data byte if it is reading) and sends a STOP.
+// -----------------------------------------------------------------------------
+class i2c_riv_driver extends uvm_driver #(i2c_riv_item);
+  `uvm_component_utils(i2c_riv_driver)
+
+  virtual i2c_if vif;
+  int unsigned n_won, n_backed_off;
+  int unsigned q;            // phase length
+  bit          own_clock;    // nobody else is clocking any more: we won
+  bit          p_busy;
+
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+  endfunction
+
+  function void build_phase(uvm_phase phase);
+    super.build_phase(phase);
+    if (!uvm_config_db#(virtual i2c_if)::get(this, "", "vif", vif))
+      `uvm_fatal("NOVIF", "i2c_riv_driver: no virtual interface 'vif' in config_db")
+  endfunction
+
+  task run_phase(uvm_phase phase);
+    vif.riv_scl_low = 1'b0;
+    vif.riv_sda_low = 1'b0;
+    vif.riv_active  = 1'b0;
+    vif.wait_reset_done();
+    forever begin
+      seq_item_port.get_next_item(req);
+      repeat (req.skip + 1) wait_dut_starts();
+      attack(req);
+      seq_item_port.item_done();
+    end
+  endtask
+
+  task wait_dut_starts();
+    p_busy = vif.busy;
+    forever begin
+      @(negedge vif.clk);
+      if (vif.busy && !p_busy) return;
+      p_busy = vif.busy;
+    end
+  endtask
+
+  // Wait until SCL is low. If it stays high much longer than a bit needs, the
+  // DUT has gone: pull it low ourselves from now on.
+  task wait_scl_low();
+    int unsigned n = 0;
+    while (vif.scl) begin
+      @(negedge vif.clk);
+      n++;
+      if (n > 3 * q + 8) own_clock = 1;
+      if (own_clock && n >= 2 * q) vif.riv_scl_low = 1'b1;
+    end
+  endtask
+
+  // Finish the low half of a bit, then wait for SCL high (a target may stretch).
+  task wait_scl_high();
+    if (own_clock) begin
+      repeat (2 * q - 1) @(negedge vif.clk);
+      vif.riv_scl_low = 1'b0;
+    end
+    while (!vif.scl) @(negedge vif.clk);
+  endtask
+
+  task attack(i2c_riv_item t);
+    bit [7:0] b;
+    q         = vif.bus_div;
+    own_clock = 0;
+    for (int i = 0; i < 8; i++)
+      if (i < t.differ_at)       b[7 - i] = vif.first_byte[7 - i];
+      else if (i == t.differ_at) b[7 - i] = !vif.first_byte[7 - i];
+      else if (i == 7)           b[7 - i] = 1'b0;                // write
+      else                       b[7 - i] = t.rest[7 - i];
+    vif.riv_active = 1'b1;
+
+    // START, at our own time or together with the DUT's
+    for (int unsigned n = 0; n < t.start_delay && vif.sda; n++) @(negedge vif.clk);
+    vif.riv_sda_low = 1'b1;
+
+    // address byte + ACK; if it was a read, 9 more clocks for one byte + NACK
+    for (int i = 0; i < (b[0] ? 18 : 9); i++) begin
+      wait_scl_low();
+      @(negedge vif.clk);
+      vif.riv_sda_low = (i < 8) ? !b[7 - i] : 1'b0;
+      wait_scl_high();
+      if (i < 8 && b[7 - i] && !vif.sda) begin                   // the DUT wins
+        vif.riv_scl_low = 1'b0;
+        vif.riv_active  = 1'b0;
+        n_backed_off++;
+        return;
+      end
+    end
+
+    wait_scl_low();                                              // STOP
+    @(negedge vif.clk);
+    vif.riv_sda_low = 1'b1;
+    wait_scl_high();
+    repeat (2 * q) @(negedge vif.clk);
+    vif.riv_sda_low = 1'b0;
+    n_won++;
+    @(negedge vif.clk);
+    vif.riv_active = 1'b0;
+  endtask
+endclass
+
+// -----------------------------------------------------------------------------
+// Bus monitor: decodes START, bytes and STOP, and checks the bus timing in units
+// of the phase length q (skipped while the rival is pulling the lines as well).
+// -----------------------------------------------------------------------------
+class i2c_bus_monitor extends uvm_monitor;
+  `uvm_component_utils(i2c_bus_monitor)
+
+  virtual i2c_if vif;
+  uvm_analysis_port #(i2c_ev) ap;
+
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+    ap = new("ap", this);
+  endfunction
+
+  function void build_phase(uvm_phase phase);
+    super.build_phase(phase);
+    if (!uvm_config_db#(virtual i2c_if)::get(this, "", "vif", vif))
+      `uvm_fatal("NOVIF", "i2c_bus_monitor: no virtual interface 'vif' in config_db")
+  endfunction
+
+  function void check_time(string what, int unsigned got, int unsigned lo, int unsigned hi);
+    if (got < lo || got > hi)
+      `uvm_error("I2CMON", $sformatf("%s is %0d clocks, allowed %0d to %0d", what, got, lo, hi))
+  endfunction
+
+  task run_phase(uvm_phase phase);
+    localparam int unsigned ANY = 32'hFFFF_FFFF;
+    i2c_ev       ev;
+    bit          p_scl = 1, p_sda = 1, scl, sda, skip = 0;
+    bit          in_xfer = 0;
+    bit          tgt_held = 0;         // the target pulled SCL during this low time
+    int unsigned n_bits = 0;           // SCL rises since START or the last byte
+    bit [8:0]    sh, dut_low, stretched = 0;
+    int unsigned t_scl = 100000, t_sda = 100000;       // clocks since the last change
+    int unsigned q = 4;
+    vif.wait_reset_done();
+    forever begin
+      @(posedge vif.clk);
+      t_scl++;
+      t_sda++;
+      if (!vif.rst_n) begin
+        p_scl   = 1;
+        p_sda   = 1;
+        in_xfer = 0;
+        n_bits  = 0;
+        t_scl   = 100000;
+        t_sda   = 100000;
+        continue;
+      end
+      scl = vif.scl;
+      sda = vif.sda;
+      if (vif.riv_active) skip = 1;
+
+      if (p_scl && scl && p_sda != sda) begin           // --- START or STOP
+        if (n_bits > 1)
+          `uvm_error("I2CMON", $sformatf("SDA changed while SCL was high, in bit %0d of a byte", n_bits))
+        ev = i2c_ev::type_id::create("ev");
+        ev.kind     = sda ? EV_STOP : EV_START;
+        ev.repeated = in_xfer;
+        if (!sda && !in_xfer) q = vif.bus_div;
+        if (!skip) begin
+          if (sda)          check_time("STOP setup time",           t_scl, 2*q, 2*q + 4);
+          else if (in_xfer) check_time("repeated START setup time", t_scl, 2*q, 2*q + 4);
+          else              check_time("bus free time",             t_sda, 2*q, ANY);
+        end
+        in_xfer   = !sda;
+        n_bits    = 0;
+        stretched = 0;
+        skip      = vif.riv_active;
+        ap.write(ev);
+      end
+      else if (!p_scl && scl) begin                     // --- SCL rises: a bit
+        if (!skip) check_time("SCL low time", t_scl, 2*q,
+                              (tgt_held || n_bits == 0) ? ANY : 2*q);
+        if (t_scl > 2*q && tgt_held) stretched[n_bits] = 1;
+        sh      = {sh[7:0], sda};
+        dut_low = {dut_low[7:0], vif.dut_sda_low};
+        n_bits++;
+        if (n_bits == 9) begin
+          ev = i2c_ev::type_id::create("ev");
+          ev.kind      = EV_BYTE;
+          ev.data      = sh[8:1];
+          ev.nack      = sh[0];
+          ev.clk_div   = q;
+          ev.stretched = stretched;
+          ev.dut_low   = dut_low;
+          n_bits       = 0;
+          stretched    = 0;
+          ap.write(ev);
+        end
+        tgt_held = 0;
+        skip     = vif.riv_active;
+      end
+      else if (p_scl && !scl) begin                     // --- SCL falls
+        if (!skip) begin
+          if (t_sda < t_scl) check_time("START hold time", t_sda, 2*q, 2*q);
+          else               check_time("SCL high time",   t_scl, 2*q, 2*q + 4);
+        end
+        skip = vif.riv_active;
+      end
+      if (!scl && vif.tgt_scl_low) tgt_held = 1;
+
+      if (vif.arb_lost) begin
+        ev = i2c_ev::type_id::create("ev");
+        ev.kind    = EV_LOST;
+        ev.lost_at = int'(n_bits) - 1;
+        ap.write(ev);
+      end
+
+      if (scl != p_scl) t_scl = 0;
+      if (sda != p_sda) t_sda = 0;
+      p_scl = scl;
+      p_sda = sda;
+    end
+  endtask
+endclass
+
+class i2c_bus_agent extends uvm_agent;
+  `uvm_component_utils(i2c_bus_agent)
+
+  uvm_sequencer #(i2c_tgt_item) tgt_sqr;
+  uvm_sequencer #(i2c_riv_item) riv_sqr;
+  i2c_tgt_driver                tgt_drv;
+  i2c_riv_driver                riv_drv;
+  i2c_bus_monitor               mon;
+
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+  endfunction
+
+  function void build_phase(uvm_phase phase);
+    super.build_phase(phase);
+    mon = i2c_bus_monitor::type_id::create("mon", this);
+    if (get_is_active() == UVM_ACTIVE) begin
+      tgt_sqr = uvm_sequencer#(i2c_tgt_item)::type_id::create("tgt_sqr", this);
+      riv_sqr = uvm_sequencer#(i2c_riv_item)::type_id::create("riv_sqr", this);
+      tgt_drv = i2c_tgt_driver::type_id::create("tgt_drv", this);
+      riv_drv = i2c_riv_driver::type_id::create("riv_drv", this);
+    end
+  endfunction
+
+  function void connect_phase(uvm_phase phase);
+    if (get_is_active() == UVM_ACTIVE) begin
+      tgt_drv.seq_item_port.connect(tgt_sqr.seq_item_export);
+      riv_drv.seq_item_port.connect(riv_sqr.seq_item_export);
+    end
+  endfunction
+endclass

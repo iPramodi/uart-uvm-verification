@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Regression runner + dashboard generator for the UART UVM benches.
+"""Regression runner + dashboard generator for the UART, SPI and I2C UVM benches.
 
     python3 regress.py                          # nightly suite, seeds 1-3
     python3 regress.py --suite smoke --seeds 1  # quick check (CI on every push)
     python3 regress.py --tests uart_full_test,apb_uart_full_test --seeds 5
     python3 regress.py --report-only            # rebuild the dashboard from old logs
 
-Builds each testbench once (tb_top and/or tb_top_apb, one after the other:
-a Verilator UVM build needs a lot of memory), runs every test x seed in
+Builds each testbench once (tb_top, tb_top_apb, tb_top_spi, tb_top_i2c, one
+after the other: a Verilator UVM build needs a lot of memory), runs every test x seed in
 parallel, then writes into --out (default regress_out/):
 
     index.html     the dashboard: pass/fail matrix, coverage per covergroup,
@@ -39,41 +39,49 @@ ROOT = SIM.parent
 PLAN = ROOT / "plan" / "testplan.toml"
 
 SUITES = {
-    "smoke": ["uart_smoke_test", "apb_reg_hw_reset_test", "apb_uart_smoke_test"],
+    "smoke": ["uart_smoke_test", "apb_reg_hw_reset_test", "apb_uart_smoke_test",
+              "spi_smoke_test", "i2c_smoke_test"],
     "nightly": [
         "uart_smoke_test", "uart_random_test", "uart_error_test", "uart_full_test",
         "uart_reset_test",
         "apb_reg_hw_reset_test", "apb_reg_bit_bash_test", "apb_reg_access_test",
         "apb_uart_smoke_test", "apb_uart_random_test", "apb_uart_full_test",
+        "spi_smoke_test", "spi_random_test", "spi_reset_test", "spi_full_test",
+        "i2c_smoke_test", "i2c_random_test", "i2c_arb_test", "i2c_reset_test", "i2c_full_test",
     ],
 }
 
 
-def top_for(test: str) -> str:
-    return "tb_top_apb" if test.startswith("apb_") else "tb_top"
+# test-name prefix -> top module, build folder (same as run_verilator.sh), a quick
+# test to build with, name on the dashboard
+BENCHES = {
+    "apb_": ("tb_top_apb", "obj_apb", "apb_uart_smoke_test", "UART, APB + RAL"),
+    "spi_": ("tb_top_spi", "obj_spi", "spi_smoke_test", "SPI"),
+    "i2c_": ("tb_top_i2c", "obj_i2c", "i2c_smoke_test", "I2C"),
+    "uart_": ("tb_top", "obj_dir", "uart_smoke_test", "UART, block"),
+}
 
 
-def binary(top: str) -> str:          # same folders as run_verilator.sh
-    return f"obj_apb/V{top}" if top == "tb_top_apb" else f"obj_dir/V{top}"
+def bench(test: str) -> tuple[str, str, str, str]:
+    return next((b for pre, b in BENCHES.items() if test.startswith(pre)), BENCHES["uart_"])
 
 
 # ---------------------------------------------------------------------------
 # build + run
 # ---------------------------------------------------------------------------
-def build(tops: list[str], rebuild: bool) -> None:
-    for top in tops:
-        probe = "apb_uart_smoke_test" if top == "tb_top_apb" else "uart_smoke_test"
+def build(benches: list[tuple], rebuild: bool) -> None:
+    for top, obj, probe, _ in benches:
         env = dict(os.environ, BUILD_ONLY="1", REBUILD="1" if rebuild else "0")
         print(f"[build] {top}", flush=True)
         r = subprocess.run(["bash", "run_verilator.sh", probe], cwd=SIM, env=env)
-        if r.returncode != 0 or not (SIM / binary(top)).exists():
+        if r.returncode != 0 or not (SIM / obj / f"V{top}").exists():
             sys.exit(f"build of {top} failed")
 
 
 def run_one(test: str, seed: int, logdir: pathlib.Path, timeout: int) -> pathlib.Path:
-    top = top_for(test)
+    top, obj = bench(test)[:2]
     log = logdir / f"{test}_{seed}.log"
-    cmd = [f"./{binary(top)}", f"+UVM_TESTNAME={test}", f"+verilator+seed+{seed}"]
+    cmd = [f"./{obj}/V{top}", f"+UVM_TESTNAME={test}", f"+verilator+seed+{seed}"]
     with log.open("w") as f:
         try:
             subprocess.run(cmd, cwd=SIM, stdout=f, stderr=subprocess.STDOUT, timeout=timeout)
@@ -91,6 +99,8 @@ RE_WALL = re.compile(r"walltime ([\d.]+) s")
 RE_SIMT = re.compile(r"\$finish at (\S+)")
 RE_UART = re.compile(r"TX frames matched: (\d+) \| RX frames matched: (\d+)")
 RE_APB = re.compile(r"APB transfers checked : (\d+)")
+RE_SPI = re.compile(r"SPI words matched: (\d+) MOSI, (\d+) MISO")
+RE_I2C = re.compile(r"I2C bytes matched: (\d+)")
 
 
 def parse(log: pathlib.Path) -> dict:
@@ -99,6 +109,7 @@ def parse(log: pathlib.Path) -> dict:
     errs = RE_ERR.findall(text)
     cov = {name: float(v) for name, v in RE_COV.findall(text) if name != "AVERAGE"}
     m_u, m_a = RE_UART.search(text), RE_APB.search(text)
+    m_s, m_i = RE_SPI.search(text), RE_I2C.search(text)
     wall, simt = RE_WALL.search(text), RE_SIMT.search(text)
     return {
         "test": test,
@@ -109,6 +120,8 @@ def parse(log: pathlib.Path) -> dict:
         "coverage": cov,
         "uart_frames": (int(m_u.group(1)) + int(m_u.group(2))) if m_u else 0,
         "apb_transfers": int(m_a.group(1)) if m_a else 0,
+        "spi_words": int(m_s.group(1)) if m_s else 0,
+        "i2c_bytes": int(m_i.group(1)) if m_i else 0,
         "walltime_s": float(wall.group(1)) if wall else None,
         "sim_time": simt.group(1) if simt else "",
         "log": f"logs/{log.name}",
@@ -227,12 +240,14 @@ def write_html(s: dict, out: pathlib.Path) -> None:
     plan_pass = sum(1 for i in plan if i["status"] == "PASS")
     frames = sum(r["uart_frames"] for r in runs)
     apb = sum(r["apb_transfers"] for r in runs)
+    spi = sum(r["spi_words"] for r in runs)
+    i2c = sum(r["i2c_bytes"] for r in runs)
 
     h = [f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>UART UVM regression</title><style>{CSS}</style></head>
+<title>UART / SPI / I2C UVM regression</title><style>{CSS}</style></head>
 <body class="viz-root"><div class="wrap">
-<h1>UART controller verification: regression dashboard</h1>
+<h1>UART, SPI and I2C controller verification: regression dashboard</h1>
 <div class="sub">UVM (IEEE 1800.2) on {e(s['simulator'])} &middot; generated {e(s['generated'])}
 {('&middot; commit <code>' + e(s['commit']) + '</code>') if s['commit'] else ''}</div>
 <div class="tiles">
@@ -241,7 +256,7 @@ def write_html(s: dict, out: pathlib.Path) -> None:
  <div class="tile"><div class="l">Testplan items closed</div><div class="v">{plan_pass}/{len(plan)}</div></div>
  <div class="tile"><div class="l">Covergroups at 100 %</div><div class="v">{n_full}/{len(best)}</div></div>
  <div class="tile"><div class="l">Checked by scoreboards</div><div class="v">{frames:,}</div>
-  <div class="sub">UART frames &middot; plus {apb:,} APB transfers</div></div>
+  <div class="sub">UART frames &middot; plus {apb:,} APB transfers, {spi:,} SPI words, {i2c:,} I2C bytes</div></div>
 </div>
 <h2>Functional coverage (best single run per covergroup)</h2>
 <div class="card"><div class="bars" role="table" aria-label="coverage per covergroup">"""]
@@ -264,10 +279,10 @@ def write_html(s: dict, out: pathlib.Path) -> None:
     # matrix
     h.append('<h2>Tests &times; seeds</h2><div class="card"><table><thead><tr><th>Test</th><th>Bench</th>'
              + "".join(f"<th>seed {sd}</th>" for sd in seeds)
-             + '<th class="num">UART frames</th><th class="num">APB xfers</th><th class="num">CPU s</th></tr></thead><tbody>')
+             + '<th class="num">Frames / words / bytes</th><th class="num">APB xfers</th><th class="num">CPU s</th></tr></thead><tbody>')
     for t in tests:
         rs = [cell[(t, sd)] for sd in seeds if (t, sd) in cell]
-        row = [f"<td><b>{e(t)}</b></td><td class='sub'>{'APB + RAL' if t.startswith('apb_') else 'block'}</td>"]
+        row = [f"<td><b>{e(t)}</b></td><td class='sub'>{e(bench(t)[3])}</td>"]
         for sd in seeds:
             r = cell.get((t, sd))
             if r is None:
@@ -276,19 +291,19 @@ def write_html(s: dict, out: pathlib.Path) -> None:
             b = badge("PASS" if r["passed"] else "FAIL")
             err = "" if r["passed"] else f"<div class='err'>{e(r['first_error'][:140])}</div>"
             row.append(f"<td><a href='{e(r['log'])}'>{b}</a>{err}</td>")
-        row.append(f"<td class='num'>{sum(r['uart_frames'] for r in rs):,}</td>"
+        row.append(f"<td class='num'>{sum(r['uart_frames'] + r['spi_words'] + r['i2c_bytes'] for r in rs):,}</td>"
                    f"<td class='num'>{sum(r['apb_transfers'] for r in rs):,}</td>"
                    f"<td class='num'>{sum(r['walltime_s'] or 0 for r in rs):.0f}</td>")
         h.append("<tr>" + "".join(row) + "</tr>")
     h.append("</tbody></table></div>")
     h.append("<p class='sub'>Coverage is reported per run by the testbench; the bars show the best run "
-             "for each covergroup. Every run also checks SVA protocol assertions on the UART and APB "
+             "for each covergroup. Every run also checks SVA protocol assertions on the "
              "interfaces. Click a result to open its log.</p></div></body></html>")
     (out / "index.html").write_text("\n".join(h))
 
 
 def write_md(s: dict, out: pathlib.Path) -> None:
-    lines = [f"## UART UVM regression: {s['n_pass']}/{s['n_runs']} runs passing", "",
+    lines = [f"## UART / SPI / I2C UVM regression: {s['n_pass']}/{s['n_runs']} runs passing", "",
              "| Test | Seeds passed | First error |", "|---|---|---|"]
     by: dict[str, list[dict]] = {}
     for r in s["runs"]:
@@ -333,7 +348,7 @@ def main() -> int:
         seeds = [int(x) for x in a.seed_list.split(",")] if a.seed_list else list(range(1, a.seeds + 1))
         for old in logdir.glob("*.log"):
             old.unlink()
-        build(sorted({top_for(t) for t in tests}), a.rebuild)
+        build(sorted({bench(t) for t in tests}), a.rebuild)
         jobs = [(t, sd) for t in tests for sd in seeds]
         print(f"[run] {len(jobs)} runs on {a.jobs} workers", flush=True)
         with cf.ThreadPoolExecutor(a.jobs) as ex:

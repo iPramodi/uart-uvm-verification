@@ -1,0 +1,12 @@
+# I27 [Arbitration / bus busy] a 0 from the target looks like a lost arbitration
+--- a/rtl/i2c_controller.sv
++++ b/rtl/i2c_controller.sv
+@@ -122,7 +122,7 @@
+ 
+   // This controller is sending the current bit, and the bit is a 1
+   logic sending_one;
+-  assign sending_one = !read_q && bit_idx != 4'd8 && sh[7];
++  assign sending_one = bit_idx != 4'd8 && sh[7];
+ 
+   // ---------------------------------------------------------------------------
+   always_ff @(posedge clk or negedge rst_n) begin

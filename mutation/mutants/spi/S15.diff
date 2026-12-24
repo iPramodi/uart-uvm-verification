@@ -1,0 +1,12 @@
+# S15 [Data path / bit order] receives its own MOSI
+--- a/rtl/spi_controller.sv
++++ b/rtl/spi_controller.sv
+@@ -168,7 +168,7 @@
+             edge_cnt <= edge_cnt + 5'd1;
+             state    <= SHIFT;
+             if (sample_edge) begin
+-              rx_sh <= {rx_sh[14:0], miso};
++              rx_sh <= {rx_sh[14:0], mosi};
+             end else if (!last_edge) begin        // CPHA=0: nothing left to send
+               mosi  <= tx_sh[15];
+               tx_sh <= tx_sh << 1;

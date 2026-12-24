@@ -1,0 +1,12 @@
+# S19 [FSM / control flow] chip select never released
+--- a/rtl/spi_controller.sv
++++ b/rtl/spi_controller.sv
+@@ -182,7 +182,7 @@
+           if (tick) begin
+             rx_data  <= unalign(rx_sh, lsb_q, len_q);
+             rx_valid <= 1'b1;
+-            if (last_q) begin
++            if (1'b0) begin
+               cs_n  <= 4'hF;
+               state <= GAP;
+             end else begin

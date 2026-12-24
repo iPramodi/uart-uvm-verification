@@ -1,0 +1,12 @@
+# I02 [Bit timing] every phase is one clock too short
+--- a/rtl/i2c_controller.sv
++++ b/rtl/i2c_controller.sv
+@@ -118,7 +118,7 @@
+   // ---------------------------------------------------------------------------
+   logic run, tick;
+   assign run  = (phase != 3'd2) || scl_s;
+-  assign tick = run && (cnt == div_q - 16'd1);
++  assign tick = run && (cnt == div_q - 16'd2);
+ 
+   // This controller is sending the current bit, and the bit is a 1
+   logic sending_one;

@@ -1,0 +1,12 @@
+# S09 [Clock mode / edges] CPHA=0: MOSI changes once more after the last bit
+--- a/rtl/spi_controller.sv
++++ b/rtl/spi_controller.sv
+@@ -169,7 +169,7 @@
+             state    <= SHIFT;
+             if (sample_edge) begin
+               rx_sh <= {rx_sh[14:0], miso};
+-            end else if (!last_edge) begin        // CPHA=0: nothing left to send
++            end else if (1'b1) begin        // CPHA=0: nothing left to send
+               mosi  <= tx_sh[15];
+               tx_sh <= tx_sh << 1;
+             end

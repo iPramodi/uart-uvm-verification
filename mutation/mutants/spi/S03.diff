@@ -1,0 +1,12 @@
+# S03 [Bit timing] divider compares only 6 bits (wrong above 64)
+--- a/rtl/spi_controller.sv
++++ b/rtl/spi_controller.sv
+@@ -71,7 +71,7 @@
+   logic [4:0]  len_q;        // cpol is not needed: SCLK toggles from its idle level
+ 
+   logic tick;                // last clock cycle of the current half-period
+-  assign tick     = (div_cnt == div_q - 8'd1);
++  assign tick     = (div_cnt[5:0] == 6'(div_q - 8'd1));
+   assign tx_ready = (state == IDLE) || (state == NEXT);
+   assign busy     = (state != IDLE);
+ 

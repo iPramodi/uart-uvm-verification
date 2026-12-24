@@ -1,0 +1,12 @@
+# S17 [FSM / control flow] 16-bit words lose their last bit
+--- a/rtl/spi_controller.sv
++++ b/rtl/spi_controller.sv
+@@ -110,7 +110,7 @@
+   // edge_cnt[0]=0: the coming edge is a leading one (1st, 3rd, ...)
+   logic sample_edge, last_edge;
+   assign sample_edge = (edge_cnt[0] == cpha_q);
+-  assign last_edge   = (edge_cnt == 5'(2 * len_q - 1));
++  assign last_edge   = (edge_cnt == ((len_q == 5'd16) ? 5'd29 : 5'(2 * len_q - 1)));
+ 
+   // ---------------------------------------------------------------------------
+   always_ff @(posedge clk or negedge rst_n) begin

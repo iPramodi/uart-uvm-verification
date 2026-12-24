@@ -196,3 +196,10 @@ Files: `mutants.py` (bug catalogue), `run_mutation.py` (planting + regression), 
 | M79 | Config capture / wiring | TOP: RX parity_en tied to 0 | caught | random, error, full, reset | SB_RX: MISMATCH (frame_err) |
 | M80 | Config capture / wiring | TOP: RX input wired to the TX output (internal loopback) | caught | smoke, random, error, full, reset | SB_RX: MISMATCH (data) |
 | M81 | Handshake (valid/ready) | TOP: bytes with bit 7 set are never accepted | caught | smoke, random, error, full, reset | TXMON: TX frame took 0 clocks, expected 160 for DIR_TX data=0x99 (8N1  |
+
+## SPI and I2C
+
+The same script grades the two other benches: `python3 run_mutation.py --bench spi` (30 bugs, all 29
+visible ones caught) and `--bench i2c` (33 bugs, all 32 visible ones caught). Bugs:
+`mutants_spi_i2c.py`; patches: `mutants/spi/`, `mutants/i2c/`; results and the two blind spots they
+uncovered: [`../tb/SPI_I2C.md`](../tb/SPI_I2C.md).

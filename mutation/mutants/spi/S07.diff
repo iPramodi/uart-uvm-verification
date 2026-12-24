@@ -1,0 +1,12 @@
+# S07 [Clock mode / edges] SCLK always idles low (CPOL ignored)
+--- a/rtl/spi_controller.sv
++++ b/rtl/spi_controller.sv
+@@ -139,7 +139,7 @@
+         // ----- ready for a word (first of a frame, or the next one) -----
+         IDLE, NEXT: begin
+           div_cnt <= '0;
+-          if (first) sclk <= cpol;
++          if (first) sclk <= 1'b0;
+           if (tx_valid) begin
+             if (first) begin
+               div_q  <= clk_div;

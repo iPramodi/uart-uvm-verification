@@ -1,0 +1,12 @@
+# I23 [START / STOP] STOP set-up time is only one phase
+--- a/rtl/i2c_controller.sv
++++ b/rtl/i2c_controller.sv
+@@ -232,7 +232,7 @@
+         STOP: if (tick) begin
+           case (phase)
+             3'd0: sda_low <= 1'b1;
+-            3'd1: scl_low <= 1'b0;
++            3'd1: begin scl_low <= 1'b0; phase <= 3'd3; end
+             3'd3: begin
+               sda_low <= 1'b0;
+               state   <= IDLE;

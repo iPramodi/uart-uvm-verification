@@ -1,0 +1,12 @@
+# I17 [ACK / NACK] no automatic STOP after a NACK
+--- a/rtl/i2c_controller.sv
++++ b/rtl/i2c_controller.sv
+@@ -222,7 +222,7 @@
+                 rsp_valid <= 1'b1;
+                 rsp_data  <= sh;
+                 rsp_nack  <= got_nack;
+-                state     <= (stop_q || got_nack) ? STOP : HOLD;
++                state     <= stop_q ? STOP : HOLD;
+               end
+             end
+           endcase

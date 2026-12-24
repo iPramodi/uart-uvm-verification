@@ -1,0 +1,12 @@
+# S14 [Data path / bit order] receive register not cleared: old bits above a short word
+--- a/rtl/spi_controller.sv
++++ b/rtl/spi_controller.sv
+@@ -150,7 +150,7 @@
+             end
+             last_q   <= tx_last;
+             edge_cnt <= '0;
+-            rx_sh    <= '0;
++            rx_sh    <= rx_sh;
+             if (a_cpha) begin
+               tx_sh <= a_word;                    // first bit goes out on edge 1
+             end else begin

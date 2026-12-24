@@ -11,7 +11,10 @@ in `../rtl/`, at two levels:
   verified through a **UVM register model (RAL)** and a "firmware" sequence that talks to it the
   way a CPU driver would. The block-level agents, scoreboard and coverage are **reused unchanged**.
 
-Both have constrained-random stimulus, scoreboards with reference models, functional coverage and
+The **SPI and I2C benches** live in `spi/` and `i2c/` and have their own page:
+[`SPI_I2C.md`](SPI_I2C.md).
+
+Both UART benches have constrained-random stimulus, scoreboards with reference models, functional coverage and
 SVA protocol assertions. A **regression script** runs every test on many seeds and builds an HTML
 **dashboard** that maps results and coverage onto the **verification plan**
 (`../plan/testplan.toml`); **GitHub Actions** runs it on every push and every night.
@@ -37,7 +40,7 @@ Tests whose name starts with `apb_` are built and run on the SoC-level bench aut
 
 ```bash
 ./run_verilator.sh apb_uart_full_test 3    # UART behind APB: registers + traffic, 100 % coverage
-python3 regress.py                         # 10 tests x 3 seeds, writes regress_out/index.html
+python3 regress.py                         # 20 tests x 3 seeds, writes regress_out/index.html
 python3 regress.py --suite smoke --seeds 1 # the quick set CI runs on every push
 ```
 
@@ -148,7 +151,7 @@ falling edge.
 
 * `plan/testplan.toml` lists each feature of the spec, the tests that exercise it and the
   covergroups that prove it.
-* `sim/regress.py` builds both benches, runs tests x seeds in parallel and writes
+* `sim/regress.py` builds every bench, runs tests x seeds in parallel and writes
   `regress_out/index.html`: pass/fail per seed with links to the logs, coverage per covergroup,
   and the status of every testplan item. Also `results.json`, `summary.md` and a `badge.json`.
 * `.github/workflows/regression.yml`: lint, formal proofs and smoke regression on every push and pull request;
@@ -175,8 +178,8 @@ falling edge.
 | RX treats a glitch as a start bit | `SB_RX DUT reported a frame that was never sent (glitch accepted?)` |
 
 
-**SoC-level bench (seeds 1-3, `python3 sim/regress.py`): 33/33 runs pass**, all 7 covergroups at
-100 %, all 12 testplan items closed. `apb_uart_full_test` alone checks ~1,800 UART frames and
+**UART totals, both levels (seeds 1-3, `python3 sim/regress.py`): 33/33 runs pass**, all 7 covergroups at
+100 %, all 12 UART testplan items closed. `apb_uart_full_test` alone checks ~1,800 UART frames and
 ~100,000 APB transfers per seed, in polling and interrupt mode. The latest nightly dashboard is
 live at [ipramodi.github.io/uart-uvm-verification](https://ipramodi.github.io/uart-uvm-verification/).
 

@@ -93,3 +93,66 @@ title = "APB3 protocol rules"
 spec = "SETUP then ACCESS, stable address/data, PSLVERR only in ACCESS (SVA in apb_if, active in every APB test)"
 tests = ["apb_reg_access_test", "apb_uart_full_test"]
 coverage = []
+
+[[item]]
+id = "SPI-FMT-01"
+title = "Every SPI mode, bit order and word length"
+spec = "CPOL/CPHA modes 0-3, MSB or LSB first, 4-16 bits, both directions at once"
+tests = ["spi_full_test", "spi_random_test"]
+coverage = ["SPI format (mode x order x length)", "SPI data patterns"]
+
+[[item]]
+id = "SPI-CLK-01"
+title = "SCLK divider and chip-select timing"
+spec = "Set-up, half-period and hold are exactly clk_div clocks, from 1 to 255; chip-select high time at least that"
+tests = ["spi_full_test", "spi_random_test"]
+coverage = ["SPI clock divider"]
+
+[[item]]
+id = "SPI-CS-01"
+title = "Chip selects and multi-word frames"
+spec = "One of four chip selects, low for as many words as requested, configuration captured at the start of the frame"
+tests = ["spi_full_test"]
+coverage = ["SPI frames (chip select x words)"]
+
+[[item]]
+id = "SPI-RST-01"
+title = "Reset in the middle of a frame"
+spec = "Outputs go idle at once and the next frame is correct"
+tests = ["spi_reset_test"]
+coverage = []
+
+[[item]]
+id = "I2C-XFER-01"
+title = "Reads, writes and repeated START"
+spec = "START, address, 0-8 data bytes, STOP or repeated START, with the set-up, hold and bus-free times"
+tests = ["i2c_random_test", "i2c_full_test"]
+coverage = ["I2C transfers (dir x bytes x chain)"]
+
+[[item]]
+id = "I2C-ACK-01"
+title = "ACK and NACK"
+spec = "Missing address or refused byte is reported and followed by an automatic STOP; the last byte read is NACKed"
+tests = ["i2c_random_test", "i2c_full_test"]
+coverage = ["I2C ACK/NACK"]
+
+[[item]]
+id = "I2C-CLK-01"
+title = "Clock divider and clock stretching"
+spec = "SCL low and high times follow clk_div; the target may hold SCL low before any of the 9 bits"
+tests = ["i2c_random_test", "i2c_full_test"]
+coverage = ["I2C clock divider and stretching"]
+
+[[item]]
+id = "I2C-ARB-01"
+title = "Arbitration with a second controller"
+spec = "Loss during START or any address bit releases the bus at once; no new START until the other controller has sent STOP"
+tests = ["i2c_arb_test", "i2c_full_test"]
+coverage = ["I2C arbitration lost at"]
+
+[[item]]
+id = "I2C-RST-01"
+title = "Reset in the middle of a transfer"
+spec = "Both lines released at once and the next transfer is correct"
+tests = ["i2c_reset_test"]
+coverage = []

@@ -1,8 +1,8 @@
 # =============================================================================
-# CI for the UART UVM testbench
+# CI for the UART, SPI and I2C UVM testbenches
 #   every push / pull request : RTL lint + formal proofs + smoke regression
-#                               (3 tests, 1 seed)
-#   every night + manual run  : the same with the full regression (11 tests x 3 seeds) and the
+#                               (5 tests, 1 seed)
+#   every night + manual run  : the same with the full regression (20 tests x 3 seeds) and the
 #                               dashboard published to GitHub Pages
 # Everything is open source: Verilator + the Accellera IEEE 1800.2 UVM library.
 # =============================================================================
@@ -41,6 +41,8 @@ jobs:
           verilator --lint-only -Wall -Wno-WIDTHEXPAND -Wno-UNUSEDSIGNAL \
             rtl/uart_tx.sv rtl/uart_rx.sv rtl/uart_top.sv \
             rtl/uart_apb_regs.sv rtl/uart_apb_top.sv --top-module uart_apb_top
+          verilator --lint-only -Wall -Wno-WIDTHEXPAND rtl/spi_controller.sv
+          verilator --lint-only -Wall -Wno-WIDTHEXPAND rtl/i2c_controller.sv
 
   formal:
     runs-on: ubuntu-latest

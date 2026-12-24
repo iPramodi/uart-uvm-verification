@@ -1,0 +1,12 @@
+# S18 [FSM / control flow] chip select released after every word
+--- a/rtl/spi_controller.sv
++++ b/rtl/spi_controller.sv
+@@ -148,7 +148,7 @@
+               len_q  <= word_len;
+               cs_n   <= ~(4'b0001 << cs_sel);
+             end
+-            last_q   <= tx_last;
++            last_q   <= 1'b1;
+             edge_cnt <= '0;
+             rx_sh    <= '0;
+             if (a_cpha) begin

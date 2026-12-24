@@ -96,6 +96,17 @@ Only start this once Part 2 makes sense.
 
 ---
 
+## Part 3b: SPI and I2C
+
+The same bench structure for two other protocols, in a smaller form. Read
+[`../tb/SPI_I2C.md`](../tb/SPI_I2C.md), then for each protocol: the header of the RTL file, the
+interface, the items, the agents, the environment, the tests. New ideas compared with the UART:
+
+* **Reactive agents**: an SPI device or I2C target only answers when the controller moves the bus.
+* **Shared wires** (I2C): open-drain lines with three drivers, and what happens when two collide.
+
+---
+
 ## Part 4: running, regression, CI
 
 * `sim/run_verilator.sh`: build once, run one test with one seed.

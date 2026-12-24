@@ -1,0 +1,12 @@
+# I28 [Arbitration / bus busy] starts while another controller has the bus
+--- a/rtl/i2c_controller.sv
++++ b/rtl/i2c_controller.sv
+@@ -110,7 +110,7 @@
+     end
+   end
+ 
+-  assign cmd_ready = (state == IDLE && !bus_busy) || (state == HOLD);
++  assign cmd_ready = (state == IDLE) || (state == HOLD);
+   assign busy      = (state != IDLE);
+ 
+   // ---------------------------------------------------------------------------

@@ -1,0 +1,12 @@
+# S08 [Clock mode / edges] MOSI stuck when running at the fastest clock
+--- a/rtl/spi_controller.sv
++++ b/rtl/spi_controller.sv
+@@ -169,7 +169,7 @@
+             state    <= SHIFT;
+             if (sample_edge) begin
+               rx_sh <= {rx_sh[14:0], miso};
+-            end else if (!last_edge) begin        // CPHA=0: nothing left to send
++            end else if ((!last_edge && div_q != 8'd1)) begin        // CPHA=0: nothing left to send
+               mosi  <= tx_sh[15];
+               tx_sh <= tx_sh << 1;
+             end

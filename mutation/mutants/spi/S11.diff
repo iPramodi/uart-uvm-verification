@@ -1,0 +1,12 @@
+# S11 [Data path / bit order] received LSB-first words are not mirrored back
+--- a/rtl/spi_controller.sv
++++ b/rtl/spi_controller.sv
+@@ -91,7 +91,7 @@
+   function automatic logic [15:0] unalign(logic [15:0] d, logic lsb, logic [4:0] len);
+     logic [15:0] r;
+     if (lsb) begin
+-      for (int i = 0; i < 16; i++) r[i] = d[15 - i];
++      for (int i = 0; i < 16; i++) r[i] = d[i];
+       r = r >> (5'd16 - len);
+     end
+     else r = d;
