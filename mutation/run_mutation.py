@@ -142,30 +142,34 @@ def plant(src_rtl, dst_rtl, diff_dir):
 ERR_RE = re.compile(r"^(UVM_ERROR|UVM_FATAL)\s+(\S+)\s+@\s+(\d+):\s+\S+\s+\[([^\]]+)\]\s*(.*)$")
 
 
+def judge(log, timed_out):
+    """PASS, FAIL or TIMEOUT, and the first error in the log."""
+    txt = open(log, errors="replace").read()
+    if "TEST PASSED" in txt and not timed_out:
+        return "PASS", ""
+    for line in txt.splitlines():
+        mm = ERR_RE.match(line)
+        if mm and mm.group(4) not in ("UVM/REPORT/CATCHER",):
+            # a check spoke up, even if the simulation hung afterwards
+            return "FAIL", f"{mm.group(4)}: {mm.group(5)[:160]}"
+    if timed_out:
+        return "TIMEOUT", "no progress: simulation hung (wall-clock timeout)"
+    return "FAIL", "test did not report TEST PASSED"
+
+
 def run_one(sim_dir, mut, test, seed, timeout, logdir):
     log = os.path.join(logdir, f"M{mut:02d}_{test}_s{seed}.log")
     cmd = [BIN, f"+UVM_TESTNAME={test}", f"+verilator+seed+{seed}",
            f"+MUT={mut}", "+UVM_MAX_QUIT_COUNT=1"]
     t0 = time.time()
-    status, first = "FAIL", ""
+    timed_out = False
     with open(log, "w") as f:
         try:
             subprocess.run(cmd, cwd=sim_dir, stdout=f, stderr=subprocess.STDOUT, timeout=timeout)
         except subprocess.TimeoutExpired:
-            status, first = "TIMEOUT", "no progress: simulation hung (wall-clock timeout)"
+            timed_out = True
     wall = time.time() - t0
-    if status != "TIMEOUT":
-        txt = open(log, errors="replace").read()
-        if "TEST PASSED" in txt:
-            status = "PASS"
-        else:
-            for line in txt.splitlines():
-                mm = ERR_RE.match(line)
-                if mm and mm.group(4) not in ("UVM/REPORT/CATCHER",):
-                    first = f"{mm.group(4)}: {mm.group(5)[:160]}"
-                    break
-            if not first:
-                first = "test did not report TEST PASSED"
+    status, first = judge(log, timed_out)
     return dict(mut=mut, test=test, seed=seed, status=status, first_error=first,
                 wall_s=round(wall, 2))
 
@@ -218,7 +222,8 @@ def main():
         print(f"  {g['test']:18s} {g['status']:7s} {g['wall_s']:6.1f}s")
     if any(g["status"] != "PASS" for g in gold):
         raise SystemExit("original design fails the regression: fix that first")
-    tmo = {g["test"]: max(30.0, 4 * g["wall_s"] + 20) for g in gold}
+    # (at least 90 s: a hung I2C run needs 30 s to reach the time limit of its own test)
+    tmo = {g["test"]: max(90.0, 4 * g["wall_s"] + 20) for g in gold}
 
     # 2) every mutant x every test
     sel = [m for m in M if not a.only or m["id"] in a.only.split(",")]
