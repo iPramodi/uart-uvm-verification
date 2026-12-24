@@ -85,7 +85,7 @@ ax.set_xlim(0, n); ax.set_ylim(-0.9, 0.5); ax.set_yticks([]); ax.set_xticks([])
 clean(ax); ax.spines["bottom"].set_visible(False)
 ax.set_title(f"{n} planted bugs: {oc['caught']} caught.  Mutation score {score:.1f}% "
              f"({k_real}/{n_real} bugs that change behaviour)", pad=10)
-fig.text(0.125, -0.08, f"UART UVM regression, 4 tests, seed {seeds[0]}" + (f" (survivors re-run on seed {', '.join(map(str, seeds[1:]))})" if len(seeds) > 1 else "") + ". Verilator 5.054, IEEE 1800.2 UVM",
+fig.text(0.125, -0.08, f"UART UVM regression, {len(tests)} tests, seed {seeds[0]}" + (f" (survivors re-run on seed {', '.join(map(str, seeds[1:]))})" if len(seeds) > 1 else "") + ". Verilator 5.054, IEEE 1800.2 UVM",
          color=INK2, fontsize=8)
 save(fig, "1_overview.png")
 

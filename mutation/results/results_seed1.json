@@ -4,7 +4,8 @@
   "uart_smoke_test",
   "uart_random_test",
   "uart_error_test",
-  "uart_full_test"
+  "uart_full_test",
+  "uart_reset_test"
  ],
  "golden": [
   {
@@ -13,7 +14,7 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.27
+   "wall_s": 0.47
   },
   {
    "mut": 0,
@@ -21,7 +22,7 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 16.9
+   "wall_s": 24.92
   },
   {
    "mut": 0,
@@ -29,7 +30,7 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 11.04
+   "wall_s": 16.49
   },
   {
    "mut": 0,
@@ -37,7 +38,15 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 36.96
+   "wall_s": 54.93
+  },
+  {
+   "mut": 0,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 9.2
   }
  ],
  "mutants": [
@@ -48,12 +57,13 @@
    "description": "TX: every bit is one clock too long (off-by-one in bit_done)",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_TX: MISMATCH (data)",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M02",
@@ -62,12 +72,13 @@
    "description": "TX: every bit is one clock too short",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "TXMON: TX frame took 150 clocks, expected 160 for DIR_TX data=0x99 (8N1 @16) perr=0 ferr=0       ",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M03",
@@ -81,7 +92,8 @@
    "uart_smoke_test": "PASS",
    "uart_random_test": "PASS",
    "uart_error_test": "PASS",
-   "uart_full_test": "PASS"
+   "uart_full_test": "PASS",
+   "uart_reset_test": "PASS"
   },
   {
    "id": "M04",
@@ -90,12 +102,13 @@
    "description": "TX: captured baud divider is one too big (wrong baud rate)",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_TX: MISMATCH (data)",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M05",
@@ -104,12 +117,13 @@
    "description": "TX: first data bit is one clock short (counter restarts at 1 after the start bit)",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "TXMON: TX frame took 159 clocks, expected 160 for DIR_TX data=0x99 (8N1 @16) perr=0 ferr=0       ",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M06",
@@ -118,12 +132,13 @@
    "description": "TX: counter stuck in START, transmitter hangs on the first byte",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "no progress: simulation hung (wall-clock timeout)",
    "uart_smoke_test": "TIMEOUT",
    "uart_random_test": "TIMEOUT",
    "uart_error_test": "TIMEOUT",
-   "uart_full_test": "TIMEOUT"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "TIMEOUT"
   },
   {
    "id": "M07",
@@ -132,12 +147,13 @@
    "description": "TX: stop-bit counter counts by 2 (stop bit far too short or far too long)",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "no progress: simulation hung (wall-clock timeout)",
    "uart_smoke_test": "TIMEOUT",
    "uart_random_test": "TIMEOUT",
    "uart_error_test": "TIMEOUT",
-   "uart_full_test": "TIMEOUT"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "TIMEOUT"
   },
   {
    "id": "M08",
@@ -146,12 +162,13 @@
    "description": "TX: tx_ready stuck at 1, bytes offered mid-frame are silently dropped",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "TXMON: TX frame took 0 clocks, expected 160 for DIR_TX data=0x99 (8N1 @16) perr=0 ferr=0       ",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M09",
@@ -160,12 +177,13 @@
    "description": "TX: tx_ready also high during the stop bit (accepts bytes too early)",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "TXMON: TX frame took 144 clocks, expected 160 for DIR_TX data=0x99 (8N1 @16) perr=0 ferr=0       ",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M10",
@@ -179,7 +197,8 @@
    "uart_smoke_test": "PASS",
    "uart_random_test": "PASS",
    "uart_error_test": "PASS",
-   "uart_full_test": "PASS"
+   "uart_full_test": "PASS",
+   "uart_reset_test": "PASS"
   },
   {
    "id": "M11",
@@ -188,12 +207,13 @@
    "description": "TX: parity computed over all 8 bits, even for 5/6/7-bit frames",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_TX: MISMATCH (parity_err)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M12",
@@ -202,12 +222,13 @@
    "description": "TX: parity mask one bit too wide (includes the first unsent bit)",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_TX: MISMATCH (parity_err)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M13",
@@ -216,12 +237,13 @@
    "description": "TX: odd parity ignored, always sends even parity",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_TX: MISMATCH (parity_err)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M14",
@@ -230,12 +252,13 @@
    "description": "TX: parity bit inverted (even<->odd swapped)",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_TX: MISMATCH (parity_err)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M15",
@@ -244,12 +267,13 @@
    "description": "TX: parity skips data bit 7",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_TX: MISMATCH (parity_err)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M16",
@@ -258,12 +282,13 @@
    "description": "TX: parity bit stuck at 0",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_TX: MISMATCH (parity_err)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M17",
@@ -272,12 +297,13 @@
    "description": "TX: parity bit driven inverted on the line",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_TX: MISMATCH (parity_err)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M18",
@@ -286,12 +312,13 @@
    "description": "TX: byte loaded shifted by one (bit 0 lost)",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_TX: MISMATCH (data)",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M19",
@@ -300,12 +327,13 @@
    "description": "TX: first data bit taken from the MSB",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_TX: MISMATCH (data)",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M20",
@@ -314,12 +342,13 @@
    "description": "TX: shift register never shifts",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_TX: MISMATCH (data)",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M21",
@@ -328,12 +357,13 @@
    "description": "TX: each data bit repeats the previous one",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_TX: MISMATCH (data)",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M22",
@@ -342,12 +372,13 @@
    "description": "TX: data bit counter steps by 2 (frame length wrong)",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "no progress: simulation hung (wall-clock timeout)",
    "uart_smoke_test": "TIMEOUT",
    "uart_random_test": "TIMEOUT",
    "uart_error_test": "TIMEOUT",
-   "uart_full_test": "TIMEOUT"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "TIMEOUT"
   },
   {
    "id": "M23",
@@ -356,12 +387,13 @@
    "description": "TX: sends one data bit too few",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "TXMON: TX frame took 144 clocks, expected 160 for DIR_TX data=0x99 (8N1 @16) perr=0 ferr=0       ",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M24",
@@ -370,12 +402,13 @@
    "description": "TX: data bit counter starts at 1 (one bit short)",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "TXMON: TX frame took 144 clocks, expected 160 for DIR_TX data=0x99 (8N1 @16) perr=0 ferr=0       ",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M25",
@@ -384,12 +417,13 @@
    "description": "TX (no parity): skips the stop bit, goes straight back to IDLE",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "TXMON: TX frame took 144 clocks, expected 160 for DIR_TX data=0x99 (8N1 @16) perr=0 ferr=0       ",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M26",
@@ -398,12 +432,13 @@
    "description": "TX (parity on): skips the stop bit after the parity bit",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "TXMON: TX frame took 1557 clocks, expected 1730 for DIR_TX data=0x25 (7E1 @173) perr=0 ferr=0       ",
    "uart_smoke_test": "PASS",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M27",
@@ -412,12 +447,13 @@
    "description": "TX: parity bit sent when disabled and omitted when enabled",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "TXMON: TX frame took 176 clocks, expected 160 for DIR_TX data=0x99 (8N1 @16) perr=0 ferr=0       ",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M28",
@@ -431,7 +467,8 @@
    "uart_smoke_test": "PASS",
    "uart_random_test": "PASS",
    "uart_error_test": "PASS",
-   "uart_full_test": "PASS"
+   "uart_full_test": "PASS",
+   "uart_reset_test": "PASS"
   },
   {
    "id": "M29",
@@ -440,12 +477,13 @@
    "description": "TX: stop bit driven low",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_TX: MISMATCH (frame_err)",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M30",
@@ -454,12 +492,13 @@
    "description": "TX: 1 and 2 stop bits swapped",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "TXMON: TX frame took 176 clocks, expected 160 for DIR_TX data=0x99 (8N1 @16) perr=0 ferr=0       ",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M31",
@@ -468,12 +507,13 @@
    "description": "TX: second stop bit never sent",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "TXMON: TX frame took 2232 clocks, expected 2480 for DIR_TX data=0x09 (7N2 @248) perr=0 ferr=0       ",
    "uart_smoke_test": "PASS",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M32",
@@ -482,12 +522,13 @@
    "description": "TX: start bit not driven low",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_TX: MISMATCH (data frame_err)",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M33",
@@ -496,12 +537,13 @@
    "description": "TX: tx resets low instead of idling high",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "UART_IF: tx is not high during reset",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M34",
@@ -510,12 +552,13 @@
    "description": "TX: leaves reset in START (sends a junk frame)",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_full_test uart_reset_test",
    "first_error": "SB_TX: MISMATCH (data frame_err)",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "PASS",
    "uart_error_test": "PASS",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M35",
@@ -529,7 +572,8 @@
    "uart_smoke_test": "PASS",
    "uart_random_test": "PASS",
    "uart_error_test": "PASS",
-   "uart_full_test": "PASS"
+   "uart_full_test": "PASS",
+   "uart_reset_test": "PASS"
   },
   {
    "id": "M36",
@@ -538,12 +582,13 @@
    "description": "TX: data_bits ignored, always sends 8 data bits",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_TX: MISMATCH (parity_err)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M37",
@@ -552,12 +597,13 @@
    "description": "TX: parity_en ignored",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "TXMON: TX frame took 1557 clocks, expected 1730 for DIR_TX data=0x25 (7E1 @173) perr=0 ferr=0       ",
    "uart_smoke_test": "PASS",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M38",
@@ -566,12 +612,13 @@
    "description": "TX: stop_bits_2 ignored",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "TXMON: TX frame took 2232 clocks, expected 2480 for DIR_TX data=0x09 (7N2 @248) perr=0 ferr=0       ",
    "uart_smoke_test": "PASS",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M39",
@@ -585,7 +632,8 @@
    "uart_smoke_test": "PASS",
    "uart_random_test": "PASS",
    "uart_error_test": "PASS",
-   "uart_full_test": "PASS"
+   "uart_full_test": "PASS",
+   "uart_reset_test": "PASS"
   },
   {
    "id": "M40",
@@ -594,12 +642,13 @@
    "description": "RX: start detect on a low LEVEL instead of a falling EDGE",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_error_test uart_full_test",
+   "killed_by": "uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (data frame_err)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "PASS",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M41",
@@ -608,12 +657,13 @@
    "description": "RX: start detect on the rising edge",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: 10 frame(s) sent on rx were never reported, first: DIR_RX data=0x6b (8N1 @16) perr=0 ferr=0       ",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M42",
@@ -622,12 +672,13 @@
    "description": "RX: start-bit glitch filter removed (glitches accepted as frames)",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_error_test uart_full_test",
+   "killed_by": "uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (data parity_err frame_err)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "PASS",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M43",
@@ -636,12 +687,13 @@
    "description": "RX: on a glitch, carries on receiving instead of going back to IDLE",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_error_test uart_full_test",
+   "killed_by": "uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (data parity_err)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "PASS",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M44",
@@ -649,13 +701,14 @@
    "file": "uart_rx.sv",
    "description": "RX: synchronizer resets to 0 (fake start edge right after reset)",
    "expected_equivalent": false,
-   "killed": false,
-   "killed_by": "",
-   "first_error": "",
+   "killed": true,
+   "killed_by": "uart_reset_test",
+   "first_error": "SB_RX: MISMATCH (data)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "PASS",
    "uart_error_test": "PASS",
-   "uart_full_test": "PASS"
+   "uart_full_test": "PASS",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M45",
@@ -664,12 +717,13 @@
    "description": "RX: every sample one clock later than intended (drifts across the frame)",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (frame_err)",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M46",
@@ -683,7 +737,8 @@
    "uart_smoke_test": "PASS",
    "uart_random_test": "PASS",
    "uart_error_test": "PASS",
-   "uart_full_test": "PASS"
+   "uart_full_test": "PASS",
+   "uart_reset_test": "PASS"
   },
   {
    "id": "M47",
@@ -692,12 +747,13 @@
    "description": "RX: first sample one clock after mid-bit",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (data)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M48",
@@ -706,12 +762,13 @@
    "description": "RX: samples at a quarter of the bit instead of the middle",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (data)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M49",
@@ -720,12 +777,13 @@
    "description": "RX: samples at the END of each bit instead of the middle",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (data)",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M50",
@@ -734,12 +792,13 @@
    "description": "RX: baud divider one too small (fast receiver)",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (data frame_err)",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M51",
@@ -748,12 +807,13 @@
    "description": "RX: one clock too many between samples (slow receiver)",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (frame_err)",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M52",
@@ -762,12 +822,13 @@
    "description": "RX: bits shifted in from the wrong end (MSB-first)",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (data)",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M53",
@@ -776,12 +837,13 @@
    "description": "RX: received data bits inverted",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (data)",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M54",
@@ -790,12 +852,13 @@
    "description": "RX: data sampled from the first synchronizer flop (1 clock early)",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_random_test uart_full_test",
+   "killed_by": "uart_random_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (data)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "FAIL",
    "uart_error_test": "PASS",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M55",
@@ -804,12 +867,13 @@
    "description": "RX: data aligned off by one bit",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (data)",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M56",
@@ -818,12 +882,13 @@
    "description": "RX: data not right-aligned for 5/6/7-bit frames",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (data)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M57",
@@ -837,7 +902,8 @@
    "uart_smoke_test": "PASS",
    "uart_random_test": "PASS",
    "uart_error_test": "PASS",
-   "uart_full_test": "PASS"
+   "uart_full_test": "PASS",
+   "uart_reset_test": "PASS"
   },
   {
    "id": "M58",
@@ -846,12 +912,13 @@
    "description": "RX: receives one data bit too few",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (data frame_err)",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M59",
@@ -860,12 +927,13 @@
    "description": "RX: data bit counter starts at 1",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (data frame_err)",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M60",
@@ -874,12 +942,13 @@
    "description": "RX: parity bit skipped (treated as the stop bit)",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (parity_err)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M61",
@@ -888,12 +957,13 @@
    "description": "RX: after the parity bit goes to IDLE, frame never reported",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (data)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M62",
@@ -907,7 +977,8 @@
    "uart_smoke_test": "PASS",
    "uart_random_test": "PASS",
    "uart_error_test": "PASS",
-   "uart_full_test": "PASS"
+   "uart_full_test": "PASS",
+   "uart_reset_test": "PASS"
   },
   {
    "id": "M63",
@@ -916,12 +987,13 @@
    "description": "RX: received parity bit ignored (stuck 0)",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (parity_err)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M64",
@@ -935,7 +1007,8 @@
    "uart_smoke_test": "PASS",
    "uart_random_test": "PASS",
    "uart_error_test": "PASS",
-   "uart_full_test": "PASS"
+   "uart_full_test": "PASS",
+   "uart_reset_test": "PASS"
   },
   {
    "id": "M65",
@@ -944,12 +1017,13 @@
    "description": "RX: odd parity setting ignored by the checker",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (parity_err)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M66",
@@ -963,7 +1037,8 @@
    "uart_smoke_test": "PASS",
    "uart_random_test": "PASS",
    "uart_error_test": "PASS",
-   "uart_full_test": "PASS"
+   "uart_full_test": "PASS",
+   "uart_reset_test": "PASS"
   },
   {
    "id": "M67",
@@ -972,12 +1047,13 @@
    "description": "RX: parity error can fire even when parity is disabled",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (parity_err)",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M68",
@@ -986,12 +1062,13 @@
    "description": "RX: frame error never reported",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_error_test uart_full_test",
+   "killed_by": "uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (frame_err)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "PASS",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M69",
@@ -1000,12 +1077,13 @@
    "description": "RX: stop bit checked one clock later (on the first sync flop)",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_error_test uart_full_test",
+   "killed_by": "uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (frame_err)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "PASS",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M70",
@@ -1014,12 +1092,13 @@
    "description": "RX: frames with a bad stop bit are dropped instead of flagged",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_error_test uart_full_test",
+   "killed_by": "uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (data frame_err)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "PASS",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M71",
@@ -1028,12 +1107,13 @@
    "description": "RX: rx_valid never cleared (stays high after the first frame)",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "UART_IF: rx_valid stayed high for more than one clock",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
-   "uart_error_test": "TIMEOUT",
-   "uart_full_test": "FAIL"
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M72",
@@ -1042,12 +1122,13 @@
    "description": "RX: rx_valid resets to 1 (one bogus pulse as reset ends)",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "UART_IF: rx_valid is high during reset",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M73",
@@ -1056,12 +1137,13 @@
    "description": "RX: data_bits ignored, always receives 8 bits",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (data parity_err)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M74",
@@ -1070,12 +1152,13 @@
    "description": "RX: always expects a parity bit",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (parity_err)",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
-   "uart_error_test": "TIMEOUT",
-   "uart_full_test": "FAIL"
+   "uart_error_test": "FAIL",
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M75",
@@ -1084,12 +1167,13 @@
    "description": "RX: always checks even parity",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (parity_err)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M76",
@@ -1098,12 +1182,13 @@
    "description": "TOP: TX parity_odd tied to 0",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_TX: MISMATCH (parity_err)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M77",
@@ -1112,12 +1197,13 @@
    "description": "TOP: TX data_bits tied to 8",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_TX: MISMATCH (parity_err)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M78",
@@ -1126,12 +1212,13 @@
    "description": "TOP: TX stop_bits_2 tied to 1",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "TXMON: TX frame took 176 clocks, expected 160 for DIR_TX data=0x99 (8N1 @16) perr=0 ferr=0       ",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M79",
@@ -1140,12 +1227,13 @@
    "description": "TOP: RX parity_en tied to 0",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (frame_err)",
    "uart_smoke_test": "PASS",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M80",
@@ -1154,12 +1242,13 @@
    "description": "TOP: RX input wired to the TX output (internal loopback)",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "SB_RX: MISMATCH (data)",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   },
   {
    "id": "M81",
@@ -1168,12 +1257,13 @@
    "description": "TOP: bytes with bit 7 set are never accepted",
    "expected_equivalent": false,
    "killed": true,
-   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test",
+   "killed_by": "uart_smoke_test uart_random_test uart_error_test uart_full_test uart_reset_test",
    "first_error": "TXMON: TX frame took 0 clocks, expected 160 for DIR_TX data=0x99 (8N1 @16) perr=0 ferr=0       ",
    "uart_smoke_test": "FAIL",
    "uart_random_test": "FAIL",
    "uart_error_test": "FAIL",
-   "uart_full_test": "FAIL"
+   "uart_full_test": "FAIL",
+   "uart_reset_test": "FAIL"
   }
  ],
  "runs": [
@@ -1183,7 +1273,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (data)",
-   "wall_s": 0.22
+   "wall_s": 0.32
+  },
+  {
+   "mut": 1,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 288 clocks, expected 279 for DIR_TX data=0x18 (6N2 @31) perr=0 ferr=0       ",
+   "wall_s": 9.64
   },
   {
    "mut": 2,
@@ -1191,7 +1289,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 150 clocks, expected 160 for DIR_TX data=0x99 (8N1 @16) perr=0 ferr=0       ",
-   "wall_s": 0.22
+   "wall_s": 0.31
   },
   {
    "mut": 1,
@@ -1199,7 +1297,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 1740 clocks, expected 1730 for DIR_TX data=0x19 (6O2 @173) perr=0 ferr=0       ",
-   "wall_s": 10.15
+   "wall_s": 16.07
   },
   {
    "mut": 1,
@@ -1207,23 +1305,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 1740 clocks, expected 1730 for DIR_TX data=0x25 (7E1 @173) perr=0 ferr=0       ",
-   "wall_s": 14.32
-  },
-  {
-   "mut": 2,
-   "test": "uart_random_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "TXMON: TX frame took 1720 clocks, expected 1730 for DIR_TX data=0x25 (7E1 @173) perr=0 ferr=0       ",
-   "wall_s": 14.62
-  },
-  {
-   "mut": 3,
-   "test": "uart_smoke_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.21
+   "wall_s": 22.23
   },
   {
    "mut": 2,
@@ -1231,15 +1313,31 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 1720 clocks, expected 1730 for DIR_TX data=0x19 (6O2 @173) perr=0 ferr=0       ",
-   "wall_s": 10.21
+   "wall_s": 15.36
+  },
+  {
+   "mut": 2,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 1720 clocks, expected 1730 for DIR_TX data=0x25 (7E1 @173) perr=0 ferr=0       ",
+   "wall_s": 21.73
   },
   {
    "mut": 3,
-   "test": "uart_random_test",
+   "test": "uart_smoke_test",
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 15.07
+   "wall_s": 0.31
+  },
+  {
+   "mut": 2,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 270 clocks, expected 279 for DIR_TX data=0x18 (6N2 @31) perr=0 ferr=0       ",
+   "wall_s": 8.49
   },
   {
    "mut": 1,
@@ -1247,7 +1345,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (frame_err)",
-   "wall_s": 30.52
+   "wall_s": 45.24
+  },
+  {
+   "mut": 3,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 21.2
   },
   {
    "mut": 3,
@@ -1255,7 +1361,7 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 10.35
+   "wall_s": 15.3
   },
   {
    "mut": 4,
@@ -1263,15 +1369,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (data)",
-   "wall_s": 0.26
+   "wall_s": 0.47
   },
   {
-   "mut": 4,
-   "test": "uart_error_test",
+   "mut": 3,
+   "test": "uart_reset_test",
    "seed": 1,
-   "status": "FAIL",
-   "first_error": "TXMON: TX frame took 1740 clocks, expected 1730 for DIR_TX data=0x19 (6O2 @173) perr=0 ferr=0       ",
-   "wall_s": 10.05
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 9.14
   },
   {
    "mut": 2,
@@ -1279,7 +1385,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 21 clocks, expected 28 for DIR_TX data=0x00 (5N1 @4) perr=0 ferr=0       ",
-   "wall_s": 30.61
+   "wall_s": 44.79
   },
   {
    "mut": 4,
@@ -1287,7 +1393,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 1740 clocks, expected 1730 for DIR_TX data=0x25 (7E1 @173) perr=0 ferr=0       ",
-   "wall_s": 14.3
+   "wall_s": 22.44
+  },
+  {
+   "mut": 4,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 1740 clocks, expected 1730 for DIR_TX data=0x19 (6O2 @173) perr=0 ferr=0       ",
+   "wall_s": 16.97
   },
   {
    "mut": 5,
@@ -1295,23 +1409,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 159 clocks, expected 160 for DIR_TX data=0x99 (8N1 @16) perr=0 ferr=0       ",
-   "wall_s": 0.27
+   "wall_s": 0.32
   },
   {
-   "mut": 5,
-   "test": "uart_error_test",
+   "mut": 4,
+   "test": "uart_reset_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "TXMON: TX frame took 1729 clocks, expected 1730 for DIR_TX data=0x19 (6O2 @173) perr=0 ferr=0       ",
-   "wall_s": 10.35
-  },
-  {
-   "mut": 5,
-   "test": "uart_random_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "TXMON: TX frame took 1729 clocks, expected 1730 for DIR_TX data=0x25 (7E1 @173) perr=0 ferr=0       ",
-   "wall_s": 14.41
+   "first_error": "TXMON: TX frame took 288 clocks, expected 279 for DIR_TX data=0x18 (6N2 @31) perr=0 ferr=0       ",
+   "wall_s": 9.9
   },
   {
    "mut": 3,
@@ -1319,7 +1425,31 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 30.31
+   "wall_s": 48.59
+  },
+  {
+   "mut": 5,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 1729 clocks, expected 1730 for DIR_TX data=0x19 (6O2 @173) perr=0 ferr=0       ",
+   "wall_s": 15.88
+  },
+  {
+   "mut": 5,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 1729 clocks, expected 1730 for DIR_TX data=0x25 (7E1 @173) perr=0 ferr=0       ",
+   "wall_s": 24.04
+  },
+  {
+   "mut": 5,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 278 clocks, expected 279 for DIR_TX data=0x18 (6N2 @31) perr=0 ferr=0       ",
+   "wall_s": 11.5
   },
   {
    "mut": 4,
@@ -1327,7 +1457,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (frame_err)",
-   "wall_s": 30.56
+   "wall_s": 48.97
+  },
+  {
+   "mut": 6,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 30.0
   },
   {
    "mut": 5,
@@ -1335,15 +1473,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 27 clocks, expected 28 for DIR_TX data=0x00 (5N1 @4) perr=0 ferr=0       ",
-   "wall_s": 30.43
+   "wall_s": 49.79
   },
   {
    "mut": 6,
-   "test": "uart_smoke_test",
+   "test": "uart_reset_test",
    "seed": 1,
    "status": "TIMEOUT",
    "first_error": "no progress: simulation hung (wall-clock timeout)",
-   "wall_s": 30.0
+   "wall_s": 56.8
+  },
+  {
+   "mut": 6,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 85.97
   },
   {
    "mut": 7,
@@ -1352,14 +1498,6 @@
    "status": "TIMEOUT",
    "first_error": "no progress: simulation hung (wall-clock timeout)",
    "wall_s": 30.0
-  },
-  {
-   "mut": 6,
-   "test": "uart_error_test",
-   "seed": 1,
-   "status": "TIMEOUT",
-   "first_error": "no progress: simulation hung (wall-clock timeout)",
-   "wall_s": 64.16
   },
   {
    "mut": 6,
@@ -1367,7 +1505,15 @@
    "seed": 1,
    "status": "TIMEOUT",
    "first_error": "no progress: simulation hung (wall-clock timeout)",
-   "wall_s": 87.6
+   "wall_s": 119.68
+  },
+  {
+   "mut": 6,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 160.28
   },
   {
    "mut": 7,
@@ -1375,7 +1521,7 @@
    "seed": 1,
    "status": "TIMEOUT",
    "first_error": "no progress: simulation hung (wall-clock timeout)",
-   "wall_s": 64.16
+   "wall_s": 85.96
   },
   {
    "mut": 8,
@@ -1383,7 +1529,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 0 clocks, expected 160 for DIR_TX data=0x99 (8N1 @16) perr=0 ferr=0       ",
-   "wall_s": 0.27
+   "wall_s": 0.32
   },
   {
    "mut": 7,
@@ -1391,7 +1537,15 @@
    "seed": 1,
    "status": "TIMEOUT",
    "first_error": "no progress: simulation hung (wall-clock timeout)",
-   "wall_s": 87.6
+   "wall_s": 119.68
+  },
+  {
+   "mut": 8,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 0 clocks, expected 1730 for DIR_TX data=0x19 (6O2 @173) perr=0 ferr=0       ",
+   "wall_s": 17.26
   },
   {
    "mut": 8,
@@ -1399,15 +1553,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 0 clocks, expected 1730 for DIR_TX data=0x25 (7E1 @173) perr=0 ferr=0       ",
-   "wall_s": 12.84
+   "wall_s": 22.27
   },
   {
    "mut": 8,
-   "test": "uart_error_test",
+   "test": "uart_reset_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "TXMON: TX frame took 0 clocks, expected 1730 for DIR_TX data=0x19 (6O2 @173) perr=0 ferr=0       ",
-   "wall_s": 8.84
+   "first_error": "TXMON: TX frame took 0 clocks, expected 279 for DIR_TX data=0x18 (6N2 @31) perr=0 ferr=0       ",
+   "wall_s": 8.49
   },
   {
    "mut": 9,
@@ -1415,15 +1569,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 144 clocks, expected 160 for DIR_TX data=0x99 (8N1 @16) perr=0 ferr=0       ",
-   "wall_s": 0.22
+   "wall_s": 0.32
   },
   {
-   "mut": 9,
-   "test": "uart_random_test",
+   "mut": 7,
+   "test": "uart_reset_test",
    "seed": 1,
-   "status": "FAIL",
-   "first_error": "TXMON: TX frame took 1557 clocks, expected 1730 for DIR_TX data=0x25 (7E1 @173) perr=0 ferr=0       ",
-   "wall_s": 12.65
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 56.81
   },
   {
    "mut": 9,
@@ -1431,7 +1585,31 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 1384 clocks, expected 1730 for DIR_TX data=0x19 (6O2 @173) perr=0 ferr=0       ",
-   "wall_s": 9.55
+   "wall_s": 14.26
+  },
+  {
+   "mut": 9,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 1557 clocks, expected 1730 for DIR_TX data=0x25 (7E1 @173) perr=0 ferr=0       ",
+   "wall_s": 19.61
+  },
+  {
+   "mut": 9,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 217 clocks, expected 279 for DIR_TX data=0x18 (6N2 @31) perr=0 ferr=0       ",
+   "wall_s": 10.6
+  },
+  {
+   "mut": 10,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.36
   },
   {
    "mut": 8,
@@ -1439,23 +1617,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 0 clocks, expected 28 for DIR_TX data=0x00 (5N1 @4) perr=0 ferr=0       ",
-   "wall_s": 28.19
+   "wall_s": 46.99
   },
   {
-   "mut": 10,
-   "test": "uart_smoke_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.21
-  },
-  {
-   "mut": 6,
+   "mut": 7,
    "test": "uart_full_test",
    "seed": 1,
-   "status": "TIMEOUT",
-   "first_error": "no progress: simulation hung (wall-clock timeout)",
-   "wall_s": 167.84
+   "status": "FAIL",
+   "first_error": "PH_TIMEOUT: Explicit timeout of 200000000000 hit, indicating a probable testbench issue",
+   "wall_s": 166.76
   },
   {
    "mut": 10,
@@ -1463,7 +1633,7 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 14.06
+   "wall_s": 24.5
   },
   {
    "mut": 10,
@@ -1471,7 +1641,7 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 9.54
+   "wall_s": 20.33
   },
   {
    "mut": 11,
@@ -1479,7 +1649,7 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.22
+   "wall_s": 0.31
   },
   {
    "mut": 9,
@@ -1487,7 +1657,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 24 clocks, expected 28 for DIR_TX data=0x00 (5N1 @4) perr=0 ferr=0       ",
-   "wall_s": 27.39
+   "wall_s": 46.8
+  },
+  {
+   "mut": 10,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 13.46
   },
   {
    "mut": 11,
@@ -1495,7 +1673,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 10.2
+   "wall_s": 18.67
   },
   {
    "mut": 11,
@@ -1503,7 +1681,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 14.25
+   "wall_s": 25.7
   },
   {
    "mut": 12,
@@ -1511,7 +1689,15 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.27
+   "wall_s": 0.36
+  },
+  {
+   "mut": 11,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 10.2
   },
   {
    "mut": 10,
@@ -1519,15 +1705,7 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 28.96
-  },
-  {
-   "mut": 12,
-   "test": "uart_random_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 14.36
+   "wall_s": 55.0
   },
   {
    "mut": 12,
@@ -1535,7 +1713,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 9.85
+   "wall_s": 18.16
+  },
+  {
+   "mut": 12,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 26.85
   },
   {
    "mut": 13,
@@ -1543,7 +1729,15 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.22
+   "wall_s": 0.37
+  },
+  {
+   "mut": 12,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 11.2
   },
   {
    "mut": 11,
@@ -1551,7 +1745,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 29.1
+   "wall_s": 58.02
   },
   {
    "mut": 13,
@@ -1559,7 +1753,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 14.4
+   "wall_s": 25.94
   },
   {
    "mut": 13,
@@ -1567,7 +1761,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 10.39
+   "wall_s": 16.52
   },
   {
    "mut": 14,
@@ -1575,15 +1769,15 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.21
+   "wall_s": 0.31
   },
   {
-   "mut": 7,
-   "test": "uart_full_test",
+   "mut": 13,
+   "test": "uart_reset_test",
    "seed": 1,
-   "status": "TIMEOUT",
-   "first_error": "no progress: simulation hung (wall-clock timeout)",
-   "wall_s": 167.84
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 13.31
   },
   {
    "mut": 12,
@@ -1591,23 +1785,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 30.7
-  },
-  {
-   "mut": 14,
-   "test": "uart_error_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 10.1
-  },
-  {
-   "mut": 15,
-   "test": "uart_smoke_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.21
+   "wall_s": 53.12
   },
   {
    "mut": 14,
@@ -1615,7 +1793,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 14.61
+   "wall_s": 27.47
+  },
+  {
+   "mut": 14,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 18.72
+  },
+  {
+   "mut": 15,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.32
   },
   {
    "mut": 13,
@@ -1623,7 +1817,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 30.5
+   "wall_s": 50.72
+  },
+  {
+   "mut": 14,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 12.05
   },
   {
    "mut": 15,
@@ -1631,15 +1833,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 10.14
-  },
-  {
-   "mut": 16,
-   "test": "uart_smoke_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.26
+   "wall_s": 21.52
   },
   {
    "mut": 15,
@@ -1647,15 +1841,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 14.41
+   "wall_s": 28.95
   },
   {
    "mut": 16,
-   "test": "uart_error_test",
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.32
+  },
+  {
+   "mut": 15,
+   "test": "uart_reset_test",
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 10.05
+   "wall_s": 10.55
   },
   {
    "mut": 14,
@@ -1663,15 +1865,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 30.36
-  },
-  {
-   "mut": 17,
-   "test": "uart_smoke_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.22
+   "wall_s": 54.52
   },
   {
    "mut": 16,
@@ -1679,31 +1873,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 14.56
+   "wall_s": 28.4
   },
   {
-   "mut": 17,
+   "mut": 16,
    "test": "uart_error_test",
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 10.1
+   "wall_s": 20.18
   },
   {
    "mut": 17,
-   "test": "uart_random_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 14.16
-  },
-  {
-   "mut": 18,
    "test": "uart_smoke_test",
    "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_TX: MISMATCH (data)",
-   "wall_s": 0.22
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.47
   },
   {
    "mut": 15,
@@ -1711,15 +1897,47 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 30.82
+   "wall_s": 53.39
   },
   {
-   "mut": 18,
+   "mut": 16,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 11.0
+  },
+  {
+   "mut": 17,
    "test": "uart_error_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_TX: MISMATCH (data parity_err)",
-   "wall_s": 10.2
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 18.73
+  },
+  {
+   "mut": 17,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 32.01
+  },
+  {
+   "mut": 18,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 0.37
+  },
+  {
+   "mut": 17,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 11.55
   },
   {
    "mut": 16,
@@ -1727,15 +1945,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 31.46
+   "wall_s": 58.09
   },
   {
-   "mut": 19,
-   "test": "uart_smoke_test",
+   "mut": 18,
+   "test": "uart_error_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_TX: MISMATCH (data)",
-   "wall_s": 0.26
+   "first_error": "SB_TX: MISMATCH (data parity_err)",
+   "wall_s": 17.48
   },
   {
    "mut": 18,
@@ -1743,15 +1961,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (data parity_err)",
-   "wall_s": 14.61
+   "wall_s": 25.94
   },
   {
    "mut": 19,
-   "test": "uart_error_test",
+   "test": "uart_smoke_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_TX: MISMATCH (data parity_err)",
-   "wall_s": 10.5
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 0.47
+  },
+  {
+   "mut": 18,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 10.05
   },
   {
    "mut": 17,
@@ -1759,15 +1985,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 30.31
+   "wall_s": 54.89
   },
   {
-   "mut": 20,
-   "test": "uart_smoke_test",
+   "mut": 19,
+   "test": "uart_error_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_TX: MISMATCH (data)",
-   "wall_s": 0.21
+   "first_error": "SB_TX: MISMATCH (data parity_err)",
+   "wall_s": 17.86
   },
   {
    "mut": 19,
@@ -1775,15 +2001,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (data parity_err)",
-   "wall_s": 14.46
+   "wall_s": 23.04
   },
   {
    "mut": 20,
-   "test": "uart_error_test",
+   "test": "uart_smoke_test",
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (data)",
-   "wall_s": 10.4
+   "wall_s": 0.52
+  },
+  {
+   "mut": 19,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 9.84
   },
   {
    "mut": 18,
@@ -1791,7 +2025,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (data)",
-   "wall_s": 29.9
+   "wall_s": 52.38
+  },
+  {
+   "mut": 20,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 17.57
   },
   {
    "mut": 20,
@@ -1799,7 +2041,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (data)",
-   "wall_s": 14.46
+   "wall_s": 27.85
   },
   {
    "mut": 21,
@@ -1807,15 +2049,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (data)",
-   "wall_s": 0.27
+   "wall_s": 0.37
   },
   {
-   "mut": 21,
-   "test": "uart_error_test",
+   "mut": 20,
+   "test": "uart_reset_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_TX: MISMATCH (data parity_err)",
-   "wall_s": 10.2
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 11.15
   },
   {
    "mut": 19,
@@ -1823,7 +2065,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (data)",
-   "wall_s": 30.72
+   "wall_s": 58.24
   },
   {
    "mut": 21,
@@ -1831,7 +2073,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (data parity_err)",
-   "wall_s": 14.36
+   "wall_s": 22.67
+  },
+  {
+   "mut": 21,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data parity_err)",
+   "wall_s": 16.75
+  },
+  {
+   "mut": 21,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 9.54
   },
   {
    "mut": 20,
@@ -1839,7 +2097,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (data)",
-   "wall_s": 30.84
+   "wall_s": 51.82
+  },
+  {
+   "mut": 22,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 30.0
   },
   {
    "mut": 21,
@@ -1847,15 +2113,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (data)",
-   "wall_s": 29.43
+   "wall_s": 49.4
   },
   {
    "mut": 22,
-   "test": "uart_smoke_test",
+   "test": "uart_reset_test",
    "seed": 1,
    "status": "TIMEOUT",
    "first_error": "no progress: simulation hung (wall-clock timeout)",
-   "wall_s": 30.0
+   "wall_s": 56.8
   },
   {
    "mut": 23,
@@ -1863,15 +2129,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 144 clocks, expected 160 for DIR_TX data=0x99 (8N1 @16) perr=0 ferr=0       ",
-   "wall_s": 0.21
+   "wall_s": 0.32
   },
   {
-   "mut": 23,
-   "test": "uart_random_test",
+   "mut": 22,
+   "test": "uart_error_test",
    "seed": 1,
-   "status": "FAIL",
-   "first_error": "TXMON: TX frame took 1557 clocks, expected 1730 for DIR_TX data=0x25 (7E1 @173) perr=0 ferr=0       ",
-   "wall_s": 14.17
+   "status": "TIMEOUT",
+   "first_error": "no progress: simulation hung (wall-clock timeout)",
+   "wall_s": 85.96
   },
   {
    "mut": 23,
@@ -1879,15 +2145,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 1557 clocks, expected 1730 for DIR_TX data=0x19 (6O2 @173) perr=0 ferr=0       ",
-   "wall_s": 10.45
+   "wall_s": 15.56
+  },
+  {
+   "mut": 23,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 1557 clocks, expected 1730 for DIR_TX data=0x25 (7E1 @173) perr=0 ferr=0       ",
+   "wall_s": 26.89
   },
   {
    "mut": 22,
-   "test": "uart_error_test",
+   "test": "uart_random_test",
    "seed": 1,
    "status": "TIMEOUT",
    "first_error": "no progress: simulation hung (wall-clock timeout)",
-   "wall_s": 64.16
+   "wall_s": 119.68
   },
   {
    "mut": 24,
@@ -1895,23 +2169,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 144 clocks, expected 160 for DIR_TX data=0x99 (8N1 @16) perr=0 ferr=0       ",
-   "wall_s": 0.21
+   "wall_s": 0.32
   },
   {
    "mut": 23,
-   "test": "uart_full_test",
+   "test": "uart_reset_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "TXMON: TX frame took 24 clocks, expected 28 for DIR_TX data=0x00 (5N1 @4) perr=0 ferr=0       ",
-   "wall_s": 30.21
+   "first_error": "TXMON: TX frame took 248 clocks, expected 279 for DIR_TX data=0x18 (6N2 @31) perr=0 ferr=0       ",
+   "wall_s": 9.04
   },
   {
-   "mut": 22,
-   "test": "uart_random_test",
+   "mut": 24,
+   "test": "uart_error_test",
    "seed": 1,
-   "status": "TIMEOUT",
-   "first_error": "no progress: simulation hung (wall-clock timeout)",
-   "wall_s": 87.6
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 1557 clocks, expected 1730 for DIR_TX data=0x19 (6O2 @173) perr=0 ferr=0       ",
+   "wall_s": 15.77
   },
   {
    "mut": 24,
@@ -1919,7 +2193,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 1557 clocks, expected 1730 for DIR_TX data=0x25 (7E1 @173) perr=0 ferr=0       ",
-   "wall_s": 14.27
+   "wall_s": 28.2
+  },
+  {
+   "mut": 24,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 248 clocks, expected 279 for DIR_TX data=0x18 (6N2 @31) perr=0 ferr=0       ",
+   "wall_s": 9.44
   },
   {
    "mut": 25,
@@ -1927,15 +2209,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 144 clocks, expected 160 for DIR_TX data=0x99 (8N1 @16) perr=0 ferr=0       ",
-   "wall_s": 0.27
+   "wall_s": 0.37
   },
   {
-   "mut": 24,
-   "test": "uart_error_test",
+   "mut": 23,
+   "test": "uart_full_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "TXMON: TX frame took 1557 clocks, expected 1730 for DIR_TX data=0x19 (6O2 @173) perr=0 ferr=0       ",
-   "wall_s": 10.4
+   "first_error": "TXMON: TX frame took 24 clocks, expected 28 for DIR_TX data=0x00 (5N1 @4) perr=0 ferr=0       ",
+   "wall_s": 55.8
+  },
+  {
+   "mut": 22,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 20 clocks, expected 28 for DIR_TX data=0x00 (5N1 @4) perr=0 ferr=0       ",
+   "wall_s": 148.56
   },
   {
    "mut": 25,
@@ -1943,7 +2233,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 448 clocks, expected 504 for DIR_TX data=0x15 (7N1 @56) perr=0 ferr=0       ",
-   "wall_s": 10.5
+   "wall_s": 16.71
   },
   {
    "mut": 25,
@@ -1951,7 +2241,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 5520 clocks, expected 6440 for DIR_TX data=0x10 (5N1 @920) perr=0 ferr=0       ",
-   "wall_s": 14.52
+   "wall_s": 25.14
   },
   {
    "mut": 26,
@@ -1959,7 +2249,15 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.27
+   "wall_s": 0.31
+  },
+  {
+   "mut": 25,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 217 clocks, expected 279 for DIR_TX data=0x18 (6N2 @31) perr=0 ferr=0       ",
+   "wall_s": 9.34
   },
   {
    "mut": 24,
@@ -1967,7 +2265,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 24 clocks, expected 28 for DIR_TX data=0x00 (5N1 @4) perr=0 ferr=0       ",
-   "wall_s": 31.22
+   "wall_s": 57.92
   },
   {
    "mut": 26,
@@ -1975,7 +2273,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 1557 clocks, expected 1730 for DIR_TX data=0x25 (7E1 @173) perr=0 ferr=0       ",
-   "wall_s": 14.34
+   "wall_s": 21.23
   },
   {
    "mut": 26,
@@ -1983,7 +2281,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 1384 clocks, expected 1730 for DIR_TX data=0x19 (6O2 @173) perr=0 ferr=0       ",
-   "wall_s": 10.05
+   "wall_s": 16.12
   },
   {
    "mut": 27,
@@ -1991,7 +2289,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 176 clocks, expected 160 for DIR_TX data=0x99 (8N1 @16) perr=0 ferr=0       ",
-   "wall_s": 0.26
+   "wall_s": 0.32
+  },
+  {
+   "mut": 26,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 112 clocks, expected 126 for DIR_TX data=0x3f (6O1 @14) perr=0 ferr=0       ",
+   "wall_s": 13.97
   },
   {
    "mut": 25,
@@ -1999,7 +2305,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 24 clocks, expected 28 for DIR_TX data=0x00 (5N1 @4) perr=0 ferr=0       ",
-   "wall_s": 30.38
+   "wall_s": 51.86
   },
   {
    "mut": 27,
@@ -2007,7 +2313,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 1557 clocks, expected 1730 for DIR_TX data=0x25 (7E1 @173) perr=0 ferr=0       ",
-   "wall_s": 13.95
+   "wall_s": 23.39
   },
   {
    "mut": 27,
@@ -2015,7 +2321,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 1557 clocks, expected 1730 for DIR_TX data=0x19 (6O2 @173) perr=0 ferr=0       ",
-   "wall_s": 10.2
+   "wall_s": 15.46
   },
   {
    "mut": 28,
@@ -2023,7 +2329,15 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.26
+   "wall_s": 0.46
+  },
+  {
+   "mut": 27,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 310 clocks, expected 279 for DIR_TX data=0x18 (6N2 @31) perr=0 ferr=0       ",
+   "wall_s": 9.15
   },
   {
    "mut": 26,
@@ -2031,15 +2345,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 1526 clocks, expected 1744 for DIR_TX data=0x00 (5E1 @218) perr=0 ferr=0       ",
-   "wall_s": 29.21
-  },
-  {
-   "mut": 28,
-   "test": "uart_random_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 14.25
+   "wall_s": 47.46
   },
   {
    "mut": 28,
@@ -2047,7 +2353,15 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 10.29
+   "wall_s": 15.1
+  },
+  {
+   "mut": 28,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 22.18
   },
   {
    "mut": 29,
@@ -2055,7 +2369,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (frame_err)",
-   "wall_s": 0.26
+   "wall_s": 0.32
+  },
+  {
+   "mut": 28,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 9.61
   },
   {
    "mut": 27,
@@ -2063,7 +2385,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (frame_err)",
-   "wall_s": 30.33
+   "wall_s": 46.99
   },
   {
    "mut": 29,
@@ -2071,7 +2393,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (frame_err)",
-   "wall_s": 14.66
+   "wall_s": 22.43
   },
   {
    "mut": 29,
@@ -2079,7 +2401,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (frame_err)",
-   "wall_s": 9.94
+   "wall_s": 16.71
   },
   {
    "mut": 30,
@@ -2087,7 +2409,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 176 clocks, expected 160 for DIR_TX data=0x99 (8N1 @16) perr=0 ferr=0       ",
-   "wall_s": 0.22
+   "wall_s": 0.47
   },
   {
    "mut": 28,
@@ -2095,15 +2417,15 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 30.2
+   "wall_s": 46.26
   },
   {
-   "mut": 22,
-   "test": "uart_full_test",
+   "mut": 29,
+   "test": "uart_reset_test",
    "seed": 1,
-   "status": "TIMEOUT",
-   "first_error": "no progress: simulation hung (wall-clock timeout)",
-   "wall_s": 167.84
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 12.35
   },
   {
    "mut": 30,
@@ -2111,15 +2433,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 1903 clocks, expected 1730 for DIR_TX data=0x25 (7E1 @173) perr=0 ferr=0       ",
-   "wall_s": 14.76
-  },
-  {
-   "mut": 31,
-   "test": "uart_smoke_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.21
+   "wall_s": 22.68
   },
   {
    "mut": 30,
@@ -2127,7 +2441,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 1557 clocks, expected 1730 for DIR_TX data=0x19 (6O2 @173) perr=0 ferr=0       ",
-   "wall_s": 10.49
+   "wall_s": 15.11
+  },
+  {
+   "mut": 31,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.32
+  },
+  {
+   "mut": 30,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 248 clocks, expected 279 for DIR_TX data=0x18 (6N2 @31) perr=0 ferr=0       ",
+   "wall_s": 8.59
   },
   {
    "mut": 29,
@@ -2135,23 +2465,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (frame_err)",
-   "wall_s": 30.46
-  },
-  {
-   "mut": 31,
-   "test": "uart_error_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "TXMON: TX frame took 1557 clocks, expected 1730 for DIR_TX data=0x19 (6O2 @173) perr=0 ferr=0       ",
-   "wall_s": 10.2
-  },
-  {
-   "mut": 32,
-   "test": "uart_smoke_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_TX: MISMATCH (data frame_err)",
-   "wall_s": 0.21
+   "wall_s": 45.75
   },
   {
    "mut": 31,
@@ -2159,15 +2473,31 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 2232 clocks, expected 2480 for DIR_TX data=0x09 (7N2 @248) perr=0 ferr=0       ",
-   "wall_s": 14.71
+   "wall_s": 21.02
   },
   {
-   "mut": 32,
+   "mut": 31,
    "test": "uart_error_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_TX: MISMATCH (data parity_err frame_err)",
-   "wall_s": 10.8
+   "first_error": "TXMON: TX frame took 1557 clocks, expected 1730 for DIR_TX data=0x19 (6O2 @173) perr=0 ferr=0       ",
+   "wall_s": 15.62
+  },
+  {
+   "mut": 32,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data frame_err)",
+   "wall_s": 0.36
+  },
+  {
+   "mut": 31,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 248 clocks, expected 279 for DIR_TX data=0x18 (6N2 @31) perr=0 ferr=0       ",
+   "wall_s": 8.34
   },
   {
    "mut": 30,
@@ -2175,15 +2505,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 32 clocks, expected 28 for DIR_TX data=0x00 (5N1 @4) perr=0 ferr=0       ",
-   "wall_s": 32.06
-  },
-  {
-   "mut": 33,
-   "test": "uart_smoke_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "UART_IF: tx is not high during reset",
-   "wall_s": 0.26
+   "wall_s": 44.74
   },
   {
    "mut": 32,
@@ -2191,15 +2513,31 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (data parity_err frame_err)",
-   "wall_s": 14.57
+   "wall_s": 20.56
   },
   {
-   "mut": 33,
+   "mut": 32,
    "test": "uart_error_test",
    "seed": 1,
    "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data parity_err frame_err)",
+   "wall_s": 14.4
+  },
+  {
+   "mut": 33,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
    "first_error": "UART_IF: tx is not high during reset",
-   "wall_s": 10.7
+   "wall_s": 0.32
+  },
+  {
+   "mut": 32,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data)",
+   "wall_s": 8.24
   },
   {
    "mut": 31,
@@ -2207,7 +2545,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 28 clocks, expected 32 for DIR_TX data=0x00 (5N2 @4) perr=0 ferr=0       ",
-   "wall_s": 31.13
+   "wall_s": 42.98
+  },
+  {
+   "mut": 33,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "UART_IF: tx is not high during reset",
+   "wall_s": 20.22
+  },
+  {
+   "mut": 33,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "UART_IF: tx is not high during reset",
+   "wall_s": 14.31
   },
   {
    "mut": 34,
@@ -2215,39 +2569,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (data frame_err)",
-   "wall_s": 0.27
+   "wall_s": 0.31
   },
   {
    "mut": 33,
-   "test": "uart_random_test",
+   "test": "uart_reset_test",
    "seed": 1,
    "status": "FAIL",
    "first_error": "UART_IF: tx is not high during reset",
-   "wall_s": 14.67
-  },
-  {
-   "mut": 34,
-   "test": "uart_error_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 10.71
-  },
-  {
-   "mut": 34,
-   "test": "uart_random_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 14.97
-  },
-  {
-   "mut": 35,
-   "test": "uart_smoke_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.26
+   "wall_s": 8.53
   },
   {
    "mut": 32,
@@ -2255,31 +2585,31 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (data)",
-   "wall_s": 31.61
+   "wall_s": 42.82
   },
   {
-   "mut": 35,
-   "test": "uart_error_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 10.04
-  },
-  {
-   "mut": 35,
+   "mut": 34,
    "test": "uart_random_test",
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 14.26
+   "wall_s": 20.37
   },
   {
-   "mut": 36,
+   "mut": 34,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 14.6
+  },
+  {
+   "mut": 35,
    "test": "uart_smoke_test",
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.21
+   "wall_s": 0.31
   },
   {
    "mut": 33,
@@ -2287,15 +2617,47 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "UART_IF: tx is not high during reset",
-   "wall_s": 31.26
+   "wall_s": 42.88
+  },
+  {
+   "mut": 34,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (data frame_err)",
+   "wall_s": 8.48
+  },
+  {
+   "mut": 35,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 20.67
+  },
+  {
+   "mut": 35,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 14.61
   },
   {
    "mut": 36,
-   "test": "uart_error_test",
+   "test": "uart_smoke_test",
    "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_TX: MISMATCH (frame_err)",
-   "wall_s": 10.69
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.31
+  },
+  {
+   "mut": 35,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 8.53
   },
   {
    "mut": 34,
@@ -2303,15 +2665,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: DUT sent a frame nobody asked for: DIR_TX data=0x00 (5N1 @4) perr=0 ferr=1       ",
-   "wall_s": 30.36
-  },
-  {
-   "mut": 37,
-   "test": "uart_smoke_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.22
+   "wall_s": 43.73
   },
   {
    "mut": 36,
@@ -2319,23 +2673,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 15.63
+   "wall_s": 23.48
   },
   {
-   "mut": 37,
+   "mut": 36,
    "test": "uart_error_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "TXMON: TX frame took 1557 clocks, expected 1730 for DIR_TX data=0x19 (6O2 @173) perr=0 ferr=0       ",
-   "wall_s": 10.4
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 17.11
   },
   {
    "mut": 37,
-   "test": "uart_random_test",
+   "test": "uart_smoke_test",
    "seed": 1,
-   "status": "FAIL",
-   "first_error": "TXMON: TX frame took 1557 clocks, expected 1730 for DIR_TX data=0x25 (7E1 @173) perr=0 ferr=0       ",
-   "wall_s": 14.21
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.31
   },
   {
    "mut": 35,
@@ -2343,7 +2697,31 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 30.06
+   "wall_s": 45.54
+  },
+  {
+   "mut": 36,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 8.89
+  },
+  {
+   "mut": 37,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 1557 clocks, expected 1730 for DIR_TX data=0x25 (7E1 @173) perr=0 ferr=0       ",
+   "wall_s": 21.03
+  },
+  {
+   "mut": 37,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 1557 clocks, expected 1730 for DIR_TX data=0x19 (6O2 @173) perr=0 ferr=0       ",
+   "wall_s": 15.81
   },
   {
    "mut": 38,
@@ -2351,23 +2729,15 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.22
+   "wall_s": 0.32
   },
   {
-   "mut": 38,
-   "test": "uart_error_test",
+   "mut": 37,
+   "test": "uart_reset_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "TXMON: TX frame took 1557 clocks, expected 1730 for DIR_TX data=0x19 (6O2 @173) perr=0 ferr=0       ",
-   "wall_s": 10.25
-  },
-  {
-   "mut": 38,
-   "test": "uart_random_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "TXMON: TX frame took 2232 clocks, expected 2480 for DIR_TX data=0x09 (7N2 @248) perr=0 ferr=0       ",
-   "wall_s": 14.51
+   "first_error": "TXMON: TX frame took 112 clocks, expected 126 for DIR_TX data=0x3f (6O1 @14) perr=0 ferr=0       ",
+   "wall_s": 9.49
   },
   {
    "mut": 36,
@@ -2375,7 +2745,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (frame_err)",
-   "wall_s": 31.67
+   "wall_s": 47.8
+  },
+  {
+   "mut": 38,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 2232 clocks, expected 2480 for DIR_TX data=0x09 (7N2 @248) perr=0 ferr=0       ",
+   "wall_s": 22.33
+  },
+  {
+   "mut": 38,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 1557 clocks, expected 1730 for DIR_TX data=0x19 (6O2 @173) perr=0 ferr=0       ",
+   "wall_s": 15.26
   },
   {
    "mut": 39,
@@ -2383,15 +2769,7 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.26
-  },
-  {
-   "mut": 39,
-   "test": "uart_error_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 10.75
+   "wall_s": 0.31
   },
   {
    "mut": 37,
@@ -2399,15 +2777,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 1526 clocks, expected 1744 for DIR_TX data=0x00 (5E1 @218) perr=0 ferr=0       ",
-   "wall_s": 29.91
+   "wall_s": 44.08
   },
   {
-   "mut": 40,
-   "test": "uart_smoke_test",
+   "mut": 38,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 248 clocks, expected 279 for DIR_TX data=0x18 (6N2 @31) perr=0 ferr=0       ",
+   "wall_s": 8.48
+  },
+  {
+   "mut": 39,
+   "test": "uart_error_test",
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.26
+   "wall_s": 14.66
   },
   {
    "mut": 39,
@@ -2415,15 +2801,15 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 14.57
+   "wall_s": 20.62
   },
   {
    "mut": 40,
-   "test": "uart_error_test",
+   "test": "uart_smoke_test",
    "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (data frame_err)",
-   "wall_s": 10.75
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.27
   },
   {
    "mut": 38,
@@ -2431,7 +2817,31 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 28 clocks, expected 32 for DIR_TX data=0x00 (5N2 @4) perr=0 ferr=0       ",
-   "wall_s": 31.37
+   "wall_s": 43.67
+  },
+  {
+   "mut": 39,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 9.14
+  },
+  {
+   "mut": 40,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 20.99
+  },
+  {
+   "mut": 40,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data frame_err)",
+   "wall_s": 14.91
   },
   {
    "mut": 41,
@@ -2439,39 +2849,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: 10 frame(s) sent on rx were never reported, first: DIR_RX data=0x6b (8N1 @16) perr=0 ferr=0       ",
-   "wall_s": 0.22
+   "wall_s": 0.36
   },
   {
    "mut": 40,
-   "test": "uart_random_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 14.57
-  },
-  {
-   "mut": 41,
-   "test": "uart_error_test",
+   "test": "uart_reset_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_RX: 216 frame(s) sent on rx were never reported, first: DIR_RX data=0x2b (6O2 @173) perr=0 ferr=0       ",
-   "wall_s": 10.1
-  },
-  {
-   "mut": 41,
-   "test": "uart_random_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_RX: 406 frame(s) sent on rx were never reported, first: DIR_RX data=0x0d (7E1 @173) perr=0 ferr=0       ",
-   "wall_s": 14.47
-  },
-  {
-   "mut": 42,
-   "test": "uart_smoke_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.21
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x3f (6N2 @38) perr=0 ferr=0       ",
+   "wall_s": 8.54
   },
   {
    "mut": 39,
@@ -2479,15 +2865,31 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 31.46
+   "wall_s": 43.81
   },
   {
-   "mut": 42,
+   "mut": 41,
    "test": "uart_error_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (data parity_err frame_err)",
-   "wall_s": 10.09
+   "first_error": "SB_RX: 216 frame(s) sent on rx were never reported, first: DIR_RX data=0x2b (6O2 @173) perr=0 ferr=0       ",
+   "wall_s": 15.11
+  },
+  {
+   "mut": 41,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: 406 frame(s) sent on rx were never reported, first: DIR_RX data=0x0d (7E1 @173) perr=0 ferr=0       ",
+   "wall_s": 21.08
+  },
+  {
+   "mut": 42,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.31
   },
   {
    "mut": 40,
@@ -2495,15 +2897,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data frame_err)",
-   "wall_s": 30.75
+   "wall_s": 43.89
   },
   {
-   "mut": 43,
-   "test": "uart_smoke_test",
+   "mut": 41,
+   "test": "uart_reset_test",
    "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.22
+   "status": "FAIL",
+   "first_error": "SB_RX: 180 frame(s) sent on rx were never reported, first: DIR_RX data=0x20 (6N2 @31) perr=0 ferr=0       ",
+   "wall_s": 8.74
   },
   {
    "mut": 42,
@@ -2511,15 +2913,23 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 14.21
+   "wall_s": 21.03
   },
   {
-   "mut": 43,
+   "mut": 42,
    "test": "uart_error_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (data parity_err)",
-   "wall_s": 10.71
+   "first_error": "SB_RX: MISMATCH (data parity_err frame_err)",
+   "wall_s": 14.99
+  },
+  {
+   "mut": 43,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.32
   },
   {
    "mut": 41,
@@ -2527,15 +2937,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: 807 frame(s) sent on rx were never reported, first: DIR_RX data=0x00 (5N1 @4) perr=0 ferr=0       ",
-   "wall_s": 29.75
+   "wall_s": 44.38
   },
   {
-   "mut": 44,
-   "test": "uart_smoke_test",
+   "mut": 42,
+   "test": "uart_reset_test",
    "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.21
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x3f (6N2 @31) perr=0 ferr=0       ",
+   "wall_s": 8.84
   },
   {
    "mut": 43,
@@ -2543,23 +2953,31 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 14.76
+   "wall_s": 20.89
   },
   {
-   "mut": 44,
+   "mut": 43,
    "test": "uart_error_test",
    "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 10.34
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data parity_err)",
+   "wall_s": 15.31
   },
   {
    "mut": 44,
-   "test": "uart_random_test",
+   "test": "uart_smoke_test",
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 14.36
+   "wall_s": 0.31
+  },
+  {
+   "mut": 43,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: DUT reported a frame that was never sent (glitch accepted?): DIR_RX data=0x3f (6N2 @31) perr=0 ferr=0       ",
+   "wall_s": 8.73
   },
   {
    "mut": 42,
@@ -2567,39 +2985,31 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data frame_err)",
-   "wall_s": 30.22
+   "wall_s": 44.76
   },
   {
-   "mut": 45,
-   "test": "uart_smoke_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (frame_err)",
-   "wall_s": 0.22
-  },
-  {
-   "mut": 45,
-   "test": "uart_error_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (frame_err)",
-   "wall_s": 10.21
-  },
-  {
-   "mut": 45,
+   "mut": 44,
    "test": "uart_random_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (frame_err)",
-   "wall_s": 14.46
-  },
-  {
-   "mut": 46,
-   "test": "uart_smoke_test",
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.21
+   "wall_s": 20.43
+  },
+  {
+   "mut": 44,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 14.75
+  },
+  {
+   "mut": 45,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (frame_err)",
+   "wall_s": 0.32
   },
   {
    "mut": 43,
@@ -2607,31 +3017,39 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 30.66
+   "wall_s": 43.64
   },
   {
-   "mut": 46,
-   "test": "uart_error_test",
+   "mut": 44,
+   "test": "uart_reset_test",
    "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 10.39
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 9.2
   },
   {
-   "mut": 46,
+   "mut": 45,
    "test": "uart_random_test",
    "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 14.07
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (frame_err)",
+   "wall_s": 21.03
   },
   {
-   "mut": 47,
+   "mut": 45,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (frame_err)",
+   "wall_s": 16.88
+  },
+  {
+   "mut": 46,
    "test": "uart_smoke_test",
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.22
+   "wall_s": 0.32
   },
   {
    "mut": 44,
@@ -2639,15 +3057,47 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 30.47
+   "wall_s": 45.98
+  },
+  {
+   "mut": 45,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data parity_err)",
+   "wall_s": 10.76
+  },
+  {
+   "mut": 46,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 21.83
+  },
+  {
+   "mut": 46,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 15.66
   },
   {
    "mut": 47,
-   "test": "uart_error_test",
+   "test": "uart_smoke_test",
    "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (frame_err)",
-   "wall_s": 10.05
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.32
+  },
+  {
+   "mut": 46,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 10.15
   },
   {
    "mut": 45,
@@ -2655,15 +3105,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data frame_err)",
-   "wall_s": 30.7
+   "wall_s": 48.25
   },
   {
-   "mut": 48,
-   "test": "uart_smoke_test",
+   "mut": 47,
+   "test": "uart_error_test",
    "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.22
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (frame_err)",
+   "wall_s": 15.86
   },
   {
    "mut": 47,
@@ -2671,15 +3121,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 14.41
+   "wall_s": 25.58
   },
   {
    "mut": 48,
-   "test": "uart_error_test",
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.42
+  },
+  {
+   "mut": 47,
+   "test": "uart_reset_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 9.94
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 9.5
   },
   {
    "mut": 46,
@@ -2687,15 +3145,15 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 29.81
+   "wall_s": 52.46
   },
   {
-   "mut": 49,
-   "test": "uart_smoke_test",
+   "mut": 48,
+   "test": "uart_error_test",
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 0.22
+   "wall_s": 16.26
   },
   {
    "mut": 48,
@@ -2703,15 +3161,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 14.36
+   "wall_s": 25.2
   },
   {
    "mut": 49,
-   "test": "uart_error_test",
+   "test": "uart_smoke_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (data frame_err)",
-   "wall_s": 10.15
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 0.31
   },
   {
    "mut": 47,
@@ -2719,15 +3177,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 30.06
+   "wall_s": 49.01
   },
   {
-   "mut": 50,
-   "test": "uart_smoke_test",
+   "mut": 48,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 9.59
+  },
+  {
+   "mut": 49,
+   "test": "uart_error_test",
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data frame_err)",
-   "wall_s": 0.26
+   "wall_s": 15.11
   },
   {
    "mut": 49,
@@ -2735,23 +3201,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data parity_err)",
-   "wall_s": 14.35
+   "wall_s": 21.98
   },
   {
    "mut": 50,
-   "test": "uart_error_test",
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data frame_err)",
+   "wall_s": 0.31
+  },
+  {
+   "mut": 49,
+   "test": "uart_reset_test",
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 10.55
-  },
-  {
-   "mut": 50,
-   "test": "uart_random_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (frame_err)",
-   "wall_s": 14.31
+   "wall_s": 10.19
   },
   {
    "mut": 48,
@@ -2759,7 +3225,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 30.76
+   "wall_s": 50.15
+  },
+  {
+   "mut": 50,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (frame_err)",
+   "wall_s": 29.1
+  },
+  {
+   "mut": 50,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 23.33
   },
   {
    "mut": 51,
@@ -2767,15 +3249,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (frame_err)",
-   "wall_s": 0.26
-  },
-  {
-   "mut": 51,
-   "test": "uart_error_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (frame_err)",
-   "wall_s": 10.2
+   "wall_s": 0.32
   },
   {
    "mut": 49,
@@ -2783,15 +3257,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data frame_err)",
-   "wall_s": 31.11
+   "wall_s": 52.64
   },
   {
-   "mut": 52,
-   "test": "uart_smoke_test",
+   "mut": 50,
+   "test": "uart_reset_test",
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 0.26
+   "wall_s": 11.0
   },
   {
    "mut": 51,
@@ -2799,15 +3273,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (frame_err)",
-   "wall_s": 14.7
-  },
-  {
-   "mut": 52,
-   "test": "uart_error_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (data parity_err)",
-   "wall_s": 10.19
+   "wall_s": 25.21
   },
   {
    "mut": 50,
@@ -2815,15 +3281,39 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (frame_err)",
-   "wall_s": 30.51
+   "wall_s": 46.55
   },
   {
-   "mut": 53,
+   "mut": 52,
    "test": "uart_smoke_test",
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 0.21
+   "wall_s": 0.32
+  },
+  {
+   "mut": 51,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (frame_err)",
+   "wall_s": 22.44
+  },
+  {
+   "mut": 51,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data parity_err)",
+   "wall_s": 10.14
+  },
+  {
+   "mut": 52,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data parity_err)",
+   "wall_s": 17.52
   },
   {
    "mut": 52,
@@ -2831,15 +3321,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 14.41
+   "wall_s": 22.73
   },
   {
    "mut": 53,
-   "test": "uart_error_test",
+   "test": "uart_smoke_test",
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 10.25
+   "wall_s": 0.42
+  },
+  {
+   "mut": 52,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 9.39
   },
   {
    "mut": 51,
@@ -2847,7 +3345,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data frame_err)",
-   "wall_s": 30.96
+   "wall_s": 49.76
+  },
+  {
+   "mut": 53,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 14.81
   },
   {
    "mut": 53,
@@ -2855,7 +3361,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data parity_err)",
-   "wall_s": 14.26
+   "wall_s": 20.77
   },
   {
    "mut": 54,
@@ -2863,15 +3369,15 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.27
+   "wall_s": 0.47
   },
   {
-   "mut": 54,
-   "test": "uart_error_test",
+   "mut": 53,
+   "test": "uart_reset_test",
    "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 10.75
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 8.58
   },
   {
    "mut": 52,
@@ -2879,15 +3385,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 30.17
+   "wall_s": 44.93
   },
   {
-   "mut": 55,
-   "test": "uart_smoke_test",
+   "mut": 54,
+   "test": "uart_error_test",
    "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 0.22
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 14.76
   },
   {
    "mut": 54,
@@ -2895,15 +3401,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 14.27
+   "wall_s": 21.78
   },
   {
    "mut": 55,
-   "test": "uart_error_test",
+   "test": "uart_smoke_test",
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 10.4
+   "wall_s": 0.32
   },
   {
    "mut": 53,
@@ -2911,15 +3417,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 30.92
+   "wall_s": 43.74
   },
   {
-   "mut": 56,
-   "test": "uart_smoke_test",
+   "mut": 54,
+   "test": "uart_reset_test",
    "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.21
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 8.69
   },
   {
    "mut": 55,
@@ -2927,15 +3433,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 14.86
+   "wall_s": 21.22
   },
   {
-   "mut": 56,
+   "mut": 55,
    "test": "uart_error_test",
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 9.84
+   "wall_s": 14.87
+  },
+  {
+   "mut": 56,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.31
   },
   {
    "mut": 54,
@@ -2943,15 +3457,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 30.45
+   "wall_s": 43.53
   },
   {
-   "mut": 57,
-   "test": "uart_smoke_test",
+   "mut": 55,
+   "test": "uart_reset_test",
    "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.21
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 8.48
   },
   {
    "mut": 56,
@@ -2959,15 +3473,31 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 14.46
+   "wall_s": 20.53
+  },
+  {
+   "mut": 56,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 15.01
   },
   {
    "mut": 57,
-   "test": "uart_error_test",
+   "test": "uart_smoke_test",
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 9.99
+   "wall_s": 0.31
+  },
+  {
+   "mut": 56,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 8.74
   },
   {
    "mut": 55,
@@ -2975,15 +3505,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 30.16
-  },
-  {
-   "mut": 58,
-   "test": "uart_smoke_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (data frame_err)",
-   "wall_s": 0.21
+   "wall_s": 44.23
   },
   {
    "mut": 57,
@@ -2991,15 +3513,23 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 14.21
+   "wall_s": 20.67
+  },
+  {
+   "mut": 57,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 14.71
   },
   {
    "mut": 58,
-   "test": "uart_error_test",
+   "test": "uart_smoke_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (data parity_err)",
-   "wall_s": 10.04
+   "first_error": "SB_RX: MISMATCH (data frame_err)",
+   "wall_s": 0.31
   },
   {
    "mut": 56,
@@ -3007,7 +3537,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 30.17
+   "wall_s": 44.18
+  },
+  {
+   "mut": 57,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 8.59
   },
   {
    "mut": 58,
@@ -3015,7 +3553,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data parity_err)",
-   "wall_s": 13.9
+   "wall_s": 21.83
+  },
+  {
+   "mut": 58,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data parity_err)",
+   "wall_s": 14.65
   },
   {
    "mut": 59,
@@ -3023,15 +3569,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data frame_err)",
-   "wall_s": 0.26
-  },
-  {
-   "mut": 59,
-   "test": "uart_error_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (data parity_err)",
-   "wall_s": 10.14
+   "wall_s": 0.31
   },
   {
    "mut": 57,
@@ -3039,15 +3577,15 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 30.56
+   "wall_s": 45.19
   },
   {
-   "mut": 60,
-   "test": "uart_smoke_test",
+   "mut": 58,
+   "test": "uart_reset_test",
    "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.26
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 9.7
   },
   {
    "mut": 59,
@@ -3055,15 +3593,31 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data parity_err)",
-   "wall_s": 14.0
+   "wall_s": 22.14
   },
   {
-   "mut": 60,
+   "mut": 59,
    "test": "uart_error_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (parity_err)",
-   "wall_s": 10.19
+   "first_error": "SB_RX: MISMATCH (data parity_err)",
+   "wall_s": 16.31
+  },
+  {
+   "mut": 60,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.32
+  },
+  {
+   "mut": 59,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 9.03
   },
   {
    "mut": 58,
@@ -3071,15 +3625,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (frame_err)",
-   "wall_s": 29.86
+   "wall_s": 47.64
   },
   {
-   "mut": 61,
-   "test": "uart_smoke_test",
+   "mut": 60,
+   "test": "uart_error_test",
    "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.22
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 15.35
   },
   {
    "mut": 60,
@@ -3087,15 +3641,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (parity_err)",
-   "wall_s": 13.85
+   "wall_s": 21.79
   },
   {
    "mut": 61,
-   "test": "uart_error_test",
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.31
+  },
+  {
+   "mut": 60,
+   "test": "uart_reset_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (data frame_err)",
-   "wall_s": 10.25
+   "first_error": "SB_RX: MISMATCH (frame_err)",
+   "wall_s": 8.74
   },
   {
    "mut": 59,
@@ -3103,15 +3665,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (frame_err)",
-   "wall_s": 29.75
-  },
-  {
-   "mut": 62,
-   "test": "uart_smoke_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.22
+   "wall_s": 48.5
   },
   {
    "mut": 61,
@@ -3119,15 +3673,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 13.91
+   "wall_s": 21.22
+  },
+  {
+   "mut": 61,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data frame_err)",
+   "wall_s": 14.66
   },
   {
    "mut": 62,
-   "test": "uart_error_test",
+   "test": "uart_smoke_test",
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 10.19
+   "wall_s": 0.32
   },
   {
    "mut": 60,
@@ -3135,15 +3697,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (frame_err)",
-   "wall_s": 29.75
+   "wall_s": 43.14
   },
   {
-   "mut": 63,
-   "test": "uart_smoke_test",
+   "mut": 61,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data parity_err)",
+   "wall_s": 8.85
+  },
+  {
+   "mut": 62,
+   "test": "uart_error_test",
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.21
+   "wall_s": 15.06
   },
   {
    "mut": 62,
@@ -3151,31 +3721,23 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 14.06
+   "wall_s": 21.42
   },
   {
    "mut": 63,
-   "test": "uart_error_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (parity_err)",
-   "wall_s": 10.04
-  },
-  {
-   "mut": 63,
-   "test": "uart_random_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (parity_err)",
-   "wall_s": 14.01
-  },
-  {
-   "mut": 64,
    "test": "uart_smoke_test",
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.21
+   "wall_s": 0.32
+  },
+  {
+   "mut": 62,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 8.79
   },
   {
    "mut": 61,
@@ -3183,15 +3745,31 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data parity_err frame_err)",
-   "wall_s": 30.78
+   "wall_s": 45.53
+  },
+  {
+   "mut": 63,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 21.12
+  },
+  {
+   "mut": 63,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 18.32
   },
   {
    "mut": 64,
-   "test": "uart_error_test",
+   "test": "uart_smoke_test",
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 10.04
+   "wall_s": 0.32
   },
   {
    "mut": 62,
@@ -3199,15 +3777,23 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 30.8
+   "wall_s": 45.64
   },
   {
-   "mut": 65,
-   "test": "uart_smoke_test",
+   "mut": 63,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 9.65
+  },
+  {
+   "mut": 64,
+   "test": "uart_error_test",
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.26
+   "wall_s": 16.07
   },
   {
    "mut": 64,
@@ -3215,15 +3801,23 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 14.41
+   "wall_s": 22.59
   },
   {
    "mut": 65,
-   "test": "uart_error_test",
+   "test": "uart_smoke_test",
    "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (parity_err)",
-   "wall_s": 9.99
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.31
+  },
+  {
+   "mut": 64,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 10.49
   },
   {
    "mut": 63,
@@ -3231,15 +3825,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (parity_err)",
-   "wall_s": 30.07
+   "wall_s": 48.24
   },
   {
-   "mut": 66,
-   "test": "uart_smoke_test",
+   "mut": 65,
+   "test": "uart_error_test",
    "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.21
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 18.22
   },
   {
    "mut": 65,
@@ -3247,31 +3841,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (parity_err)",
-   "wall_s": 14.06
+   "wall_s": 27.2
   },
   {
    "mut": 66,
-   "test": "uart_error_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 10.19
-  },
-  {
-   "mut": 66,
-   "test": "uart_random_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 14.32
-  },
-  {
-   "mut": 67,
    "test": "uart_smoke_test",
    "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (parity_err)",
-   "wall_s": 0.26
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.32
   },
   {
    "mut": 64,
@@ -3279,15 +3857,39 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 30.8
+   "wall_s": 51.36
   },
   {
-   "mut": 67,
-   "test": "uart_error_test",
+   "mut": 65,
+   "test": "uart_reset_test",
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (parity_err)",
-   "wall_s": 9.95
+   "wall_s": 10.4
+  },
+  {
+   "mut": 66,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 23.89
+  },
+  {
+   "mut": 66,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 19.22
+  },
+  {
+   "mut": 67,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 0.31
   },
   {
    "mut": 65,
@@ -3295,15 +3897,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (parity_err)",
-   "wall_s": 29.4
+   "wall_s": 46.15
   },
   {
-   "mut": 68,
-   "test": "uart_smoke_test",
+   "mut": 66,
+   "test": "uart_reset_test",
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.21
+   "wall_s": 10.75
+  },
+  {
+   "mut": 67,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 15.31
   },
   {
    "mut": 67,
@@ -3311,15 +3921,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (parity_err)",
-   "wall_s": 14.21
+   "wall_s": 23.73
   },
   {
    "mut": 68,
-   "test": "uart_error_test",
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.31
+  },
+  {
+   "mut": 67,
+   "test": "uart_reset_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (frame_err)",
-   "wall_s": 9.84
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 8.34
   },
   {
    "mut": 66,
@@ -3327,15 +3945,15 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 29.96
+   "wall_s": 45.43
   },
   {
-   "mut": 69,
-   "test": "uart_smoke_test",
+   "mut": 68,
+   "test": "uart_error_test",
    "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.26
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (frame_err)",
+   "wall_s": 16.02
   },
   {
    "mut": 68,
@@ -3343,15 +3961,23 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 14.35
+   "wall_s": 22.23
   },
   {
    "mut": 69,
-   "test": "uart_error_test",
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.31
+  },
+  {
+   "mut": 68,
+   "test": "uart_reset_test",
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (frame_err)",
-   "wall_s": 10.25
+   "wall_s": 9.0
   },
   {
    "mut": 67,
@@ -3359,15 +3985,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (parity_err)",
-   "wall_s": 29.65
+   "wall_s": 45.34
   },
   {
-   "mut": 70,
-   "test": "uart_smoke_test",
+   "mut": 69,
+   "test": "uart_error_test",
    "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.26
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (frame_err)",
+   "wall_s": 15.8
   },
   {
    "mut": 69,
@@ -3375,15 +4001,15 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 14.33
+   "wall_s": 22.28
   },
   {
    "mut": 70,
-   "test": "uart_error_test",
+   "test": "uart_smoke_test",
    "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (data frame_err)",
-   "wall_s": 10.34
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.31
   },
   {
    "mut": 68,
@@ -3391,7 +4017,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (frame_err)",
-   "wall_s": 30.41
+   "wall_s": 44.78
+  },
+  {
+   "mut": 69,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (frame_err)",
+   "wall_s": 8.53
+  },
+  {
+   "mut": 70,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data frame_err)",
+   "wall_s": 14.55
   },
   {
    "mut": 70,
@@ -3399,7 +4041,7 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 14.31
+   "wall_s": 20.87
   },
   {
    "mut": 71,
@@ -3407,7 +4049,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "UART_IF: rx_valid stayed high for more than one clock",
-   "wall_s": 0.27
+   "wall_s": 0.32
+  },
+  {
+   "mut": 70,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data parity_err frame_err)",
+   "wall_s": 8.7
   },
   {
    "mut": 69,
@@ -3415,23 +4065,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (frame_err)",
-   "wall_s": 30.01
+   "wall_s": 43.64
   },
   {
    "mut": 71,
-   "test": "uart_error_test",
-   "seed": 1,
-   "status": "TIMEOUT",
-   "first_error": "no progress: simulation hung (wall-clock timeout)",
-   "wall_s": 64.62
-  },
-  {
-   "mut": 72,
-   "test": "uart_smoke_test",
+   "test": "uart_random_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "UART_IF: rx_valid is high during reset",
-   "wall_s": 0.27
+   "first_error": "UART_IF: rx_valid stayed high for more than one clock",
+   "wall_s": 73.15
   },
   {
    "mut": 70,
@@ -3439,23 +4081,31 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data frame_err)",
-   "wall_s": 71.96
-  },
-  {
-   "mut": 71,
-   "test": "uart_random_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "UART_IF: rx_valid stayed high for more than one clock",
-   "wall_s": 75.55
+   "wall_s": 92.61
   },
   {
    "mut": 72,
-   "test": "uart_random_test",
+   "test": "uart_smoke_test",
    "seed": 1,
    "status": "FAIL",
    "first_error": "UART_IF: rx_valid is high during reset",
-   "wall_s": 14.34
+   "wall_s": 0.32
+  },
+  {
+   "mut": 71,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "UART_IF: rx_valid stayed high for more than one clock",
+   "wall_s": 11.5
+  },
+  {
+   "mut": 71,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "UART_IF: rx_valid stayed high for more than one clock",
+   "wall_s": 81.25
   },
   {
    "mut": 72,
@@ -3463,7 +4113,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "UART_IF: rx_valid is high during reset",
-   "wall_s": 10.14
+   "wall_s": 16.25
+  },
+  {
+   "mut": 72,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "UART_IF: rx_valid is high during reset",
+   "wall_s": 24.8
   },
   {
    "mut": 73,
@@ -3471,7 +4129,15 @@
    "seed": 1,
    "status": "PASS",
    "first_error": "",
-   "wall_s": 0.27
+   "wall_s": 0.31
+  },
+  {
+   "mut": 72,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "UART_IF: rx_valid is high during reset",
+   "wall_s": 9.24
   },
   {
    "mut": 73,
@@ -3479,7 +4145,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 10.4
+   "wall_s": 15.21
   },
   {
    "mut": 73,
@@ -3487,47 +4153,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data parity_err)",
-   "wall_s": 14.11
-  },
-  {
-   "mut": 74,
-   "test": "uart_smoke_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (parity_err)",
-   "wall_s": 0.21
-  },
-  {
-   "mut": 72,
-   "test": "uart_full_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "UART_IF: rx_valid is high during reset",
-   "wall_s": 30.86
-  },
-  {
-   "mut": 74,
-   "test": "uart_random_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (frame_err)",
-   "wall_s": 13.96
-  },
-  {
-   "mut": 74,
-   "test": "uart_error_test",
-   "seed": 1,
-   "status": "TIMEOUT",
-   "first_error": "no progress: simulation hung (wall-clock timeout)",
-   "wall_s": 64.27
-  },
-  {
-   "mut": 75,
-   "test": "uart_smoke_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.83
+   "wall_s": 29.18
   },
   {
    "mut": 71,
@@ -3535,7 +4161,63 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "UART_IF: rx_valid stayed high for more than one clock",
-   "wall_s": 159.13
+   "wall_s": 225.08
+  },
+  {
+   "mut": 74,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 0.43
+  },
+  {
+   "mut": 72,
+   "test": "uart_full_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "UART_IF: rx_valid is high during reset",
+   "wall_s": 153.02
+  },
+  {
+   "mut": 73,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 19.23
+  },
+  {
+   "mut": 74,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (frame_err)",
+   "wall_s": 23.45
+  },
+  {
+   "mut": 74,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err frame_err)",
+   "wall_s": 17.96
+  },
+  {
+   "mut": 75,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.32
+  },
+  {
+   "mut": 74,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 8.99
   },
   {
    "mut": 73,
@@ -3543,23 +4225,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 87.9
-  },
-  {
-   "mut": 75,
-   "test": "uart_error_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (parity_err)",
-   "wall_s": 10.35
-  },
-  {
-   "mut": 76,
-   "test": "uart_smoke_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.27
+   "wall_s": 153.78
   },
   {
    "mut": 75,
@@ -3567,7 +4233,31 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (parity_err)",
-   "wall_s": 14.79
+   "wall_s": 21.63
+  },
+  {
+   "mut": 75,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 15.71
+  },
+  {
+   "mut": 76,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.32
+  },
+  {
+   "mut": 75,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (parity_err)",
+   "wall_s": 8.49
   },
   {
    "mut": 74,
@@ -3575,23 +4265,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (parity_err frame_err)",
-   "wall_s": 88.05
-  },
-  {
-   "mut": 76,
-   "test": "uart_error_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 10.55
-  },
-  {
-   "mut": 77,
-   "test": "uart_smoke_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.26
+   "wall_s": 46.14
   },
   {
    "mut": 76,
@@ -3599,7 +4273,31 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 14.67
+   "wall_s": 21.14
+  },
+  {
+   "mut": 76,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 16.16
+  },
+  {
+   "mut": 77,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.32
+  },
+  {
+   "mut": 76,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 10.18
   },
   {
    "mut": 75,
@@ -3607,7 +4305,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (parity_err)",
-   "wall_s": 30.42
+   "wall_s": 43.85
+  },
+  {
+   "mut": 77,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (parity_err)",
+   "wall_s": 22.04
   },
   {
    "mut": 77,
@@ -3615,7 +4321,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 2076 clocks, expected 1730 for DIR_TX data=0x19 (6O2 @173) perr=0 ferr=0       ",
-   "wall_s": 11.0
+   "wall_s": 15.56
   },
   {
    "mut": 78,
@@ -3623,39 +4329,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 176 clocks, expected 160 for DIR_TX data=0x99 (8N1 @16) perr=0 ferr=0       ",
-   "wall_s": 0.22
-  },
-  {
-   "mut": 77,
-   "test": "uart_random_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 15.37
-  },
-  {
-   "mut": 78,
-   "test": "uart_error_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "TXMON: TX frame took 10872 clocks, expected 9966 for DIR_TX data=0xf4 (8E1 @906) perr=0 ferr=0       ",
-   "wall_s": 10.55
-  },
-  {
-   "mut": 78,
-   "test": "uart_random_test",
-   "seed": 1,
-   "status": "FAIL",
-   "first_error": "TXMON: TX frame took 1903 clocks, expected 1730 for DIR_TX data=0x25 (7E1 @173) perr=0 ferr=0       ",
-   "wall_s": 14.96
-  },
-  {
-   "mut": 79,
-   "test": "uart_smoke_test",
-   "seed": 1,
-   "status": "PASS",
-   "first_error": "",
-   "wall_s": 0.27
+   "wall_s": 0.32
   },
   {
    "mut": 76,
@@ -3663,15 +4337,47 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (parity_err)",
-   "wall_s": 30.3
+   "wall_s": 43.64
   },
   {
-   "mut": 79,
+   "mut": 77,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_TX: MISMATCH (frame_err)",
+   "wall_s": 8.59
+  },
+  {
+   "mut": 78,
    "test": "uart_error_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (frame_err)",
-   "wall_s": 9.9
+   "first_error": "TXMON: TX frame took 10872 clocks, expected 9966 for DIR_TX data=0xf4 (8E1 @906) perr=0 ferr=0       ",
+   "wall_s": 14.61
+  },
+  {
+   "mut": 78,
+   "test": "uart_random_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 1903 clocks, expected 1730 for DIR_TX data=0x25 (7E1 @173) perr=0 ferr=0       ",
+   "wall_s": 20.94
+  },
+  {
+   "mut": 79,
+   "test": "uart_smoke_test",
+   "seed": 1,
+   "status": "PASS",
+   "first_error": "",
+   "wall_s": 0.32
+  },
+  {
+   "mut": 78,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 140 clocks, expected 126 for DIR_TX data=0x3f (6O1 @14) perr=0 ferr=0       ",
+   "wall_s": 8.44
   },
   {
    "mut": 77,
@@ -3679,7 +4385,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_TX: MISMATCH (frame_err)",
-   "wall_s": 30.86
+   "wall_s": 44.54
+  },
+  {
+   "mut": 79,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (frame_err)",
+   "wall_s": 14.71
   },
   {
    "mut": 79,
@@ -3687,7 +4401,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (frame_err)",
-   "wall_s": 14.41
+   "wall_s": 20.82
   },
   {
    "mut": 80,
@@ -3695,15 +4409,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 0.21
+   "wall_s": 0.31
   },
   {
-   "mut": 80,
-   "test": "uart_error_test",
+   "mut": 79,
+   "test": "uart_reset_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 10.19
+   "first_error": "SB_RX: MISMATCH (parity_err frame_err)",
+   "wall_s": 8.74
   },
   {
    "mut": 78,
@@ -3711,7 +4425,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 32 clocks, expected 28 for DIR_TX data=0x00 (5N1 @4) perr=0 ferr=0       ",
-   "wall_s": 30.11
+   "wall_s": 43.5
   },
   {
    "mut": 80,
@@ -3719,7 +4433,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 14.45
+   "wall_s": 20.78
+  },
+  {
+   "mut": 80,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 14.91
   },
   {
    "mut": 81,
@@ -3727,15 +4449,15 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 0 clocks, expected 160 for DIR_TX data=0x99 (8N1 @16) perr=0 ferr=0       ",
-   "wall_s": 0.26
+   "wall_s": 0.31
   },
   {
-   "mut": 81,
-   "test": "uart_error_test",
+   "mut": 80,
+   "test": "uart_reset_test",
    "seed": 1,
    "status": "FAIL",
-   "first_error": "TXMON: TX frame took 0 clocks, expected 1730 for DIR_TX data=0x19 (6O2 @173) perr=0 ferr=0       ",
-   "wall_s": 9.95
+   "first_error": "SB_RX: MISMATCH (data)",
+   "wall_s": 9.49
   },
   {
    "mut": 79,
@@ -3743,7 +4465,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (frame_err)",
-   "wall_s": 30.0
+   "wall_s": 45.03
   },
   {
    "mut": 81,
@@ -3751,7 +4473,23 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 0 clocks, expected 1730 for DIR_TX data=0x08 (7E1 @173) perr=0 ferr=0       ",
-   "wall_s": 13.56
+   "wall_s": 19.27
+  },
+  {
+   "mut": 81,
+   "test": "uart_error_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 0 clocks, expected 1730 for DIR_TX data=0x19 (6O2 @173) perr=0 ferr=0       ",
+   "wall_s": 14.17
+  },
+  {
+   "mut": 81,
+   "test": "uart_reset_test",
+   "seed": 1,
+   "status": "FAIL",
+   "first_error": "TXMON: TX frame took 0 clocks, expected 279 for DIR_TX data=0x18 (6N2 @31) perr=0 ferr=0       ",
+   "wall_s": 11.26
   },
   {
    "mut": 80,
@@ -3759,7 +4497,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "SB_RX: MISMATCH (data)",
-   "wall_s": 32.76
+   "wall_s": 46.19
   },
   {
    "mut": 81,
@@ -3767,7 +4505,7 @@
    "seed": 1,
    "status": "FAIL",
    "first_error": "TXMON: TX frame took 0 clocks, expected 28 for DIR_TX data=0x1f (5N1 @4) perr=0 ferr=0       ",
-   "wall_s": 35.55
+   "wall_s": 53.93
   }
  ]
 }

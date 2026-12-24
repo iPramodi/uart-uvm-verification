@@ -33,7 +33,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from mutants import M  # noqa: E402
 
-TESTS = ["uart_smoke_test", "uart_random_test", "uart_error_test", "uart_full_test"]
+TESTS = ["uart_smoke_test", "uart_random_test", "uart_error_test", "uart_full_test",
+         "uart_reset_test"]
 
 MUT_DECL = ('\n\n  // ---- mutation testing: +MUT=<n> turns on planted bug n (0 = original) ----\n'
             '  int unsigned MUT;\n'
