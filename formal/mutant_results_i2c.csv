@@ -1,0 +1,38 @@
+id,category,description,result,property,clock,seconds
+I01,Bit timing,every phase is one clock too long,proof fails,,,1.3
+I02,Bit timing,every phase is one clock too short,proof fails,,,1.3
+I03,Config capture,clk_div ignored,proof fails,,,1.3
+I04,Clock stretching,clock stretching ignored,proof fails,,,1.3
+I05,Clock stretching,clock stretching ignored in the ACK bit,proof fails,,,1.4
+I06,Data path / bit order,shifts the wrong way,proof fails,,,1.3
+I07,Data path / bit order,pulls SDA while the target is sending,proof fails,,,1.4
+I08,Data path / bit order,sends the wrong bit of the byte,proof fails,,,1.4
+I09,Data path / bit order,response data shifted by one,proof fails,,,1.4
+I10,FSM / control flow,byte ends without an ACK bit,proof fails,,,1.3
+I11,Config capture,after the first STOP every byte gets one,proof fails,,,1.3
+I12,ACK / NACK,target's NACK never seen,proof fails,,,1.4
+I13,ACK / NACK,our own NACK on a read counts as an error,proof fails,,,1.3
+I14,ACK / NACK,last read byte is ACKed instead of NACKed,proof fails,,,1.4
+I15,ACK / NACK,read bytes are never ACKed,proof fails,,,1.4
+I16,ACK / NACK,ACKs its own written bytes,proof fails,,,1.4
+I17,ACK / NACK,no automatic STOP after a NACK,proof fails,,,1.4
+I18,START / STOP,START from idle comes one phase early,proof fails,,,1.4
+I19,START / STOP,repeated START never sent,proof fails,,,1.3
+I20,START / STOP,repeated START does not release SDA (it is released already),proof fails,,,1.5
+I21,START / STOP,START hold time is only one phase,proof fails,,,1.3
+I22,START / STOP,STOP does not pull SDA low first,proof fails,,,1.5
+I23,START / STOP,STOP set-up time is only one phase,proof fails,,,1.4
+I24,Arbitration / bus busy,lost arbitration never noticed in a byte,proof fails,,,1.5
+I25,Arbitration / bus busy,lost arbitration never noticed during START,proof fails,,,1.3
+I26,Arbitration / bus busy,lost arbitration missed on the R/W bit,proof fails,,,1.3
+I27,Arbitration / bus busy,a 0 from the target looks like a lost arbitration,proof fails,,,1.2
+I28,Arbitration / bus busy,starts while another controller has the bus,proof fails,a_ready,,1.3
+I29,Arbitration / bus busy,bus-busy flag also cleared by a data bit that is 1,proof fails,a_inv_bus,,1.2
+I30,Handshake / responses,no response for a byte that ends with a STOP,proof fails,,,1.4
+I31,Handshake / responses,lost arbitration also gives a response,proof fails,,,1.3
+I32,Reset values,SCL pulled low during reset,proof fails,a_reset,,1.3
+I33,Reset values,bus counted as free after reset (#13),proof fails,a_inv_bus,,1.2
+I34,Arbitration / bus busy,lost arbitration only noticed in the address byte,proof fails,,,1.3
+I35,Arbitration / bus busy,quiet bus counted as free too soon,proof fails,,,1.3
+I36,Arbitration / bus busy,quiet time added up over several bits,proof fails,,,1.3
+I37,Arbitration / bus busy,bus never free again without a STOP,proof fails,,,1.3

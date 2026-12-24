@@ -1,12 +1,12 @@
 # S13 [Data path / bit order] MSB-first alignment is only right for 8-bit words
 --- a/rtl/spi_controller.sv
 +++ b/rtl/spi_controller.sv
-@@ -66,7 +66,7 @@
-   function automatic logic [15:0] align(logic [15:0] d, logic lsb, logic [4:0] len);
-     logic [15:0] r;
-     if (lsb) for (int i = 0; i < 16; i++) r[i] = d[15 - i];
--    else     r = d << (5'd16 - len);
-+    else     r = d << 8;
-     return r;
+@@ -65,7 +65,7 @@
+   // words are bit-reversed.
+   function automatic logic [15:0] align(input logic [15:0] d, input logic lsb, input logic [4:0] len);
+     if (lsb) for (int i = 0; i < 16; i++) align[i] = d[15 - i];
+-    else     align = d << (5'd16 - len);
++    else     align = d << 8;
    endfunction
  
+   // Received bits enter at bit 0; LSB-first words are bit-reversed and shifted down.

@@ -1,7 +1,7 @@
 # S04 [Bit timing] no minimum chip-select-high time
 --- a/rtl/spi_controller.sv
 +++ b/rtl/spi_controller.sv
-@@ -168,7 +168,7 @@
+@@ -162,7 +162,7 @@
            end
          end
  

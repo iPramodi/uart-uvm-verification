@@ -96,6 +96,13 @@ reset it took the bus for free and sent a START into the rival's transfer (issue
 Run them again with `python3 mutation/run_mutation.py --bench spi` (or `i2c`). The bugs are listed
 in `mutation/mutants_spi_i2c.py`, the results in `mutation/results/spi/` and `i2c/`.
 
+## Formal proofs
+
+`spi_prove` and `i2c_prove` in [`../formal/`](../formal/README.md) prove both controllers for every
+mode, word length and divider, any data and a reset at any moment. For I2C everything the others do
+on the bus is free as well. Among the rules: no SCLK edge while no device is selected, SDA moves
+while SCL is released only for START and STOP, and after a lost arbitration both lines are let go.
+
 ## Known limits
 
 * SPI: controller only (no device-side RTL), one data line each way (no dual/quad SPI).

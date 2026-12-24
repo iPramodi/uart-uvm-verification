@@ -1,7 +1,7 @@
 # S25 [Config capture] received word uses the live bit-order pin
 --- a/rtl/spi_controller.sv
 +++ b/rtl/spi_controller.sv
-@@ -157,7 +157,7 @@
+@@ -151,7 +151,7 @@
  
          HOLD: begin
            if (tick) begin

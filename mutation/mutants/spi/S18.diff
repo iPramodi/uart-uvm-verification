@@ -1,7 +1,7 @@
 # S18 [FSM / control flow] chip select released after every word
 --- a/rtl/spi_controller.sv
 +++ b/rtl/spi_controller.sv
-@@ -127,7 +127,7 @@
+@@ -121,7 +121,7 @@
                len_q  <= word_len;
                cs_n   <= ~(4'b0001 << cs_sel);
              end

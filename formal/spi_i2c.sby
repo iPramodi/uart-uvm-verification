@@ -1,0 +1,36 @@
+# SymbiYosys tasks for the SPI and I2C controllers. Run them with ./run_formal.sh.
+#   *_prove = proof for all time (k-induction), *_cover = the interesting cases can
+#   really happen. *_hunt = bounded, without the helper invariants: used by
+#   run_mutants.py to look for a real counterexample to a planted bug (SPI only, an I2C
+#   byte takes too many clocks).
+[tasks]
+spi_prove  spi  prove
+spi_cover  spi  cover
+spi_hunt   spi  hunt
+i2c_prove  i2c  prove
+i2c_cover  i2c  cover
+
+[options]
+prove: mode prove
+prove: depth 4
+cover: mode cover
+cover: depth 80
+hunt:  mode bmc
+hunt:  depth 40
+
+[engines]
+smtbmc yices
+
+[script]
+cover: read -define SHORT
+spi:   read -formal -sv spi_controller.sv spi_fv.sv
+spi:   prep -top spi_fv -flatten
+i2c:   read -formal -sv i2c_controller.sv i2c_fv.sv
+i2c:   prep -top i2c_fv -flatten
+hunt:  chformal -assert -remove c:*a_inv_*
+
+[files]
+../rtl/spi_controller.sv
+../rtl/i2c_controller.sv
+spi_fv.sv
+i2c_fv.sv

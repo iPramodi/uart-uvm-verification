@@ -1,7 +1,7 @@
 # S20 [FSM / control flow] chip selects 2 and 3 never used
 --- a/rtl/spi_controller.sv
 +++ b/rtl/spi_controller.sv
-@@ -125,7 +125,7 @@
+@@ -119,7 +119,7 @@
                cpha_q <= cpha;
                lsb_q  <= lsb_first;
                len_q  <= word_len;

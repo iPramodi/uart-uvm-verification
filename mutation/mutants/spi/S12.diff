@@ -1,12 +1,12 @@
 # S12 [Data path / bit order] received LSB-first word is one bit off
 --- a/rtl/spi_controller.sv
 +++ b/rtl/spi_controller.sv
-@@ -75,7 +75,7 @@
+@@ -72,7 +72,7 @@
+   function automatic logic [15:0] unalign(input logic [15:0] d, input logic lsb, input logic [4:0] len);
      logic [15:0] r;
-     if (lsb) begin
-       for (int i = 0; i < 16; i++) r[i] = d[15 - i];
--      r = r >> (5'd16 - len);
-+      r = r >> (5'd15 - len);
-     end
-     else r = d;
-     return r;
+     for (int i = 0; i < 16; i++) r[i] = d[15 - i];
+-    unalign = lsb ? r >> (5'd16 - len) : d;
++    unalign = lsb ? r >> (5'd15 - len) : d;
+   endfunction
+ 
+   // First word of a frame uses the pins, later words the latched config.

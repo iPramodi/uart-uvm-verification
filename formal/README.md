@@ -1,4 +1,4 @@
-# Formal verification of the UART
+# Formal verification of the UART, SPI and I2C controllers
 
 Simulation tries many cases. Formal verification lets a solver try **all** of them, and answers
 either "proved" or "here is a waveform that breaks the rule". The tools are open source:
@@ -13,8 +13,8 @@ pip install yowasp-yosys yices-solver     # or install the OSS CAD Suite
 ## What is proved
 
 All proofs are **unbounded** (k-induction): they hold for traces of any length, not only for the
-first N clocks. Nothing is narrowed down either: any divider from 4 to 65535, all formats, any data,
-and reset at any moment.
+first N clocks. Nothing is narrowed down either: any legal divider, all formats, any data, and reset
+at any moment.
 
 | Task | What it proves | Inputs left free |
 |---|---|---|
@@ -22,6 +22,8 @@ and reset at any moment.
 | `core_prove`, receiver | For **any waveform** on `rx`: `rx_valid` pulses exactly when the documented sampling rule says so, with the right data, parity flag and framing flag | the whole `rx` line, format, divider, reset, config pins changing mid-frame |
 | `loopback_prove` | With `tx` wired to `rx`, every accepted byte comes back exactly once, in order, unchanged, with no error flag | bytes, gaps between bytes, reset, any one format and divider |
 | `regs_prove` | Read data, PSLVERR, `irq` and the configuration outputs of the APB block match a reference model for any bus traffic. Only legal configurations reach the UART, which is exactly what the two UART proofs assume | the whole APB bus and everything the UART core reports |
+| `spi_prove` | `sclk`, `mosi`, `cs_n` and `tx_ready` are right on **every clock** and every received word is right. Straight from the pins: two SCLK edges per bit, and none while no device is selected | words, mode, length, divider, chip select, `miso`, reset, config pins changing mid-frame |
+| `i2c_prove` | Both outputs, the response and `arb_lost` are right on **every clock**. Straight from the pins: SDA moves while SCL is released only for START and STOP, and after a lost arbitration both lines are let go | commands, divider, reset, and **everything others do on SCL and SDA**: stretching, a second controller, noise |
 
 The `*_cover` tasks prove the opposite kind of thing: that the interesting cases (a full 8O2 frame,
 back-to-back frames, a reset in mid-frame, a frame right after reset, a glitch, an overrun
@@ -42,8 +44,9 @@ accidentally ruled everything out.
 | `uart_top_fv.sv` | The formal "testbench": `uart_top` with free inputs, the assumptions, both checkers, and the loopback rule |
 | `uart_tx_props.sv`, `uart_rx_props.sv` | The checkers: an independent model of the frame, and assertions that the design agrees with it |
 | `uart_apb_regs_fv.sv` | Reference model and assertions for the register block |
-| `uart.sby` | The list of tasks and their settings |
-| `run_mutants.py` | Tries the 81 planted bugs of `../mutation/` on the proofs |
+| `spi_fv.sv`, `i2c_fv.sv` | Controller, model and assertions for SPI and I2C, one file each |
+| `uart.sby`, `spi_i2c.sby` | The lists of tasks and their settings |
+| `run_mutants.py` | Tries the planted bugs of `../mutation/` on the proofs |
 
 Naming: `a_*` = rule from the specification, `a_inv_*` = helper invariant, `m_*` = assumption,
 `c_*` = cover.
@@ -78,3 +81,12 @@ rule fails with a real counterexample; the helper invariants are removed for tha
   check latency.
 * **M66** (parity check reads the live pin) is caught because the config pins may change in the
   middle of a frame here. The UVM tests hold them still, as `uart_top.sv` asks.
+
+`--bench spi` and `--bench i2c` do the same for the other two controllers (results in
+`mutant_results_spi.csv` and `mutant_results_i2c.csv`):
+
+* **SPI:** all 30 bugs are caught with a real counterexample. That includes S09, which the UVM bench
+  cannot see: MOSI changes once more, but only after the device has sampled the last bit.
+* **I2C:** the proof fails for all 37 bugs, so none of them gets past CI. There is no search for a
+  counterexample at the pins, because a single byte takes too many clocks. For I20 this is a false
+  alarm: it changes nothing at the pins, but the induction cannot settle that.

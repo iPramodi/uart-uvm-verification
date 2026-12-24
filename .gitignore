@@ -10,3 +10,5 @@ __pycache__/
 formal/uart/
 formal/uart_*/
 formal/sby.log
+formal/spi_i2c_*/
+formal/spi_i2c/

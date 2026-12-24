@@ -1,7 +1,7 @@
 # S16 [FSM / control flow] every word is one bit short
 --- a/rtl/spi_controller.sv
 +++ b/rtl/spi_controller.sv
-@@ -91,7 +91,7 @@
+@@ -85,7 +85,7 @@
  
    logic sample_edge, last_edge;
    assign sample_edge = (edge_cnt[0] == cpha_q);
