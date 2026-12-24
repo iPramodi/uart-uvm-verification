@@ -8,6 +8,8 @@ them survived a second seed too, so they were true blind spots. Their analysis i
 testbench was then fixed (baud-tolerance stimulus, TX frame-length check, reset SVA) and the
 whole campaign re-run on 2026-12-16: 7 of the 8 were caught (98.6%). The last one, M44, needed a
 frame right after reset. `uart_reset_test` sends those, and the re-run of 2026-12-24 catches all 71.
+The latest run, also 2026-12-24, came after the random weights in the stimulus were corrected. It catches
+the same 71, and the random and error tests now find more of them on their own (64 and 70, before 63 and 68).
 
 A score of 100% means "all of *these* bugs", not "no bug can hide". The same 81 bugs were also tried
 on the formal proofs, see [`../formal/`](../formal/README.md).
@@ -20,7 +22,7 @@ Verilator 5.054 + IEEE 1800.2 UVM (uvm-core), seed 1, all 5 tests per bug. The c
 
 * Bugs are planted only in **copies** of the design (`rtl/uart_tx.sv`, `uart_rx.sv`, `uart_top.sv`). The original RTL and the UVM testbench are not modified.
 * **One bug at a time.** All 81 bugs are compiled into one build behind a switch (`+MUT=<n>`, a "mutant schema"). Each simulation turns on exactly one bug. `+MUT=0` is the original design, and it passes all 5 tests in that same build.
-* Every bug runs through the whole regression: `uart_smoke_test`, `uart_random_test`, `uart_error_test`, `uart_full_test`, `uart_reset_test` (405 simulations, ~40 min on 4 cores).
+* Every bug runs through the whole regression: `uart_smoke_test`, `uart_random_test`, `uart_error_test`, `uart_full_test`, `uart_reset_test` (405 simulations, ~30 min on 4 cores).
 * A bug is **caught** if any test fails: a scoreboard mismatch, an SVA assertion, a monitor error, or a hang (timeout).
 * Each bug is also saved as an ordinary one-line patch in `mutants/Mxx.diff`, so you can read exactly what changed, or apply it to a clean copy and run it on any simulator.
 
@@ -34,7 +36,7 @@ Verilator 5.054 + IEEE 1800.2 UVM (uvm-core), seed 1, all 5 tests per bug. The c
 What the charts say:
 * **Parity, FSM, framing, handshake and reset bugs: 100% caught.**
 * **First run: weakest areas were bit timing (75%) and RX outputs / error flags (60%).** All the real escapes were about *exact timing* or *reset behaviour*, not about data values.
-* **Many short, varied runs beat a few long ones.** Of the 71 real bugs, smoke alone catches 39, random 63, error 68, full 70, and only the new reset test catches all 71.
+* **Many short, varied runs beat a few long ones.** Of the 71 real bugs, smoke alone catches 39, random 64, error 70, full 70, and only the reset test catches all 71.
 * **Who catches what (latest run, first error):** RX scoreboard 31, TX scoreboard 19, the TX frame-length check 15, SVA 3, hangs 3.
 
 ## The 8 bugs that escaped the first run, and how they were fixed

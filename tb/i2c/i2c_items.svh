@@ -24,11 +24,13 @@ class i2c_xfer extends uvm_sequence_item;
     n_bytes inside {[0:8]};
     read -> n_bytes >= 1;
   }
+  // The weights are percentages. On a range, ":/" shares the weight between its
+  // values; ":=" would give the full weight to every value in it.
   // Mostly fast clocks to keep the runs short.
-  constraint c_div   { clk_div dist { 4 := 30, [5:7] := 35, [8:16] := 30, [17:64] := 5 }; }
-  constraint c_addr  { addr[6:4] dist { 3'b111 := 10, [3'b000:3'b110] := 90 }; }
-  constraint c_bytes { n_bytes dist { 0 := 15, 1 := 30, [2:4] := 40, [5:8] := 15 }; }
-  constraint c_gap   { gap dist { 0 := 60, [1:5] := 20, [6:60] := 20 }; }
+  constraint c_div   { clk_div dist { 4 := 30, [5:7] :/ 35, [8:16] :/ 30, [17:64] :/ 5 }; }
+  constraint c_addr  { addr[6:4] dist { 3'b111 := 10, [3'b000:3'b110] :/ 90 }; }
+  constraint c_bytes { n_bytes dist { 0 := 15, 1 := 30, [2:4] :/ 40, [5:8] :/ 15 }; }
+  constraint c_gap   { gap dist { 0 := 60, [1:5] :/ 20, [6:60] :/ 20 }; }
 
   `uvm_object_utils_begin(i2c_xfer)
     `uvm_field_int      (clk_div, UVM_DEFAULT | UVM_DEC)
@@ -68,7 +70,7 @@ class i2c_tgt_item extends uvm_sequence_item;
   constraint c_stretch { stretch dist { 0 := 65, 1 := 35 };
                          stretch_bit inside {[0:8]};
                          stretch_clks inside {[10:200]}; }
-  constraint c_data    { rdata dist { 8'h00 := 8, 8'hFF := 8, [8'h01:8'hFE] := 84 }; }
+  constraint c_data    { rdata dist { 8'h00 := 8, 8'hFF := 8, [8'h01:8'hFE] :/ 84 }; }
 
   `uvm_object_utils_begin(i2c_tgt_item)
     `uvm_field_int(rdata,        UVM_DEFAULT)
@@ -96,7 +98,7 @@ class i2c_riv_item extends uvm_sequence_item;
   constraint c_skip  { skip inside {[0:1]}; }
   constraint c_pos   { differ_at inside {[0:7]}; }
   // early: before the DUT's own START can go out; late: join after it
-  constraint c_delay { start_delay dist { [0:4] := 25, [5:12] := 15, 1000 := 60 }; }
+  constraint c_delay { start_delay dist { [0:4] :/ 25, [5:12] :/ 15, 1000 := 60 }; }
 
   `uvm_object_utils_begin(i2c_riv_item)
     `uvm_field_int(skip,        UVM_DEFAULT | UVM_DEC)

@@ -19,7 +19,8 @@ SVA protocol assertions. A **regression script** runs every test on many seeds a
 **dashboard** that maps results and coverage onto the **verification plan**
 (`../plan/testplan.toml`); **GitHub Actions** runs it on every push and every night.
 Everything below was compiled and run with **Verilator 5.054** and the
-**Accellera IEEE 1800.2-2020 UVM library** (`uvm-core` 2020.3.1).
+**Accellera IEEE 1800.2-2020 UVM library** (`uvm-core` 2020.3.1). The same tests also pass on VCS, Questa and
+Xcelium with UVM 1.2, see [`../eda_playground/README.md`](../eda_playground/README.md#results).
 
 ## Quick start
 
@@ -47,13 +48,11 @@ python3 regress.py --suite smoke --seeds 1 # the quick set CI runs on every push
 Every run ends with a scoreboard summary, a coverage table and `*** TEST PASSED ***` or
 `*** TEST FAILED (n errors) ***`. The script's exit code is 0 only on PASS.
 
-**EDA Playground:** run `python3 sim/make_flat.py`, then paste `eda_playground/design.sv` into the
-Design pane and `eda_playground/testbench.sv` into the Testbench pane. Pick *UVM 1.2* (or
-UVM/OVM *IEEE 1800.2*) and a simulator with UVM support (Synopsys VCS, Cadence Xcelium or
-Aldec Riviera-PRO), and add `+UVM_TESTNAME=uart_random_test` to the run options.
-*(Not tried on EDA Playground yet.)*
+**EDA Playground:** the same benches, packed into flat files for VCS, Questa and Xcelium in the
+browser. [`eda_playground/README.md`](../eda_playground/README.md) has the steps and the options.
 
-**Commercial simulators** (not tried): compile `sim/files.f` with the simulator's built-in UVM, e.g.
+**Commercial simulators on your own machine** (these two command lines are not tried): compile
+`sim/files.f` with the simulator's built-in UVM, e.g.
 `xrun -uvm -f files.f +UVM_TESTNAME=uart_random_test` or
 `vcs -sverilog -ntb_opts uvm-1.2 -f files.f && ./simv +UVM_TESTNAME=uart_random_test`.
 
@@ -161,11 +160,11 @@ falling edge.
 
 | Test | Result | Frames checked (seed 1) | Coverage |
 |---|---|---|---|
-| uart_smoke_test | PASS | 10 TX + 10 RX | 43 % (one format only, as expected) |
-| uart_random_test | PASS × 3 | ~460 TX + ~470 RX | 76-79 % |
-| uart_error_test | PASS × 3 | ~260 TX + ~190 RX + ~60 glitches | 88 % |
-| uart_full_test | PASS × 3 | ~1000 TX + ~850 RX + ~180 glitches | **100 %** |
-| uart_reset_test | PASS × 3 | 240 TX + ~180 RX + ~60 glitches, each right after a reset | 88 %, and 100 % of its own covergroup |
+| uart_smoke_test | PASS × 3 | 10 TX + 10 RX | 47-49 % (one format only, as expected) |
+| uart_random_test | PASS × 3 | ~410 TX + ~410 RX | 88 % |
+| uart_error_test | PASS × 3 | ~280 TX + ~220 RX + ~80 glitches | 98 % |
+| uart_full_test | PASS × 3 | ~970 TX + ~810 RX + ~160 glitches | **100 %** |
+| uart_reset_test | PASS × 3 | 240 TX + ~180 RX + ~60 glitches, each right after a reset | 90 %, and 100 % of its own covergroup |
 
 **The testbench catches real bugs.** Three bugs were planted in copies of the DUT; each made
 `uart_error_test` fail with a clear scoreboard message. (The much larger 81-bug campaign is in
@@ -180,7 +179,7 @@ falling edge.
 
 **UART totals, both levels (seeds 1-3, `python3 sim/regress.py`): 33/33 runs pass**, all 7 covergroups at
 100 %, all 12 UART testplan items closed. `apb_uart_full_test` alone checks ~1,800 UART frames and
-~100,000 APB transfers per seed, in polling and interrupt mode. The latest nightly dashboard is
+35,000 to 55,000 APB transfers per seed, in polling and interrupt mode. The latest nightly dashboard is
 live at [ipramodi.github.io/uart-uvm-verification](https://ipramodi.github.io/uart-uvm-verification/).
 
 Five bugs were planted in copies of the register block; `apb_uart_full_test` caught every one:

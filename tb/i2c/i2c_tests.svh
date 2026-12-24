@@ -70,7 +70,7 @@ endclass
 
 // i2c_base_test : starts the target (and the rival if with_rival is set), runs
 // traffic(), waits for the bus to go quiet, prints PASS/FAIL. Fails if it runs
-// longer than 60 ms (the longest test needs about 12).
+// longer than 60 ms (the longest test needs about 4).
 class i2c_base_test extends uvm_test;
   `uvm_component_utils(i2c_base_test)
 
