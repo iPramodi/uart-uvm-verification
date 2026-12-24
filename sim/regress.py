@@ -42,6 +42,7 @@ SUITES = {
     "smoke": ["uart_smoke_test", "apb_reg_hw_reset_test", "apb_uart_smoke_test"],
     "nightly": [
         "uart_smoke_test", "uart_random_test", "uart_error_test", "uart_full_test",
+        "uart_reset_test",
         "apb_reg_hw_reset_test", "apb_reg_bit_bash_test", "apb_reg_access_test",
         "apb_uart_smoke_test", "apb_uart_random_test", "apb_uart_full_test",
     ],

@@ -44,6 +44,11 @@ interface uart_if (input logic clk);
   int          rx_ppt;
   int          rx_baud_mode;
 
+  // Testbench-only: rising clock edges seen since reset was last released. Lets
+  // the rx monitor record how soon after reset each frame began.
+  int          clks_since_reset;
+  always_ff @(posedge clk) clks_since_reset <= (rst_n === 1'b1) ? clks_since_reset + 1 : 0;
+
   // Blocks until reset has been applied and released.
   task automatic wait_reset_done();
     wait (rst_n === 1'b0);

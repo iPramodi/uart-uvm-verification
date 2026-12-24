@@ -35,6 +35,7 @@ class uart_item extends uvm_sequence_item;
   bit         parity_err;     // parity bit on the line was wrong / DUT flag
   bit         frame_err;      // a checked stop bit was low / DUT flag
   bit         glitch;         // start bit was not low at mid-bit (not a frame)
+  int         reset_gap;      // RX path: clocks from the end of reset to the start edge
   // snapshot of the DUT config at the start of this frame
   bit [15:0]  clks_per_bit;
   bit [3:0]   data_bits;
@@ -53,6 +54,7 @@ class uart_item extends uvm_sequence_item;
     `uvm_field_int (parity_err,    UVM_DEFAULT)
     `uvm_field_int (frame_err,     UVM_DEFAULT)
     `uvm_field_int (glitch,        UVM_DEFAULT)
+    `uvm_field_int (reset_gap,     UVM_DEFAULT | UVM_DEC)
     `uvm_field_int (clks_per_bit,  UVM_DEFAULT | UVM_DEC)
     `uvm_field_int (data_bits,     UVM_DEFAULT | UVM_DEC)
     `uvm_field_int (parity_en,     UVM_DEFAULT)

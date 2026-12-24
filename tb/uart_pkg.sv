@@ -37,6 +37,7 @@ package uart_pkg;
   `include "env/uart_ref_model.svh"
   `include "env/uart_scoreboard.svh"
   `include "env/uart_coverage.svh"
+  `include "env/uart_reset_coverage.svh"
   `include "env/uart_env.svh"
 
   // --- APB agent (CPU side of the SoC-style bench) ------------------------------

@@ -53,6 +53,7 @@ class uart_rx_monitor extends uvm_monitor;
       t = uart_item::type_id::create("rx_in");
       t.dir = DIR_RX;
       t.snapshot_cfg(vif);
+      t.reset_gap = vif.clks_since_reset;
       cpb   = t.clks_per_bit;
       nbits = t.data_bits;
       ppt   = vif.rx_ppt;

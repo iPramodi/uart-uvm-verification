@@ -113,3 +113,66 @@ class uart_full_test extends uart_base_test;
     join
   endtask
 endclass
+
+// -----------------------------------------------------------------------------
+// uart_reset_test : resets in the middle of the test, each followed at once by
+// traffic. The first rx frame starts within one bit time of reset ending, half
+// of the time within the first half bit, where a receiver that comes out of
+// reset thinking it has seen a start edge would still be busy with it.
+// The line is idle when reset hits; reset in the middle of a frame is covered by
+// the formal proofs (../formal).
+// -----------------------------------------------------------------------------
+class uart_reset_test extends uart_base_test;
+  `uvm_component_utils(uart_reset_test)
+
+  uart_reset_coverage rst_cov;
+  int unsigned        resets_per_cfg = 8;
+
+  function new(string name, uvm_component parent);
+    super.new(name, parent);
+    num_cfgs = 30;
+  endfunction
+
+  function void build_phase(uvm_phase phase);
+    super.build_phase(phase);
+    rst_cov = uart_reset_coverage::type_id::create("rst_cov", this);
+  endfunction
+
+  function void connect_phase(uvm_phase phase);
+    super.connect_phase(phase);
+    env.rx_agt.mon.ap_in.connect(rst_cov.analysis_export);
+  endfunction
+
+  // Short bit times are enough here; the window of interest is half a bit.
+  function void pick_cfg(int unsigned idx);
+    if (!cfg.randomize() with { clks_per_bit inside {[8:40]}; })
+      `uvm_fatal("RAND", "uart_cfg randomize failed")
+  endfunction
+
+  task pulse_reset();
+    @(negedge vif.clk);
+    vif.rst_n = 1'b0;
+    repeat ($urandom_range(4, 1)) @(negedge vif.clk);
+    vif.rst_n = 1'b1;
+  endtask
+
+  task traffic();
+    repeat (resets_per_cfg) begin
+      uart_rx_first_frame_seq rx_seq = uart_rx_first_frame_seq::type_id::create("rx_seq");
+      uart_tx_rand_seq        tx_seq = uart_tx_rand_seq::type_id::create("tx_seq");
+      int unsigned half = cfg.clks_per_bit / 2;
+      int unsigned gap  = $urandom_range(1) ? $urandom_range(half - 2)
+                                            : $urandom_range(cfg.clks_per_bit - 2, half);
+      if (!tx_seq.randomize() with { n_items == 1; }) `uvm_fatal("RAND", "seq")
+      pulse_reset();
+      fork
+        tx_seq.start(env.tx_agt.sqr);
+        begin
+          repeat (gap) @(negedge vif.clk);
+          rx_seq.start(env.rx_agt.sqr);
+        end
+      join
+      wait_idle();
+    end
+  endtask
+endclass

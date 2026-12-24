@@ -90,6 +90,32 @@ class uart_rx_corner_seq extends uart_base_seq;
   endtask
 endclass
 
+// ---- RX: one frame, no idle time before it (used right after reset) ------------
+// All error kinds and bit rates are equally likely. The slowest legal sender
+// matters most here: its stop bit begins exactly at the receiver's sample point,
+// so a receiver that locked on to the frame even one clock early reads it wrong.
+class uart_rx_first_frame_seq extends uart_base_seq;
+  `uvm_object_utils(uart_rx_first_frame_seq)
+  function new(string name = "uart_rx_first_frame_seq"); super.new(name); endfunction
+
+  task body();
+    bit par_on = vif.parity_en;
+    req = uart_item::type_id::create("req");
+    start_item(req);
+    // The default weights are for long runs; use flat ones for a single frame.
+    req.c_baud.constraint_mode(0);
+    if (!req.randomize() with {
+          rx_idle_bits == 0;
+          err  dist { ERR_NONE := 1, ERR_PARITY := 1, ERR_FRAME := 1, ERR_GLITCH := 1 };
+          baud dist { BAUD_EXACT := 1, BAUD_SKEW := 1, BAUD_SLOW_LIMIT := 2, BAUD_FAST_LIMIT := 1 };
+          baud_ppt inside {[-20:20]};
+          !par_on -> err != ERR_PARITY;
+        })
+      `uvm_error("RAND", "uart_item randomize failed")
+    finish_item(req);
+  endtask
+endclass
+
 // ---- RX: random frames with injected errors -----------------------------------
 // Error mix (a tunable choice): 40% clean, 20% each error kind. Parity errors are only
 // picked when the DUT has parity turned on.

@@ -39,6 +39,13 @@ tests = ["uart_error_test", "uart_full_test", "apb_uart_full_test"]
 coverage = ["rx error injection"]
 
 [[item]]
+id = "UART-RST-01"
+title = "Traffic right after reset"
+spec = "A frame that starts as soon as reset ends, even within the first half bit, is received correctly; a glitch there is still ignored"
+tests = ["uart_reset_test"]
+coverage = ["first frame after reset"]
+
+[[item]]
 id = "REG-RST-01"
 title = "Register reset values"
 spec = "CTRL=0x03, BAUD=0x10, STATUS=0x01, IEN=0, ID=0x55410100 after reset"
