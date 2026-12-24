@@ -85,8 +85,9 @@ interface i2c_if (input logic clk);
     else `uvm_error("I2C_IF", "the controller sent a START after somebody else already had")
 
   // Rules for whoever uses the controller.
+  // A waiting command may only go away when the transfer it belongs to has died.
   a_cmd_stable: assert property (@(posedge clk) disable iff (!rst_n)
-                                 (cmd_valid && !cmd_ready) |=>
+                                 (cmd_valid && !cmd_ready && !arb_lost && !(rsp_valid && rsp_nack)) |=>
                                  (cmd_valid && $stable({cmd_start, cmd_stop, cmd_read, cmd_nack, cmd_data})))
     else `uvm_error("I2C_IF", "command changed before it was taken")
 

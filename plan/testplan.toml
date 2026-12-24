@@ -154,3 +154,31 @@ title = "Reset in the middle of a transfer"
 spec = "Both lines released at once and the next transfer is correct; if another controller is on the bus, no START until it has finished"
 tests = ["i2c_reset_test"]
 coverage = ["I2C reset, who is on the bus"]
+
+[[item]]
+id = "SPI-REG-01"
+title = "SPI registers"
+spec = "Reset values, read/write bits, PSLVERR for LEN outside 4-16, DIV = 0, TXDATA while full and unmapped addresses"
+tests = ["spi_apb_reg_test", "spi_apb_full_test"]
+coverage = ["SPI register access (reg x dir, responses)"]
+
+[[item]]
+id = "SPI-FW-01"
+title = "SPI driven by firmware"
+spec = "Frames through TXDATA/RXDATA by polling or interrupt; RX_OVR when software is too slow; new settings only count from the next frame"
+tests = ["spi_apb_full_test"]
+coverage = ["SPI status flags + irq sources"]
+
+[[item]]
+id = "I2C-REG-01"
+title = "I2C registers"
+spec = "Reset values, read/write bits, PSLVERR for DIV < 4, CMD while full or after an error, and unmapped addresses"
+tests = ["i2c_apb_reg_test", "i2c_apb_full_test"]
+coverage = ["I2C register access (reg x dir, responses)"]
+
+[[item]]
+id = "I2C-FW-01"
+title = "I2C driven by firmware"
+spec = "Transfers through CMD/RSP by polling or interrupt; a NACK or a lost arbitration throws away the waiting command"
+tests = ["i2c_apb_full_test"]
+coverage = ["I2C status flags + irq sources"]

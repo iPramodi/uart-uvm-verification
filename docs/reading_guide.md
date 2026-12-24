@@ -104,6 +104,7 @@ interface, the items, the agents, the environment, the tests. New ideas compared
 
 * **Reactive agents**: an SPI device or I2C target only answers when the controller moves the bus.
 * **Shared wires** (I2C): open-drain lines with three drivers, and what happens when two collide.
+* **Registers**: `spi_apb_*` and `i2c_apb_*` put both controllers behind APB, like Part 3 did for the UART.
 
 ---
 

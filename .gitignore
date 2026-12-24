@@ -2,6 +2,8 @@ sim/obj_dir/
 sim/obj_apb/
 sim/obj_spi/
 sim/obj_i2c/
+sim/obj_spi_apb/
+sim/obj_i2c_apb/
 sim/regress_out/
 sim/smoke_out/
 sim/logs_*.log

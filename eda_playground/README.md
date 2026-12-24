@@ -12,7 +12,7 @@ and run the script again.
 | `uart_pkg_1.svh` | an extra tab with exactly this name (the **+** next to testbench.sv) |
 
 `spi/` and `i2c/` are simpler: one `design.sv` and one `testbench.sv` each, for the `spi_*` and
-`i2c_*` tests.
+`i2c_*` tests. `spi_apb/` and `i2c_apb/` are the same for the `spi_apb_*` and `i2c_apb_*` tests.
 
 ## Steps
 
@@ -36,7 +36,9 @@ and run the script again.
 
 ## Results
 
-All 20 tests pass on the three simulators (2026-12-24, UVM 1.2, the options above, one seed each).
+20 tests pass on the three simulators (2026-12-24, UVM 1.2, the options above, one seed each).
+Not run here yet: the four `spi_apb_*` and `i2c_apb_*` tests, and the I2C bench since its changes for
+arbitration in data bytes and for a reset on a busy bus.
 
 | Bench | Tests | VCS 2025.06 | Questa 2025.2 | Xcelium 25.03 |
 |---|---|---|---|---|
@@ -50,7 +52,7 @@ The full test of each bench reaches 100 % functional coverage on every simulator
 Two bugs in the testbench only showed up here:
 
 * **The register mirror followed refused writes.** UVM 1.2 updates the mirror even if the write ended in
-  PSLVERR; the IEEE 1800.2 library used with Verilator does not. `uart_reg_predictor` in
-  `tb/env/uart_apb_env.svh` now drops those writes.
+  PSLVERR; the IEEE 1800.2 library used with Verilator does not. `apb_reg_predictor` in
+  `tb/ral/` now drops those writes.
 * **Questa did not load the block-level bench.** The classes use a `virtual apb_if`, and Questa wants at
   least one real `apb_if` in the design. `tb_top` now has an unused one.

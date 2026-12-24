@@ -12,7 +12,8 @@
 #   WAVES=1   ./run_verilator.sh ...             # build with a VCD dump
 #   BUILD_ONLY=1 ./run_verilator.sh apb_uart_smoke_test   # just build that bench
 # Tests named apb_* use tb_top_apb (UART behind APB registers), spi_* tb_top_spi,
-# i2c_* tb_top_i2c, others tb_top.
+# i2c_* tb_top_i2c, others tb_top. spi_apb_* and i2c_apb_* use tb_top_spi_apb and
+# tb_top_i2c_apb.
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -37,6 +38,8 @@ command -v verilator >/dev/null || { echo "verilator not found (pip install veri
 FILES=files.f
 case "$TEST" in
   apb_*) TOP=tb_top_apb; OBJ=obj_apb ;;
+  spi_apb_*) TOP=tb_top_spi_apb; OBJ=obj_spi_apb; FILES=files_spi.f ;;
+  i2c_apb_*) TOP=tb_top_i2c_apb; OBJ=obj_i2c_apb; FILES=files_i2c.f ;;
   spi_*) TOP=tb_top_spi; OBJ=obj_spi; FILES=files_spi.f ;;
   i2c_*) TOP=tb_top_i2c; OBJ=obj_i2c; FILES=files_i2c.f ;;
   *)     TOP=tb_top;     OBJ=obj_dir ;;

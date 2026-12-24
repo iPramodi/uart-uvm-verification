@@ -36,6 +36,7 @@ package uart_pkg;
 
   `include "ral/uart_reg_model.svh"
   `include "ral/reg2apb_adapter.svh"
+  `include "ral/apb_reg_predictor.svh"
   `include "env/uart_reg_scoreboard.svh"
   `include "env/uart_reg_coverage.svh"
   `include "env/uart_apb_env.svh"
