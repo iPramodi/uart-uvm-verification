@@ -36,18 +36,21 @@ and run the script again.
 
 ## Results
 
-20 tests pass on the three simulators (2026-12-24, UVM 1.2, the options above, one seed each).
-Not run here yet: the four `spi_apb_*` and `i2c_apb_*` tests, and the I2C bench since its changes for
-arbitration in data bytes and for a reset on a busy bus.
+All 24 tests pass on the three simulators (2026-12-24, UVM 1.2, the options above, one seed each).
 
 | Bench | Tests | VCS 2025.06 | Questa 2025.2 | Xcelium 25.03 |
 |---|---|---|---|---|
 | UART, block level | `uart_*` | 5 of 5 | 5 of 5 | 5 of 5 |
 | UART behind APB | `apb_*` | 6 of 6 | 6 of 6 | 6 of 6 |
 | SPI | `spi_*` | 4 of 4 | 4 of 4 | 4 of 4 |
+| SPI behind APB | `spi_apb_*` | 2 of 2 | 2 of 2 | 2 of 2 |
 | I2C | `i2c_*` | 5 of 5 | 5 of 5 | 5 of 5 |
+| I2C behind APB | `i2c_apb_*` | 2 of 2 | 2 of 2 | 2 of 2 |
 
-The full test of each bench reaches 100 % functional coverage on every simulator, as it does on Verilator.
+The full tests of the UART, SPI and I2C benches reach 100 % functional coverage on every simulator, as they do on
+Verilator. The two full tests behind APB cover all registers and flags, but one seed leaves a few
+settings of the serial side open: SPI ends at 97 to 98 %, I2C at 99 to 100 %. The regression merges
+several seeds and tests and closes them.
 
 Two bugs in the testbench only showed up here:
 
