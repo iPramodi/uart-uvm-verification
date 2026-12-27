@@ -62,7 +62,7 @@ data from the stimulus to the final PASS/FAIL.
 | 10 | `env/uart_ref_model.svh` | What the DUT *should* output | Written from the spec, not by copying the RTL. |
 | 11 | `env/uart_scoreboard.svh` | Compares expected vs actual, in order | `uvm_analysis_imp_decl` gives one class several `write()` functions. Queues, and checking nothing was lost at the end. |
 | 12 | `env/uart_coverage.svh` | Records which cases were tested | `covergroup`, `coverpoint`, `bins`, `cross`, `ignore_bins`. |
-| 13 | `env/uart_env.svh` | Builds and connects everything above | `build_phase` (create) vs `connect_phase` (wire up). |
+| 13 | `env/uart_env.svh` | Builds and connects everything above | `build_phase` (create) vs `connect_phase` (wire up). `env/uart_reset_coverage.svh` is the exception: only `uart_reset_test` creates it. |
 | 14 | `seq/uart_seq_lib.svh` | Recipes that make items | `start_item` / `randomize() with {...}` / `finish_item`. |
 | 15 | `tests/uart_base_test.svh` | The loop: pick config → apply → traffic → wait idle | Objections (`raise_objection` / `drop_objection`) decide when the test ends. |
 | 16 | `tests/uart_tests.svh` | The five tests | Override one or two hooks of the base test. |
@@ -87,7 +87,7 @@ Only start this once Part 2 makes sense.
 | 2 | `tb/apb/apb_if.sv` | APB wires + 6 protocol assertions |
 | 3 | `tb/apb/apb_item.svh`, `apb_driver.svh`, `apb_monitor.svh`, `apb_agent.svh` | An APB agent, built the same way as the UART agents |
 | 4 | `tb/ral/uart_reg_model.svh` | The register model: one class per register |
-| 5 | `tb/ral/reg2apb_adapter.svh` | Converts "write CTRL" into an APB transfer and back |
+| 5 | `tb/ral/reg2apb_adapter.svh`, `apb_reg_predictor.svh` | Converts "write CTRL" into an APB transfer and back; keeps the register model in step with the bus |
 | 6 | `tb/env/uart_reg_scoreboard.svh` | A model of the register block that checks every APB transfer |
 | 7 | `tb/env/uart_reg_coverage.svh` | Register coverage |
 | 8 | `tb/env/uart_apb_env.svh` | Extends `uart_env` and adds the above (vertical reuse) |
