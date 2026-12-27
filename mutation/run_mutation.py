@@ -183,7 +183,7 @@ def run_one(sim_dir, mut, test, seed, timeout, logdir):
 def main():
     global M, BIN
     ap = argparse.ArgumentParser()
-    ap.add_argument("--src", default=os.path.dirname(HERE), help="uart_uvm folder (read only)")
+    ap.add_argument("--src", default=os.path.dirname(HERE), help="repository root (read only)")
     ap.add_argument("--bench", choices=["uart", "spi", "i2c"], default="uart")
     ap.add_argument("--work", help="scratch folder, default /tmp/<bench>_mutation_work")
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2)))

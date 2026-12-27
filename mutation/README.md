@@ -76,7 +76,8 @@ First-run data: `results/first_run/` (all 81 bugs, seed 1) and `results/results_
 
 ### The testbench fixes as patches
 
-Each blind spot is fixed by one patch in `fixes/`. A to C are the same changes as commit `39e951a`, split by root cause; D came later. Each one can be read (or applied) on its own:
+Each blind spot is fixed by one patch in `fixes/`. A to C are the same changes as commit `39e951a`, split by root cause; D came later. Each one can be read on its own, or applied to the
+commit before its fix: `276e539` for A to C, `f21de48` for D.
 
 | Patch | Blind spot | Escaped bugs it catches | Files |
 |---|---|---|---|
@@ -104,7 +105,7 @@ The bugs themselves are in `mutants/` (for example [`M49.diff`](mutants/M49.diff
 
 ```bash
 export UVM_HOME=/path/to/uvm-core/src        # Verilator >= 5.040 on PATH
-cd uart_uvm/mutation
+cd mutation                                  # from the repository root
 python3 run_mutation.py --jobs 4 --seed 1    # plants, builds once, runs 81 x 5 sims
 python3 run_mutation.py --no-build --seed 2 --only M05,M47   # re-run some bugs on another seed
 python3 plot_results.py results/results_seed1.json

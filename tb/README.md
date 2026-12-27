@@ -115,7 +115,7 @@ falling edge.
   | apb_agt (CPU)                   uart_apb_top (DUT)                          |
   |  sqr <- RAL regmodel ----APB--> [uart_apb_regs] --cfg, tx hs--> [uart_top] --tx-->
   |  drv                            |   irq                          ^   rx <---- rx_agt (active)
-  |  mon --> uvm_reg_predictor      |                                |          |
+  |  mon --> apb_reg_predictor      |                                |          |
   |      --> uart_reg_scoreboard <--+--- tx_agt.mon (PASSIVE, probes the       |
   |      --> uart_reg_coverage            internal handshake) + rx_agt.mon -----+
   +-----------------------------------------------------------------------------+
@@ -139,6 +139,7 @@ falling edge.
 | `apb/apb_driver.svh`, `apb_monitor.svh`, `apb_agent.svh` | **APB agent** | APB3 master: SETUP/ACCESS cycles, waits for PREADY, returns read data and PSLVERR. |
 | `ral/uart_reg_model.svh` | **Register model** | One `uvm_reg` per register, one `uvm_reg_field` per field (RW/RO/WO/W1C, volatile flags), address map. Registers with side effects are kept out of the built-in sequences. |
 | `ral/reg2apb_adapter.svh` | **Adapter** | Register operation <-> APB item; PSLVERR becomes `UVM_NOT_OK`. |
+| `ral/apb_reg_predictor.svh` | **Predictor** | Updates the register model from every APB transfer the monitor sees, except writes refused with PSLVERR. |
 | `env/uart_reg_scoreboard.svh` | **Register scoreboard** | A cycle-accurate model of the register block. Checks the read data, PSLVERR and the irq pin on *every* APB transfer, and that every byte sent is the byte written to TXDATA. Handles same-edge races (pop vs new byte, W1C vs new overrun). |
 | `env/uart_reg_coverage.svh` | **Register coverage** | Every register x read/write, every error response, every STATUS flag, every interrupt source. |
 | `env/uart_apb_env.svh` | **Env** | Extends `uart_env`, makes the TX agent passive, adds APB agent, RAL, explicit predictor, register scoreboard and coverage. Picked by a **factory type override**. |
